@@ -1,0 +1,792 @@
+{
+  "services": {
+    "ServerStorage": {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "childCount": 204,
+                  "name": "HutanAwal",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 10,
+                  "name": "Pemandangan",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 1,
+                  "name": "Pengumuman",
+                  "className": "Folder"
+                },
+                {
+                  "childCount": 369,
+                  "name": "Gerbong",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 35,
+                  "name": "Lokomotif",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 58,
+                  "name": "GerbongPenumpang2",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 6,
+                  "name": "Kopler",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "RangkaianDepanJauh",
+                  "className": "Model"
+                }
+              ],
+              "name": "KeretaTemplate",
+              "className": "Model"
+            },
+            {
+              "children": [
+                {
+                  "childCount": 1,
+                  "name": "Handle",
+                  "className": "Part"
+                },
+                {
+                  "childCount": 1,
+                  "name": "GripKaret",
+                  "className": "Part"
+                },
+                {
+                  "childCount": 1,
+                  "name": "PitaKuning",
+                  "className": "Part"
+                },
+                {
+                  "childCount": 1,
+                  "name": "TombolSenter",
+                  "className": "Part"
+                },
+                {
+                  "childCount": 1,
+                  "name": "KepalaSenter",
+                  "className": "Part"
+                },
+                {
+                  "childCount": 4,
+                  "name": "Lensa",
+                  "className": "Part"
+                }
+              ],
+              "name": "Senter",
+              "className": "Tool"
+            },
+            {
+              "children": [
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_1",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_2",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_3",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_4",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_5",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 3,
+                  "name": "Ponderosa_6",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_7",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_8",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_9",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_10",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_11",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 2,
+                  "name": "Ponderosa_12",
+                  "className": "Model"
+                },
+                {
+                  "childCount": 4,
+                  "name": "WesternRedCedar",
+                  "className": "Model"
+                }
+              ],
+              "name": "TemplatePohonHD",
+              "className": "Folder"
+            },
+            {
+              "children": [
+                {
+                  "childCount": 2,
+                  "name": "Plam Tree",
+                  "className": "Model"
+                }
+              ],
+              "name": "TemplateSawitTinggi",
+              "className": "Model"
+            }
+          ],
+          "name": "StasiunTerakhir",
+          "className": "Folder"
+        },
+        {
+          "children": [
+            {
+              "childCount": 156,
+              "name": "InitialPoses",
+              "className": "Folder"
+            },
+            {
+              "name": "AnimationController",
+              "className": "AnimationController"
+            },
+            {
+              "name": "PackageLink",
+              "className": "PackageLink"
+            },
+            {
+              "children": [
+                {
+                  "name": "BeguGanjang_MataMotor6D",
+                  "className": "Motor6D"
+                }
+              ],
+              "name": "BeguGanjang_Mata",
+              "className": "MeshPart"
+            },
+            {
+              "children": [
+                {
+                  "name": "BeguGanjang_RambutMotor6D",
+                  "className": "Motor6D"
+                }
+              ],
+              "name": "BeguGanjang_Rambut",
+              "className": "MeshPart"
+            },
+            {
+              "children": [
+                {
+                  "name": "BeguGanjang_TubuhMotor6D",
+                  "className": "Motor6D"
+                }
+              ],
+              "name": "BeguGanjang_Tubuh",
+              "className": "MeshPart"
+            },
+            {
+              "children": [
+                {
+                  "childCount": 1,
+                  "name": "Root",
+                  "className": "Bone"
+                }
+              ],
+              "name": "RootPart",
+              "className": "Part"
+            }
+          ],
+          "name": "BeguGanjang_Penampakan_OldBackup",
+          "className": "Model"
+        }
+      ],
+      "name": "ServerStorage",
+      "className": "ServerStorage"
+    },
+    "StarterPlayer": {
+      "children": [
+        {
+          "children": [
+            {
+              "name": "HorrorDepartureClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "ZonaGate",
+              "className": "LocalScript"
+            },
+            {
+              "name": "LobiSore",
+              "className": "LocalScript"
+            },
+            {
+              "name": "LobbyAbandonedAmbient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "LobbySodaDanTiketClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "PosKM20Client",
+              "className": "LocalScript"
+            },
+            {
+              "name": "AdminTeleportClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "SprintStaminaClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "SuaraJangkrikHutanClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "MusikLobiStasiunClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "PengaturanGrafikOtomatisClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "Bab9SampaiTamatClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "CameraChapter1Client",
+              "className": "LocalScript"
+            },
+            {
+              "name": "GelarKemenanganClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "ChatSesiClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "PisauPanjangClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "AliranAirKotorClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "Tahap1AulaServisClient",
+              "className": "LocalScript"
+            },
+            {
+              "name": "EndingChapter1Client",
+              "className": "LocalScript"
+            },
+            {
+              "name": "LalatSampahClient",
+              "className": "LocalScript"
+            }
+          ],
+          "name": "StarterPlayerScripts",
+          "className": "StarterPlayerScripts"
+        },
+        {
+          "name": "StarterCharacterScripts",
+          "className": "StarterCharacterScripts"
+        }
+      ],
+      "name": "StarterPlayer",
+      "className": "StarterPlayer"
+    },
+    "Workspace": {
+      "children": [
+        {
+          "name": "Terrain",
+          "className": "Terrain"
+        },
+        {
+          "children": [
+            {
+              "childCount": 8,
+              "name": "RightLowerArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 8,
+              "name": "LeftFoot",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 10,
+              "name": "RightUpperArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 10,
+              "name": "LeftUpperLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 22,
+              "name": "UpperTorso",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 7,
+              "name": "Humanoid",
+              "className": "Humanoid"
+            },
+            {
+              "childCount": 8,
+              "name": "RightLowerLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 8,
+              "name": "RightHand",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 10,
+              "name": "LeftUpperArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 8,
+              "name": "LeftLowerLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 8,
+              "name": "LeftLowerArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 16,
+              "name": "LowerTorso",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 48,
+              "name": "InitialPoses",
+              "className": "Folder"
+            },
+            {
+              "childCount": 8,
+              "name": "RightFoot",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 8,
+              "name": "LeftHand",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 2,
+              "name": "HumanoidRootPart",
+              "className": "Part"
+            },
+            {
+              "childCount": 9,
+              "name": "RightUpperLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 14,
+              "name": "Head",
+              "className": "MeshPart"
+            }
+          ],
+          "name": "Begu Ganjang Realistis",
+          "className": "Model"
+        },
+        {
+          "children": [
+            {
+              "name": "Texture",
+              "className": "Texture"
+            }
+          ],
+          "name": "Baseplate",
+          "className": "Part"
+        },
+        {
+          "children": [
+            {
+              "childCount": 34,
+              "name": "MesinMinumanSoda_HallUtara",
+              "className": "Model"
+            },
+            {
+              "childCount": 34,
+              "name": "MesinMinumanSoda",
+              "className": "Model"
+            },
+            {
+              "childCount": 3,
+              "name": "KeretaLobi",
+              "className": "Model"
+            },
+            {
+              "childCount": 1,
+              "name": "SpawnLocation",
+              "className": "SpawnLocation"
+            },
+            {
+              "childCount": 34,
+              "name": "MesinMinumanSoda_PeronKanan",
+              "className": "Model"
+            },
+            {
+              "childCount": 5,
+              "name": "PapanKemenanganTop10",
+              "className": "Model"
+            },
+            {
+              "childCount": 116,
+              "name": "DekorasiUsang",
+              "className": "Folder"
+            },
+            {
+              "childCount": 2,
+              "name": "PenghalangAtasKeretaLobi",
+              "className": "Folder"
+            },
+            {
+              "childCount": 7,
+              "name": "CoretanTembok",
+              "className": "Folder"
+            },
+            {
+              "childCount": 720,
+              "name": "StasiunBesar",
+              "className": "Model"
+            },
+            {
+              "childCount": 180,
+              "name": "HallTiket",
+              "className": "Model"
+            }
+          ],
+          "name": "HorrorLobby",
+          "className": "Model"
+        },
+        {
+          "name": "Camera",
+          "className": "Camera"
+        }
+      ],
+      "name": "Workspace",
+      "className": "Workspace"
+    },
+    "StarterGui": {
+      "children": [
+        {
+          "name": "HorrorLobbyGateMessage",
+          "className": "LocalScript"
+        },
+        {
+          "name": "HorrorPartyPanel",
+          "className": "LocalScript"
+        }
+      ],
+      "name": "StarterGui",
+      "className": "StarterGui"
+    },
+    "Lighting": {
+      "children": [
+        {
+          "name": "Sky",
+          "className": "Sky"
+        },
+        {
+          "name": "SunRays",
+          "className": "SunRaysEffect"
+        },
+        {
+          "name": "Atmosphere",
+          "className": "Atmosphere"
+        },
+        {
+          "name": "Bloom",
+          "className": "BloomEffect"
+        },
+        {
+          "name": "DepthOfField",
+          "className": "DepthOfFieldEffect"
+        },
+        {
+          "name": "HorrorColorCorrection",
+          "className": "ColorCorrectionEffect"
+        },
+        {
+          "name": "HorrorBloom",
+          "className": "BloomEffect"
+        }
+      ],
+      "name": "Lighting",
+      "className": "Lighting"
+    },
+    "ServerScriptService": {
+      "children": [
+        {
+          "name": "HorrorPartyService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "HorrorPartyServer",
+          "className": "Script"
+        },
+        {
+          "name": "HorrorDepartureService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "TitikAntreServer",
+          "className": "Script"
+        },
+        {
+          "name": "BoardingServer",
+          "className": "Script"
+        },
+        {
+          "name": "LobbySodaService",
+          "className": "Script"
+        },
+        {
+          "name": "PosKM20StoryService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "AdminTeleportService",
+          "className": "Script"
+        },
+        {
+          "name": "Bab9SampaiTamatService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "KemenanganGelarService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "KemenanganGelarServer",
+          "className": "Script"
+        },
+        {
+          "name": "ChatSesiService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "ChatSesiServer",
+          "className": "Script"
+        },
+        {
+          "name": "HutanTerrainService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "Tahap1AulaServisService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "ReviveMonetisasiService",
+          "className": "ModuleScript"
+        }
+      ],
+      "name": "ServerScriptService",
+      "className": "ServerScriptService"
+    },
+    "ReplicatedStorage": {
+      "children": [
+        {
+          "name": "BeguGanjangAnimService",
+          "className": "ModuleScript"
+        },
+        {
+          "name": "HorrorLobbyGateEvent",
+          "className": "RemoteEvent"
+        },
+        {
+          "name": "HorrorPartyAction",
+          "className": "RemoteEvent"
+        },
+        {
+          "name": "HorrorPartyPush",
+          "className": "RemoteEvent"
+        },
+        {
+          "name": "HorrorDepartureEvent",
+          "className": "RemoteEvent"
+        },
+        {
+          "children": [
+            {
+              "name": "PackageLink",
+              "className": "PackageLink"
+            },
+            {
+              "name": "Gaun",
+              "className": "MeshPart"
+            },
+            {
+              "name": "Kaki",
+              "className": "MeshPart"
+            },
+            {
+              "name": "Kepala",
+              "className": "MeshPart"
+            },
+            {
+              "name": "Rambut",
+              "className": "MeshPart"
+            },
+            {
+              "name": "Tangan_Kanan",
+              "className": "MeshPart"
+            },
+            {
+              "name": "Tangan_Kiri",
+              "className": "MeshPart"
+            }
+          ],
+          "name": "Kuntilanak_Penampakan",
+          "className": "Model"
+        },
+        {
+          "children": [
+            {
+              "childCount": 189,
+              "name": "InitialPoses",
+              "className": "Folder"
+            },
+            {
+              "childCount": 11,
+              "name": "Head",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 6,
+              "name": "LeftUpperLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 7,
+              "name": "RightHand",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 6,
+              "name": "RightLowerArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 9,
+              "name": "LeftLowerArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 7,
+              "name": "LeftHand",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 13,
+              "name": "UpperTorso",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 16,
+              "name": "LeftFoot",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 13,
+              "name": "RightLowerLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 7,
+              "name": "LeftUpperArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 11,
+              "name": "LowerTorso",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 13,
+              "name": "LeftLowerLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 7,
+              "name": "RightUpperArm",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 6,
+              "name": "RightUpperLeg",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 16,
+              "name": "RightFoot",
+              "className": "MeshPart"
+            },
+            {
+              "childCount": 2,
+              "name": "RootPart",
+              "className": "Part"
+            }
+          ],
+          "name": "BeguGanjang_Penampakan",
+          "className": "Model"
+        },
+        {
+          "name": "GayaKertasUsang",
+          "className": "ModuleScript"
+        }
+      ],
+      "name": "ReplicatedStorage",
+      "className": "ReplicatedStorage"
+    }
+  },
+  "placeId": 97549284627010,
+  "gameId": 10778142749
+}
