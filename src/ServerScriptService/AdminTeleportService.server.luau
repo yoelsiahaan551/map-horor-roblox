@@ -1120,6 +1120,7 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 		-- =====================================================================
 		-- PENYELESAIAN KUMULATIF BAB 1 .. (babNum - 1)
 		-- =====================================================================
+		if sesi and sesi.resetStatusDiPuncak then sesi.resetStatusDiPuncak(pemain) end
 		if babNum >= 4 then
 			-- Bab 1–3 sudah kelar: KertasKode & Senter sudah diambil, sudah turun dari gerbong, cutscene lampu turun & batas awal sudah lewat
 			if okHds and hds and hds.berikanSenterKePemain then
@@ -1481,6 +1482,7 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 			kirimObj("Pasang Modul Relai di panel pemancar puncak menara lalu aktifkan.")
 		elseif babNum == 18 then
 			-- Bab 18 (Tamat): Pemancar puncak sudah aktif hijau -> Langsung depan Telepon Darurat Lantai 2 (0417)!
+			if sesi and sesi.resetStatusDiPuncak then sesi.resetStatusDiPuncak(pemain) end
 			if sesi and sesi.siapkanBabLabirinAdmin then sesi.siapkanBabLabirinAdmin(16) end
 			if sesi then
 				sesi.modulRelaiDiambil = true

@@ -158,6 +158,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	local tanggaBelakang = menaraMdl:FindFirstChild("TanggaBelakangMenara")
 	local bordes0 = tanggaBelakang and tanggaBelakang:FindFirstChild("Bordes_0")
 	local prNaikPuncak = bordes0 and bordes0:FindFirstChild("PromptNaikPuncakMenara", true)
+	local blokTanggaPuncakBawah = tanggaBelakang and tanggaBelakang:FindFirstChild("BlokAksesTanggaPuncakBawah")
 	local puncakMdl = menaraMdl:FindFirstChild("PelataranPuncakMenara")
 	local lantaiPuncak = puncakMdl and puncakMdl:FindFirstChild("LantaiPelataranUtama")
 	local prTurunLantai2 = lantaiPuncak and lantaiPuncak:FindFirstChild("PromptTurunLantai2", true)
@@ -173,6 +174,23 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	local strokeLayarPemancar = layarPemancar and layarPemancar:FindFirstChild("StrokeLayar", true)
 	local teksLayarPemancar = layarPemancar and layarPemancar:FindFirstChild("TeksStatusPemancar", true)
 	sesi.sedangTransisiPuncak = sesi.sedangTransisiPuncak or {}
+	sesi.pemainDiPuncak = sesi.pemainDiPuncak or {}
+
+	if prTurunLantai2 and prTurunLantai2:IsA("ProximityPrompt") then
+		prTurunLantai2.Enabled = true
+		prTurunLantai2.ActionText = "Turun ke Lantai 2"
+		prTurunLantai2.ObjectText = "Tangga Menara · Ruang Kendali"
+		prTurunLantai2.KeyboardKeyCode = Enum.KeyCode.E
+		prTurunLantai2.MaxActivationDistance = 12
+		prTurunLantai2.RequiresLineOfSight = false
+	end
+
+	local function aturBlokTanggaPuncakBawah(terkunci)
+		if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
+			blokTanggaPuncakBawah.CanCollide = (terkunci == true)
+		end
+	end
+	aturBlokTanggaPuncakBawah(true)
 
 	local function aturVisualPemancar(tahap)
 		local colInd, colCah, brtCah, rngCah, colBg, colSt, colTxt, txtStatus
@@ -472,6 +490,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		if not pemainKeluar then return end
 		if sesi.pembacaAktif then sesi.pembacaAktif[pemainKeluar] = nil end
 		if sesi.sedangTransisiPuncak then sesi.sedangTransisiPuncak[pemainKeluar] = nil end
+		if sesi.pemainDiPuncak then sesi.pemainDiPuncak[pemainKeluar] = nil end
 		if sesi.pemainTurunSelokan then sesi.pemainTurunSelokan[pemainKeluar] = nil end
 		if sesi.telMenaraDipakaiOleh == pemainKeluar and not sesi.sedangPanggilTelMenara then
 			sesi.telMenaraDipakaiOleh = nil
@@ -801,6 +820,20 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		end)
 	end
 
+	function sesi.resetStatusDiPuncak(pemainTarget)
+		if pemainTarget then
+			sesi.pemainDiPuncak[pemainTarget] = nil
+			if pemainTarget.Parent == Players then
+				remoteCerita:FireClient(pemainTarget, "bab9_atur_blok_puncak", { aktif = false })
+			end
+		else
+			sesi.pemainDiPuncak = {}
+			for _, p in ipairs(daftarAktif()) do
+				remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = false })
+			end
+		end
+	end
+
 	function sesi.bukaAksesPuncakMenara()
 		aturBlokTangga(false)
 		if not sesi.pintuBelakangTerbuka then
@@ -811,13 +844,19 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				gerakkanPintuEngsel(pintuBelakang, gagangBelakang, CFrame.new(-pintuBelakang.Size.X / 2, 0, 0), -100, 0.85, true)
 			end
 		end
+		-- Naik ke puncak sekarang manual lewat tangga panjat; prompt naik tetap dimatikan
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
-			prNaikPuncak.ActionText = "Panjat ke Puncak Menara"
-			prNaikPuncak.Enabled = (sesi.pemancarMenaraAktif ~= true)
+			prNaikPuncak.Enabled = false
 		end
+		aturBlokTanggaPuncakBawah(sesi.pemancarMenaraAktif == true)
 		if prPemancar and prPemancar:IsA("ProximityPrompt") and not sesi.pemancarMenaraAktif then
 			prPemancar.ActionText = sesi.modulRelaiTerpasang and "Aktifkan Pemancar" or "Pasang Modul Relai"
 			prPemancar.Enabled = true
+		end
+		if lantaiPuncak then
+			for _, p in ipairs(daftarAktif()) do
+				remoteCerita:FireClient(p, "bab9_daftar_lantai_puncak", { lantaiPuncak = lantaiPuncak })
+			end
 		end
 	end
 
@@ -833,7 +872,9 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		sesi.modulRelaiDiambil = true
 		sesi.modulRelaiTerpasang = true
 		sesi.pemancarMenaraAktif = true
+		sesi.resetStatusDiPuncak(nil)
 		sesi.bukaAksesPuncakMenara()
+		aturBlokTanggaPuncakBawah(true)
 		aturVisualPemancar("aktif")
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 			prNaikPuncak.Enabled = false
@@ -860,6 +901,8 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		sesi.telMenaraDipakaiOleh = nil
 		sesi.sedangPanggilTelMenara = false
 		sesi.sedangCekTelMenara = false
+		sesi.resetStatusDiPuncak(nil)
+		aturBlokTanggaPuncakBawah(not sesi.pintuBelakangTerbuka)
 		if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
 			suaraNadaSambungTel:Stop()
 			suaraNadaSambungTel.Looped = false
@@ -931,32 +974,65 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		end)
 	end
 
-	if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
-		prNaikPuncak.Triggered:Connect(function(pemain)
-			if sesi.pemancarMenaraAktif or not adalahAnggotaSesi(pemain) or sesi.sedangTransisiPuncak[pemain] then return end
-			local kar = pemain.Character
-			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
-			local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
-			if not hum or not hrp or not lantaiPuncak then return end
+	-- Naik ke puncak dilakukan manual lewat tangga panjat (PromptNaikPuncakMenara selalu mati).
+	-- Saat pemancar sudah aktif, BlokAksesTanggaPuncakBawah menahan pemain agar tidak naik lagi.
+	if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
+		local cooldownBlokBawah = {}
+		blokTanggaPuncakBawah.Touched:Connect(function(hit)
+			if not blokTanggaPuncakBawah.CanCollide or not sesi.pemancarMenaraAktif then return end
+			local plr = Players:GetPlayerFromCharacter(hit and hit.Parent)
+			if not plr or not adalahAnggotaSesi(plr) then return end
+			local now = os.clock()
+			if (cooldownBlokBawah[plr.UserId] or 0) + 6.0 > now then return end
+			cooldownBlokBawah[plr.UserId] = now
+			if kirimMonologSemua then
+				kirimMonologSemua("Pemancar di puncak sudah aktif. Tidak perlu naik lagi — langsung gunakan telepon darurat di lantai 2.")
+			end
+		end)
+	end
 
-			sesi.sedangTransisiPuncak[pemain] = true
-			hum.WalkSpeed = 0; hum.JumpPower = 0; hum.JumpHeight = 0
-			remoteCerita:FireClient(pemain, "bab9_transisi_fade", { label = "Memanjat ke Puncak Menara..." })
-			task.delay(0.42, function()
-				if not (klon and klon.Parent) or pemain.Parent ~= Players then
-					sesi.sedangTransisiPuncak[pemain] = nil
-					return
+	-- Pengaman anti-shortcut server: jika pemain sudah mencapai PelataranPuncakMenara lalu mencoba melompat/jatuh ke bawah tanpa tekan [E], tarik kembali ke puncak!
+	if lantaiPuncak and lantaiPuncak:IsA("BasePart") then
+		task.spawn(function()
+			local cooldownLompat = {}
+			while klon and klon.Parent and lantaiPuncak and lantaiPuncak.Parent do
+				task.wait(0.25)
+				if sesi.pintuBelakangTerbuka and not sesi.endingChapter1Berjalan then
+					local lpPos = lantaiPuncak.Position
+					for _, p in ipairs(daftarAktif()) do
+						if not sesi.sedangTransisiPuncak[p] and p:GetAttribute("SedangMenonton") ~= true then
+							local kar = p.Character
+							local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+							local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+							if hum and hum.Health > 0 and hrp then
+								local rel = hrp.Position - lpPos
+								local diAtasPelataran = (rel.Y >= 0.4 and rel.Y <= 25.0 and math.abs(rel.X) <= 4.6 and rel.Z >= -6.4 and rel.Z <= 7.8)
+								if diAtasPelataran then
+									if not sesi.pemainDiPuncak[p] then
+										sesi.pemainDiPuncak[p] = true
+										remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
+									end
+								elseif sesi.pemainDiPuncak[p] == true then
+									if rel.Y < -2.2 or math.abs(rel.X) > 6.5 or rel.Z < -12.0 or rel.Z > 9.5 then
+										local destPos = lpPos + Vector3.new(0, 3.2, -3.0)
+										local lookPos = kabinetPemancar and Vector3.new(kabinetPemancar.Position.X, destPos.Y, kabinetPemancar.Position.Z) or (destPos + Vector3.new(0, 0, 6))
+										hrp.AssemblyLinearVelocity = Vector3.zero
+										hrp.CFrame = CFrame.lookAt(destPos, lookPos)
+										remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
+										local now = os.clock()
+										if (cooldownLompat[p.UserId] or 0) + 4.5 <= now then
+											cooldownLompat[p.UserId] = now
+											if kirimMonologSemua then
+												kirimMonologSemua("Tidak bisa langsung melompat ke bawah! Tekan [E] di dekat tangga untuk turun ke Lantai 2.")
+											end
+										end
+									end
+								end
+							end
+						end
+					end
 				end
-				local destPos = lantaiPuncak.Position + Vector3.new(0, 3.2, -3.0)
-				local lookPos = kabinetPemancar and Vector3.new(kabinetPemancar.Position.X, destPos.Y, kabinetPemancar.Position.Z) or (destPos + Vector3.new(0, 0, 6))
-				pcall(function() pemain:RequestStreamAroundAsync(destPos, 2) end)
-				local kNow = pemain.Character
-				local rNow = kNow and kNow:FindFirstChild("HumanoidRootPart")
-				local hNow = kNow and kNow:FindFirstChildOfClass("Humanoid")
-				if rNow then rNow.CFrame = CFrame.lookAt(destPos, lookPos) end
-				if hNow then hNow.WalkSpeed = 16; hNow.JumpPower = 50; hNow.JumpHeight = 7.2 end
-				task.delay(0.45, function() sesi.sedangTransisiPuncak[pemain] = nil end)
-			end)
+			end
 		end)
 	end
 
@@ -967,8 +1043,11 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 			local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 			if not hum or not hrp or not bordes0 then return end
+			if lantaiPuncak and (hrp.Position - lantaiPuncak.Position).Magnitude > 22 then return end
 
+			sesi.pemainDiPuncak[pemain] = nil
 			sesi.sedangTransisiPuncak[pemain] = true
+			remoteCerita:FireClient(pemain, "bab9_atur_blok_puncak", { aktif = false })
 			hum.WalkSpeed = 0; hum.JumpPower = 0; hum.JumpHeight = 0
 			remoteCerita:FireClient(pemain, "bab9_transisi_fade", { label = "Turun ke Lantai 2..." })
 			task.delay(0.42, function()
@@ -982,7 +1061,10 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				local kNow = pemain.Character
 				local rNow = kNow and kNow:FindFirstChild("HumanoidRootPart")
 				local hNow = kNow and kNow:FindFirstChildOfClass("Humanoid")
-				if rNow then rNow.CFrame = CFrame.lookAt(destPos, lookPos) end
+				if rNow then
+					rNow.AssemblyLinearVelocity = Vector3.zero
+					rNow.CFrame = CFrame.lookAt(destPos, lookPos)
+				end
 				if hNow then hNow.WalkSpeed = 16; hNow.JumpPower = 50; hNow.JumpHeight = 7.2 end
 				task.delay(0.45, function() sesi.sedangTransisiPuncak[pemain] = nil end)
 			end)
@@ -1026,6 +1108,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 					prNaikPuncak.Enabled = false
 				end
+				aturBlokTanggaPuncakBawah(true)
 				aturVisualPemancar("aktif")
 				if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
 					prTelMenara.ObjectText = "Telepon Darurat Menara"
