@@ -160,7 +160,8 @@ function Tahap1AulaServisService.pasang(ctx)
 
 			tDenah.Parent = bp
 		end
-		local aktifRelai = (sesi.modulRelaiDiambil == true) and not (sesi.modulRelaiTerpasang == true)
+		local sudahPasangPribadi = (sesi.modulRelaiTerpasangPemain and sesi.modulRelaiTerpasangPemain[p.UserId] == true)
+		local aktifRelai = (sesi.modulRelaiDiambil == true) and not sudahPasangPribadi
 		local rBp = bp:FindFirstChild("ModulRelai")
 		local rKar = kar and kar:FindFirstChild("ModulRelai")
 		if aktifRelai and not rBp and not rKar then
@@ -204,6 +205,7 @@ function Tahap1AulaServisService.pasang(ctx)
 			sinkronkanToolPemain(p)
 		end
 	end
+	sesi.sinkronkanToolPemain = sinkronkanToolPemain
 	sesi.sinkronkanToolRombongan = sinkronkanToolRombongan
 
 	-- Pastikan jika pemain respawn/masuk ulang, item misi rombongan tetap tersedia
@@ -4346,6 +4348,9 @@ function Tahap1AulaServisService.pasang(ctx)
 							if kirimMonologSemua then
 								kirimMonologSemua("Hampir aja aku ketangkep!! Untung dia berhenti ngejar di sini… aku harus cepet-cepet naik ke atas sekarang juga!")
 							end
+							if sesi.tibaKembaliMenaraEvakuasi and not sesi.progresPribadiMenaraAktif and sesi.mulaiProgresPribadiMenara then
+								sesi.mulaiProgresPribadiMenara()
+							end
 							return
 						end
 						if pl:GetAttribute("AdminTakTerlihat") ~= true and not sesi.pemainSembunyi[pl] and os.clock() >= (kebalPelarian[pl] or 0) then
@@ -4529,6 +4534,10 @@ function Tahap1AulaServisService.pasang(ctx)
 					if kirimMonologSemua then
 						kirimMonologSemua("Akhirnya keluar dari bawah tanah! Masuk ke Menara Sinyal, naik ke lantai 2 lalu lewat pintu belakang menuju puncak.")
 					end
+				end
+				-- Mulai progres pribadi menara HANYA setelah fase kejaran rombongan resmi selesai dan alur kembali ke Menara Sinyal sudah tercapai!
+				if sesi.kejarPelarianSelesai == true and not sesi.progresPribadiMenaraAktif and sesi.mulaiProgresPribadiMenara then
+					sesi.mulaiProgresPribadiMenara()
 				end
 				task.delay(0.5, function()
 					sesi.sedangNaikSumur[pemain] = nil

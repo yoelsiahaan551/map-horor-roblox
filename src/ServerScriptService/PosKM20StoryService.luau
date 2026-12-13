@@ -3866,6 +3866,8 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			daftarAktif = daftarAktif,
 			kirimMonologSemua = kirimMonologSemua,
 			kirimObjektifSemua = kirimObjektifSemua,
+			kirimMonologPemain = kirimMonologPemain,
+			kirimObjektifPemain = kirimObjektifPemain,
 			kunciKontrolRombongan = kunciKontrolRombongan,
 			transisiGelapRombongan = transisiGelapRombongan,
 			kumpulkanRombonganDekat = kumpulkanRombonganDekat,

@@ -447,16 +447,14 @@ local function muatDariStore(userId, storeOpsional)
 end
 
 -- Dipanggil oleh Bab9SampaiTamatService saat CHAPTER 1 END terpicu lewat alur resmi (BUKAN admin teleport / tes otomatis)
+-- Deduplikasi dilakukan PER-PEMAIN lewat sesi.pemenangSesi[uid], sehingga di mode mabar (DUO/TRIO/SQUAD)
+-- setiap anggota yang menyelesaikan ending pribadinya mendapat tepat +1 kemenangan tanpa memblokir temannya!
 function KemenanganGelarService.beriKemenanganSesi(sesi, daftarPemain, opts)
 	opts = opts or {}
 	if not sesi or sesi.adalahSesiResmi ~= true then
 		print("[KemenanganGelar] Lewati tambah menang (sesi non-resmi / lompat bab admin)")
 		return {} -- Tolak jalur admin teleport / sesi non-resmi
 	end
-	if sesi.kemenanganSudahDiberikan then
-		return {} -- Cegah penggandaan kemenangan untuk satu perjalanan
-	end
-	sesi.kemenanganSudahDiberikan = true
 	sesi.pemenangSesi = sesi.pemenangSesi or {}
 
 	local hasil = {}
@@ -530,6 +528,13 @@ function KemenanganGelarService.beriKemenanganSesi(sesi, daftarPemain, opts)
 		end)
 	end
 	return hasil
+end
+
+-- Helper per-pemain: berikan tepat +1 kemenangan hanya kepada pemain yang baru menyelesaikan panggilan 0417 & ending
+function KemenanganGelarService.beriKemenanganPemain(sesi, pemain, opts)
+	if not sesi or not pemain then return nil end
+	local hasil = KemenanganGelarService.beriKemenanganSesi(sesi, { pemain }, opts)
+	return hasil[pemain.UserId]
 end
 
 -- Dipanggil tepat saat pemain kembali ke lobi setelah CHAPTER 1 END

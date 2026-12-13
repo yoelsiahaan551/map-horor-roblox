@@ -1465,10 +1465,14 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 			if sesi and sesi.siapkanBabLabirinAdmin then sesi.siapkanBabLabirinAdmin(16) end
 			if sesi then
 				sesi.modulRelaiDiambil = true
-				sesi.modulRelaiTerpasang = false
-				sesi.pemancarMenaraAktif = false
+				sesi.kejarPelarianSelesai = true
+				sesi.tibaKembaliMenaraEvakuasi = true
 				if sesi.aktifkanAksesModulRelai then sesi.aktifkanAksesModulRelai() end
-				if sesi.bukaAksesPuncakMenara then sesi.bukaAksesPuncakMenara() end
+				if sesi.mulaiProgresPribadiMenara then
+					sesi.mulaiProgresPribadiMenara()
+				elseif sesi.bukaAksesPuncakMenara then
+					sesi.bukaAksesPuncakMenara()
+				end
 				if sesi.sinkronkanToolRombongan then sesi.sinkronkanToolRombongan() end
 			end
 			local refP = sesi and sesi.ambilRefPuncakDanTeleponAdmin and sesi.ambilRefPuncakDanTeleponAdmin()
@@ -1479,7 +1483,7 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 			local targetCF = CFrame.lookAt(destPos, lookPos)
 			pcall(function() pemain:RequestStreamAroundAsync(destPos, 3) end)
 			hrp.CFrame = targetCF
-			kirimObj("Pasang Modul Relai di panel pemancar puncak menara lalu aktifkan.")
+			kirimObj("Bawa modul relai ke pemancar di puncak menara.")
 		elseif babNum == 18 then
 			-- Bab 18 (Tamat): Pemancar puncak sudah aktif hijau -> Langsung depan Telepon Darurat Lantai 2 (0417)!
 			if sesi and sesi.resetStatusDiPuncak then sesi.resetStatusDiPuncak(pemain) end
@@ -1487,7 +1491,7 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 			if sesi then
 				sesi.modulRelaiDiambil = true
 				if sesi.aktifkanAksesModulRelai then sesi.aktifkanAksesModulRelai() end
-				if sesi.siapkanPemancarAktifAdmin then sesi.siapkanPemancarAktifAdmin() end
+				if sesi.siapkanPemancarAktifAdmin then sesi.siapkanPemancarAktifAdmin(pemain) end
 				if sesi.sinkronkanToolRombongan then sesi.sinkronkanToolRombongan() end
 			end
 			local refP = sesi and sesi.ambilRefPuncakDanTeleponAdmin and sesi.ambilRefPuncakDanTeleponAdmin()

@@ -98,6 +98,8 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	local daftarAktif = ctx.daftarAktif
 	local kirimObjektifSemua = ctx.kirimObjektifSemua
 	local kirimMonologSemua = ctx.kirimMonologSemua
+	local kirimObjektifPemainCtx = ctx.kirimObjektifPemain
+	local kirimMonologPemainCtx = ctx.kirimMonologPemain
 	local remoteCerita = ctx.remoteCerita
 
 	if not menaraMdl then return end
@@ -176,15 +178,67 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	sesi.sedangTransisiPuncak = sesi.sedangTransisiPuncak or {}
 	sesi.pemainDiPuncak = sesi.pemainDiPuncak or {}
 	sesi.pemainSudahTurunSetelahPemancar = sesi.pemainSudahTurunSetelahPemancar or {}
+	sesi.progresPribadiMenaraAktif = false
+	sesi.modulRelaiTerpasangPemain = sesi.modulRelaiTerpasangPemain or {}
+	sesi.pemancarAktifPemain = sesi.pemancarAktifPemain or {}
+	sesi.teleponMenaraSelesaiPemain = sesi.teleponMenaraSelesaiPemain or {}
+	sesi.endingPemainBerjalan = sesi.endingPemainBerjalan or {}
+	sesi.sedangCekTelMenaraPemain = sesi.sedangCekTelMenaraPemain or {}
+	sesi.sedangPanggilTelMenaraPemain = sesi.sedangPanggilTelMenaraPemain or {}
+	sesi.telMenaraDipakaiOlehPemain = sesi.telMenaraDipakaiOlehPemain or {}
 	local remStatusBab9 = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorRemotes")
 		and game:GetService("ReplicatedStorage").HorrorRemotes:FindFirstChild("StatusKeberangkatan")
 
 	local function kirimMonologPemainBab9(pemain, teks)
-		if pemain and pemain.Parent == Players and remStatusBab9 then
+		if not pemain or pemain.Parent ~= Players then return end
+		if kirimMonologPemainCtx then
+			kirimMonologPemainCtx(pemain, teks)
+		elseif remStatusBab9 then
 			remStatusBab9:FireClient(pemain, { jenis = "pengumuman", teks = teks, gaya = "normal" })
 		elseif kirimMonologSemua then
 			kirimMonologSemua(teks)
 		end
+	end
+
+	local function kirimObjektifPemainBab9(pemain, teks)
+		if not pemain or pemain.Parent ~= Players then return end
+		if kirimObjektifPemainCtx then
+			kirimObjektifPemainCtx(pemain, teks, true)
+		elseif remStatusBab9 then
+			remStatusBab9:FireClient(pemain, {
+				jenis = "fase",
+				nama = "perbarui_objektif",
+				tujuan = teks,
+				objektifUtama = true,
+			})
+		elseif kirimObjektifSemua then
+			kirimObjektifSemua(teks)
+		end
+	end
+
+	local function tahapPemancarPemain(uid)
+		if sesi.pemancarAktifPemain[uid] then
+			return "aktif"
+		elseif sesi.modulRelaiTerpasangPemain[uid] then
+			return "terpasang"
+		else
+			return "mati"
+		end
+	end
+
+	local function sinkronkanVisualPuncakPemain(pemain)
+		if not pemain or pemain.Parent ~= Players then return end
+		local uid = pemain.UserId
+		remoteCerita:FireClient(pemain, "bab9_sinkron_status_puncak_pribadi", {
+			tahap = tahapPemancarPemain(uid),
+			telSelesai = (sesi.teleponMenaraSelesaiPemain[uid] == true),
+			pintuLantai2Terbuka = (sesi.pintuLantai2Terbuka == true),
+			aksesPuncakTerbuka = (sesi.pintuBelakangTerbuka == true),
+			panelPemancar = panelPemancar,
+			panelSinyalLama = panelSinyalLama,
+			prPemancar = prPemancar,
+			prTelMenara = prTelMenara,
+		})
 	end
 
 	if prTurunLantai2 and prTurunLantai2:IsA("ProximityPrompt") then
@@ -197,7 +251,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	end
 
 	-- Penghalang server bawah hanya mengunci sebelum pintu belakang/akses puncak dibuka.
-	-- Setelah akses terbuka & pemancar aktif, kunci naik ulang berlaku PER-PEMAIN (khusus yang sudah turun lewat E),
+	-- Setelah akses terbuka, kunci naik ulang berlaku PER-PEMAIN (khusus yang sudah turun lewat E setelah mengaktifkan pemancarnya sendiri),
 	-- sehingga rekan tim yang belum naik tetap bisa menyusul ke puncak!
 	local function aturBlokTanggaPuncakBawahServer(terkunci)
 		if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
@@ -512,22 +566,17 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 
 	sesi.saatPemainKeluarBab9 = function(pemainKeluar)
 		if not pemainKeluar then return end
+		local uid = pemainKeluar.UserId
 		if sesi.pembacaAktif then sesi.pembacaAktif[pemainKeluar] = nil end
 		if sesi.sedangTransisiPuncak then sesi.sedangTransisiPuncak[pemainKeluar] = nil end
 		if sesi.pemainDiPuncak then sesi.pemainDiPuncak[pemainKeluar] = nil end
 		if sesi.pemainSudahTurunSetelahPemancar then sesi.pemainSudahTurunSetelahPemancar[pemainKeluar] = nil end
 		if sesi.pemainTurunSelokan then sesi.pemainTurunSelokan[pemainKeluar] = nil end
-		if sesi.telMenaraDipakaiOleh == pemainKeluar and not sesi.sedangPanggilTelMenara then
-			sesi.telMenaraDipakaiOleh = nil
-			if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
-				suaraNadaSambungTel:Stop()
-				suaraNadaSambungTel.Looped = false
-			end
-			if cfGagangTelAsli and gagangTelMenara and gagangTelMenara.Parent then
-				TweenService:Create(gagangTelMenara, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-					CFrame = cfGagangTelAsli,
-				}):Play()
-			end
+		if uid then
+			if sesi.sedangCekTelMenaraPemain then sesi.sedangCekTelMenaraPemain[uid] = nil end
+			if sesi.sedangPanggilTelMenaraPemain then sesi.sedangPanggilTelMenaraPemain[uid] = nil end
+			if sesi.telMenaraDipakaiOlehPemain then sesi.telMenaraDipakaiOlehPemain[uid] = nil end
+			if sesi.endingPemainBerjalan then sesi.endingPemainBerjalan[uid] = nil end
 		end
 	end
 
@@ -874,18 +923,39 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 			end
 		end
 		-- Naik ke puncak sekarang manual lewat tangga panjat; prompt naik tetap dimatikan.
-		-- Penghalang bawah server dibuka agar seluruh anggota yang belum naik tetap bisa menyusul ke puncak!
+		-- Penghalang bawah server & prompt pemancar/telepon tetap terbuka agar tiap anggota bisa menyelesaikan progres pribadinya!
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 			prNaikPuncak.Enabled = false
 		end
 		aturBlokTanggaPuncakBawahServer(false)
-		if prPemancar and prPemancar:IsA("ProximityPrompt") and not sesi.pemancarMenaraAktif then
-			prPemancar.ActionText = sesi.modulRelaiTerpasang and "Aktifkan Pemancar" or "Pasang Modul Relai"
+		if prPemancar and prPemancar:IsA("ProximityPrompt") then
+			prPemancar.ActionText = "Pasang Modul Relai"
 			prPemancar.Enabled = true
 		end
-		if lantaiPuncak then
-			for _, p in ipairs(daftarAktif()) do
+		if prTelMenara and prTelMenara:IsA("ProximityPrompt") and sesi.pintuLantai2Terbuka then
+			prTelMenara.Enabled = true
+		end
+		for _, p in ipairs(daftarAktif()) do
+			if lantaiPuncak then
 				remoteCerita:FireClient(p, "bab9_daftar_lantai_puncak", { lantaiPuncak = lantaiPuncak })
+			end
+			sinkronkanVisualPuncakPemain(p)
+		end
+	end
+
+	-- Dipanggil OTOMATIS tepat setelah fase kejaran B-03 rombongan resmi selesai dan alur kembali ke Menara Sinyal tercapai!
+	function sesi.mulaiProgresPribadiMenara()
+		if sesi.progresPribadiMenaraAktif then return end
+		sesi.progresPribadiMenaraAktif = true
+		sesi.bukaAksesPuncakMenara()
+		if sesi.sinkronkanToolRombongan then
+			sesi.sinkronkanToolRombongan()
+		end
+		for _, p in ipairs(daftarAktif()) do
+			local uid = p.UserId
+			sinkronkanVisualPuncakPemain(p)
+			if not sesi.pemancarAktifPemain[uid] and not sesi.teleponMenaraSelesaiPemain[uid] then
+				kirimObjektifPemainBab9(p, "Bawa modul relai ke pemancar di puncak menara.")
 			end
 		end
 	end
@@ -898,41 +968,45 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		}
 	end
 
-	function sesi.siapkanPemancarAktifAdmin()
+	function sesi.siapkanPemancarAktifAdmin(pemainTarget)
 		sesi.modulRelaiDiambil = true
-		sesi.modulRelaiTerpasang = true
-		sesi.pemancarMenaraAktif = true
-		sesi.resetStatusDiPuncak(nil)
+		sesi.kejarPelarianSelesai = true
+		sesi.tibaKembaliMenaraEvakuasi = true
+		sesi.progresPribadiMenaraAktif = true
+		sesi.resetStatusDiPuncak(pemainTarget)
 		sesi.bukaAksesPuncakMenara()
-		for _, p in ipairs(daftarAktif()) do
-			aturKunciTanggaBawahPemain(p, true)
+		local daftarTarget = pemainTarget and { pemainTarget } or daftarAktif()
+		for _, p in ipairs(daftarTarget) do
+			if p and p.Parent == Players then
+				local uid = p.UserId
+				sesi.modulRelaiTerpasangPemain[uid] = true
+				sesi.pemancarAktifPemain[uid] = true
+				sesi.teleponMenaraSelesaiPemain[uid] = nil
+				sesi.endingPemainBerjalan[uid] = nil
+				aturKunciTanggaBawahPemain(p, true)
+				if sesi.sinkronkanToolPemain then sesi.sinkronkanToolPemain(p) end
+				sinkronkanVisualPuncakPemain(p)
+				remoteCerita:FireClient(p, "bab9_pemancar_aktif")
+			end
 		end
-		aturVisualPemancar("aktif")
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 			prNaikPuncak.Enabled = false
 		end
-		if prPemancar and prPemancar:IsA("ProximityPrompt") then
-			prPemancar.Enabled = false
-		end
 		if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
-			prTelMenara.ObjectText = "Telepon Darurat Menara"
-			prTelMenara.ActionText = "Gunakan Telepon Darurat"
 			prTelMenara.Enabled = true
-		end
-		for _, p in ipairs(daftarAktif()) do
-			remoteCerita:FireClient(p, "bab9_pemancar_aktif")
 		end
 	end
 
 	function sesi.resetPuncakDanTeleponAdmin()
 		sesi.modulRelaiDiambil = false
-		sesi.modulRelaiTerpasang = false
-		sesi.pemancarMenaraAktif = false
-		sesi.teleponMenaraSelesai = false
-		sesi.endingChapter1Berjalan = false
-		sesi.telMenaraDipakaiOleh = nil
-		sesi.sedangPanggilTelMenara = false
-		sesi.sedangCekTelMenara = false
+		sesi.progresPribadiMenaraAktif = false
+		sesi.modulRelaiTerpasangPemain = {}
+		sesi.pemancarAktifPemain = {}
+		sesi.teleponMenaraSelesaiPemain = {}
+		sesi.endingPemainBerjalan = {}
+		sesi.sedangCekTelMenaraPemain = {}
+		sesi.sedangPanggilTelMenaraPemain = {}
+		sesi.telMenaraDipakaiOlehPemain = {}
 		sesi.resetStatusDiPuncak(nil)
 		aturBlokTanggaPuncakBawahServer(not sesi.pintuBelakangTerbuka)
 		if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
@@ -953,68 +1027,49 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 			prPemancar.ActionText = "Pasang Modul Relai"
 			prPemancar.Enabled = false
 		end
+		for _, p in ipairs(daftarAktif()) do
+			remoteCerita:FireClient(p, "bab9_tel_suara", "nada_stop")
+			sinkronkanVisualPuncakPemain(p)
+		end
 	end
 
 	if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
 		prTelMenara.Triggered:Connect(function(pemain)
 			if not sesi.pintuLantai2Terbuka or not sesi.cutsceneSeragamSelesai or not adalahAnggotaSesi(pemain) then return end
+			local uid = pemain.UserId
 			local hrp = pemain.Character and pemain.Character:FindFirstChild("HumanoidRootPart")
 			if not hrp or (bodiTelMenara and (hrp.Position - bodiTelMenara.Position).Magnitude > 16) then return end
-			if sesi.sedangCekTelMenara or sesi.sedangPanggilTelMenara or sesi.teleponMenaraSelesai then return end
+			if sesi.sedangCekTelMenaraPemain[uid] or sesi.sedangPanggilTelMenaraPemain[uid] or sesi.teleponMenaraSelesaiPemain[uid] then return end
 
-			if not sesi.pemancarMenaraAktif then
-				sesi.sedangCekTelMenara = true
-				if suaraGagangTelMenara and suaraGagangTelMenara:IsA("Sound") then
-					suaraGagangTelMenara:Play()
-				end
-				if cfGagangTelAsli and gagangTelMenara then
-					TweenService:Create(gagangTelMenara, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						CFrame = cfGagangTelAsli + Vector3.new(0, 0.42, -0.15),
-					}):Play()
-				end
-				kirimMonologSemua("Ada telepon cadangan… tapi nggak ada nada sambung.")
+			if not sesi.pemancarAktifPemain[uid] then
+				sesi.sedangCekTelMenaraPemain[uid] = true
+				remoteCerita:FireClient(pemain, "bab9_tel_suara", "angkat")
+				kirimMonologPemainBab9(pemain, "Ada telepon cadangan… tapi nggak ada nada sambung.")
 				task.delay(1.8, function()
-					if cfGagangTelAsli and gagangTelMenara and gagangTelMenara.Parent then
-						TweenService:Create(gagangTelMenara, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-							CFrame = cfGagangTelAsli,
-						}):Play()
+					if pemain.Parent == Players then
+						remoteCerita:FireClient(pemain, "bab9_tel_suara", "tutup")
 					end
-					if suaraGagangTelMenara and suaraGagangTelMenara:IsA("Sound") then
-						suaraGagangTelMenara:Play()
-					end
-					sesi.sedangCekTelMenara = false
+					sesi.sedangCekTelMenaraPemain[uid] = nil
 				end)
 			else
-				if sesi.telMenaraDipakaiOleh and sesi.telMenaraDipakaiOleh.Parent == Players then return end
-				sesi.telMenaraDipakaiOleh = pemain
-				if suaraGagangTelMenara and suaraGagangTelMenara:IsA("Sound") then
-					suaraGagangTelMenara:Play()
-				end
-				if cfGagangTelAsli and gagangTelMenara then
-					TweenService:Create(gagangTelMenara, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						CFrame = cfGagangTelAsli + Vector3.new(0, 0.42, -0.15),
-					}):Play()
-				end
-				if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
-					suaraNadaSambungTel.Looped = true
-					suaraNadaSambungTel.Volume = 0.55
-					suaraNadaSambungTel.TimePosition = 0
-					suaraNadaSambungTel:Play()
-				end
+				if sesi.telMenaraDipakaiOlehPemain[uid] then return end
+				sesi.telMenaraDipakaiOlehPemain[uid] = true
+				remoteCerita:FireClient(pemain, "bab9_tel_suara", "angkat")
+				remoteCerita:FireClient(pemain, "bab9_tel_suara", "nada_mulai")
 				remoteCerita:FireClient(pemain, "buka_telepon_menara")
 			end
 		end)
 	end
 
 	-- Naik ke puncak dilakukan manual lewat tangga panjat (PromptNaikPuncakMenara selalu mati).
-	-- Kunci tangga bawah setelah pemancar aktif berlaku PER-PEMAIN (hanya untuk yang sudah turun lewat E),
+	-- Kunci tangga bawah setelah pemancar aktif berlaku PER-PEMAIN (hanya untuk yang sudah mengaktifkan pemancarnya sendiri lalu turun lewat E),
 	-- sehingga rekan tim yang belum naik tetap bisa menyusul ke puncak!
 	if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
 		local cooldownBlokBawah = {}
 		blokTanggaPuncakBawah.Touched:Connect(function(hit)
-			if not sesi.pemancarMenaraAktif then return end
 			local plr = Players:GetPlayerFromCharacter(hit and hit.Parent)
-			if not plr or not adalahAnggotaSesi(plr) or not sesi.pemainSudahTurunSetelahPemancar[plr] then return end
+			if not plr or not adalahAnggotaSesi(plr) then return end
+			if not sesi.pemancarAktifPemain[plr.UserId] or not sesi.pemainSudahTurunSetelahPemancar[plr] then return end
 			local now = os.clock()
 			if (cooldownBlokBawah[plr.UserId] or 0) + 5.5 > now then return end
 			cooldownBlokBawah[plr.UserId] = now
@@ -1022,20 +1077,20 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		end)
 	end
 
-	-- Pengaman anti-shortcut server:
+	-- Pengaman anti-shortcut server (PER-PEMAIN):
 	-- 1) Jika pemain sudah mencapai PelataranPuncakMenara lalu mencoba melompat/jatuh ke bawah tanpa tekan [E], tarik kembali ke puncak!
-	-- 2) Jika pemain sudah turun lewat [E] setelah pemancar aktif (pemainSudahTurunSetelahPemancar[p]) lalu tetap lolos memanjat, turunkan kembali ke Bordes_0!
+	-- 2) Jika pemain sudah turun lewat [E] setelah mengaktifkan pemancarnya sendiri (pemainSudahTurunSetelahPemancar[p]) lalu tetap lolos memanjat, turunkan kembali ke Bordes_0!
 	if lantaiPuncak and lantaiPuncak:IsA("BasePart") then
 		task.spawn(function()
 			local cooldownLompat = {}
 			local cooldownNaikUlang = {}
 			while klon and klon.Parent and lantaiPuncak and lantaiPuncak.Parent do
 				task.wait(0.25)
-				if sesi.pintuBelakangTerbuka and not sesi.endingChapter1Berjalan then
+				if sesi.pintuBelakangTerbuka then
 					local lpPos = lantaiPuncak.Position
 					local b0Pos = bordes0 and bordes0.Position
 					for _, p in ipairs(daftarAktif()) do
-						if not sesi.sedangTransisiPuncak[p] and p:GetAttribute("SedangMenonton") ~= true then
+						if not sesi.endingPemainBerjalan[p.UserId] and not sesi.sedangTransisiPuncak[p] and p:GetAttribute("SedangMenonton") ~= true then
 							local kar = p.Character
 							local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 							local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
@@ -1097,9 +1152,8 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 			sesi.pemainDiPuncak[pemain] = nil
 			sesi.sedangTransisiPuncak[pemain] = true
 			remoteCerita:FireClient(pemain, "bab9_atur_blok_puncak", { aktif = false })
-			-- Jika pemancar sudah aktif saat pemain INI turun lewat E, kunci tangga bawah KHUSUS pemain ini agar tidak naik ulang!
-			-- Rekan tim yang belum naik tetap bebas menyusul ke puncak sampai mereka turun sendiri lewat E.
-			if sesi.pemancarMenaraAktif == true then
+			-- Kunci naik ulang aktif KHUSUS jika pemain INI sendiri sudah mengaktifkan pemancarnya sebelum turun lewat [E]!
+			if sesi.pemancarAktifPemain[pemain.UserId] == true then
 				aturKunciTanggaBawahPemain(pemain, true)
 			end
 			hum.WalkSpeed = 0; hum.JumpPower = 0; hum.JumpHeight = 0
@@ -1127,57 +1181,51 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 
 	if prPemancar and prPemancar:IsA("ProximityPrompt") then
 		prPemancar.Triggered:Connect(function(pemain)
-			if sesi.pemancarMenaraAktif or not adalahAnggotaSesi(pemain) then return end
+			if not adalahAnggotaSesi(pemain) then return end
+			local uid = pemain.UserId
+			if sesi.pemancarAktifPemain[uid] then return end
 			local hrp = pemain.Character and pemain.Character:FindFirstChild("HumanoidRootPart")
 			if not hrp or (kabinetPemancar and (hrp.Position - kabinetPemancar.Position).Magnitude > 18) then return end
 
-			if not sesi.modulRelaiTerpasang then
+			if not sesi.modulRelaiTerpasangPemain[uid] then
 				if (sesi.jumlahGeneratorNyala or 0) < 6 then
 					remoteCerita:FireClient(pemain, "tahap1_sfx", "terkunci")
-					if kirimMonologSemua then
-						kirimMonologSemua("Panel pemancarnya belum mendapat daya penuh. Keenam generator bawah tanah harus aktif dulu.")
-					end
+					kirimMonologPemainBab9(pemain, "Panel pemancarnya belum mendapat daya penuh. Keenam generator bawah tanah harus aktif dulu.")
 					return
 				end
 				if not sesi.modulRelaiDiambil then
 					remoteCerita:FireClient(pemain, "tahap1_sfx", "terkunci")
-					if kirimMonologSemua then
-						kirimMonologSemua("Slot relainya kosong. Ambil Modul Relai dulu di Bengkel B-03.")
-					end
+					kirimMonologPemainBab9(pemain, "Slot relainya kosong. Ambil Modul Relai dulu di Bengkel B-03.")
 					return
 				end
-				sesi.modulRelaiTerpasang = true
-				if sesi.sinkronkanToolRombongan then sesi.sinkronkanToolRombongan() end
-				aturVisualPemancar("terpasang")
-				prPemancar.ActionText = "Aktifkan Pemancar"
-				for _, p in ipairs(daftarAktif()) do
-					remoteCerita:FireClient(p, "tahap1_sfx", "pasang_besi")
+				if sesi.kejarPelarianAktif == true and not sesi.kejarPelarianSelesai then
+					remoteCerita:FireClient(pemain, "tahap1_sfx", "terkunci")
+					kirimMonologPemainBab9(pemain, "Selesaikan kejaran B-03 bersama rombongan terlebih dahulu!")
+					return
 				end
-				if kirimMonologSemua then
-					kirimMonologSemua("Modul relai sudah terpasang di panel pemancar. Sekarang aktifkan pemancarnya!")
+				sesi.modulRelaiTerpasangPemain[uid] = true
+				if sesi.sinkronkanToolPemain then
+					sesi.sinkronkanToolPemain(pemain)
+				elseif sesi.sinkronkanToolRombongan then
+					sesi.sinkronkanToolRombongan()
 				end
+				sinkronkanVisualPuncakPemain(pemain)
+				remoteCerita:FireClient(pemain, "tahap1_sfx", "pasang_besi")
+				kirimMonologPemainBab9(pemain, "Modul relai sudah terpasang di panel pemancar. Sekarang aktifkan pemancarnya!")
 			else
-				sesi.pemancarMenaraAktif = true
-				prPemancar.Enabled = false
+				sesi.pemancarAktifPemain[uid] = true
 				if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 					prNaikPuncak.Enabled = false
 				end
-				-- Penghalang bawah server TETAP terbuka agar rekan tim yang belum naik bisa menyusul;
-				-- kunci naik ulang diterapkan per-pemain begitu masing-masing turun lewat [E]!
+				-- Server menjaga penghalang bawah & prompt tetap terbuka agar teman satu tim bisa menyelesaikan progres pribadinya!
 				aturBlokTanggaPuncakBawahServer(false)
-				aturVisualPemancar("aktif")
 				if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
-					prTelMenara.ObjectText = "Telepon Darurat Menara"
-					prTelMenara.ActionText = "Gunakan Telepon Darurat"
 					prTelMenara.Enabled = true
 				end
-				for _, p in ipairs(daftarAktif()) do
-					remoteCerita:FireClient(p, "bab9_pemancar_aktif")
-				end
-				if kirimMonologSemua then
-					kirimMonologSemua("Indikator pemancar sudah menyala hijau! Sambungan telepon darurat di lantai 2 pasti sudah pulih.")
-				end
-				kirimObjektifSemua("Telepon kembali menggunakan telepon darurat melalui kode darurat kereta sebelumnya.")
+				sinkronkanVisualPuncakPemain(pemain)
+				remoteCerita:FireClient(pemain, "bab9_pemancar_aktif")
+				kirimMonologPemainBab9(pemain, "Indikator pemancar sudah menyala hijau! Sambungan telepon darurat di lantai 2 pasti sudah pulih.")
+				kirimObjektifPemainBab9(pemain, "Telepon kembali menggunakan telepon darurat melalui kode darurat kereta sebelumnya.")
 			end
 		end)
 	end
@@ -1331,80 +1379,57 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				remoteCerita:FireClient(pemain, "pin_lantai2_salah")
 			end
 		elseif aksi == "tutup_telepon_menara" then
-			if sesi.telMenaraDipakaiOleh ~= pemain or sesi.sedangPanggilTelMenara then return end
-			sesi.telMenaraDipakaiOleh = nil
-			if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
-				suaraNadaSambungTel:Stop()
-				suaraNadaSambungTel.Looped = false
-			end
-			if cfGagangTelAsli and gagangTelMenara and gagangTelMenara.Parent then
-				TweenService:Create(gagangTelMenara, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-					CFrame = cfGagangTelAsli,
-				}):Play()
-			end
-			if suaraGagangTelMenara and suaraGagangTelMenara:IsA("Sound") then
-				suaraGagangTelMenara:Play()
-			end
+			local uid = pemain.UserId
+			if not sesi.telMenaraDipakaiOlehPemain[uid] or sesi.sedangPanggilTelMenaraPemain[uid] then return end
+			sesi.telMenaraDipakaiOlehPemain[uid] = nil
+			remoteCerita:FireClient(pemain, "bab9_tel_suara", "nada_stop")
+			remoteCerita:FireClient(pemain, "bab9_tel_suara", "tutup")
 		elseif aksi == "panggil_telepon_menara" then
-			if not sesi.pemancarMenaraAktif or sesi.teleponMenaraSelesai or sesi.sedangPanggilTelMenara then return end
-			if sesi.telMenaraDipakaiOleh and sesi.telMenaraDipakaiOleh ~= pemain then return end
+			local uid = pemain.UserId
+			if not sesi.pemancarAktifPemain[uid] or sesi.teleponMenaraSelesaiPemain[uid] or sesi.sedangPanggilTelMenaraPemain[uid] then return end
 			local hrp = pemain.Character and pemain.Character:FindFirstChild("HumanoidRootPart")
 			if not hrp or (bodiTelMenara and (hrp.Position - bodiTelMenara.Position).Magnitude > 18) then return end
 
 			if tostring(arg or "") ~= "0417" then
-				if suaraNadaGagalTel and suaraNadaGagalTel:IsA("Sound") then
-					suaraNadaGagalTel.TimePosition = 0
-					suaraNadaGagalTel:Play()
-				end
+				remoteCerita:FireClient(pemain, "bab9_tel_suara", "gagal")
 				remoteCerita:FireClient(pemain, "telepon_menara_salah")
 				return
 			end
 
-			sesi.sedangPanggilTelMenara = true
-			sesi.teleponMenaraSelesai = true
-			if prTelMenara and prTelMenara:IsA("ProximityPrompt") then prTelMenara.Enabled = false end
-			if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
-				suaraNadaSambungTel:Stop()
-				suaraNadaSambungTel.Looped = false
-			end
-			for _, p in ipairs(daftarAktif()) do
-				remoteCerita:FireClient(p, "telepon_menara_tersambung")
-			end
+			sesi.sedangPanggilTelMenaraPemain[uid] = true
+			sesi.teleponMenaraSelesaiPemain[uid] = true
+			remoteCerita:FireClient(pemain, "bab9_tel_suara", "nada_stop")
+			sinkronkanVisualPuncakPemain(pemain)
+			remoteCerita:FireClient(pemain, "telepon_menara_tersambung")
 
 			task.spawn(function()
 				task.wait(1.6)
-				if not (klon and klon.Parent) then return end
-				kirimMonologSemua("Petugas : Halo, pos pengatur Pematang Siantar. Ada laporan darurat?")
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
+				kirimMonologPemainBab9(pemain, "Petugas : Halo, pos pengatur Pematang Siantar. Ada laporan darurat?")
 				task.wait(5.4)
-				if not (klon and klon.Parent) then return end
-				kirimMonologSemua("Aku : Halo! Saya sekarang berada di Menara Sinyal KM 20. Kereta yang saya tumpangi hilang dan saya butuh bantuan.")
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
+				kirimMonologPemainBab9(pemain, "Aku : Halo! Saya sekarang berada di Menara Sinyal KM 20. Kereta yang saya tumpangi hilang dan saya butuh bantuan.")
 				task.wait(7.6)
-				if not (klon and klon.Parent) then return end
-				kirimMonologSemua("Petugas : Laporan sudah kami terima. Tetap tenang dan tunggu di Menara Sinyal KM 20, petugas segera menuju lokasi.")
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
+				kirimMonologPemainBab9(pemain, "Petugas : Laporan sudah kami terima. Tetap tenang dan tunggu di Menara Sinyal KM 20, petugas segera menuju lokasi.")
 				task.wait(7.6)
-				if not (klon and klon.Parent) then return end
-				kirimMonologSemua("Aku : Baik, terima kasih… saya tunggu di menara.")
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
+				kirimMonologPemainBab9(pemain, "Aku : Baik, terima kasih… saya tunggu di menara.")
 				task.wait(4.6)
-				if not (klon and klon.Parent) then return end
-				if cfGagangTelAsli and gagangTelMenara and gagangTelMenara.Parent then
-					TweenService:Create(gagangTelMenara, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-						CFrame = cfGagangTelAsli,
-					}):Play()
-				end
-				if suaraGagangTelMenara and suaraGagangTelMenara:IsA("Sound") then
-					suaraGagangTelMenara:Play()
-				end
-				sesi.telMenaraDipakaiOleh = nil
-				sesi.sedangPanggilTelMenara = false
-				kirimObjektifSemua("")
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
+				remoteCerita:FireClient(pemain, "bab9_tel_suara", "tutup")
+				sesi.telMenaraDipakaiOlehPemain[uid] = nil
+				sesi.sedangPanggilTelMenaraPemain[uid] = nil
+				kirimObjektifPemainBab9(pemain, "")
 
 				-- =====================================================================
-				-- ENDING CUTSCENE CHAPTER 1: LAYAR GELAP -> 2 PETUGAS MENJEMPUT ->
-				-- SETAN MENCEKIK 2 PETUGAS -> PINTU DITUTUP & PLAYER DIKUNCI -> TAMAT!
+				-- ENDING CUTSCENE CHAPTER 1 (PRIBADI PER-PEMAIN):
+				-- Hanya pemain yang menyelesaikan panggilan 0417 yang menonton ending,
+				-- mendapat +1 kemenangan, dan kembali ke lobi tanpa mengganggu rekan tim!
 				-- =====================================================================
-				sesi.endingChapter1Berjalan = true
+				sesi.endingPemainBerjalan[uid] = true
 				task.wait(0.75)
-				if not (klon and klon.Parent) then return end
+				if not (klon and klon.Parent) or pemain.Parent ~= Players or not adalahAnggotaSesi(pemain) then return end
 
 				local pintuMenaraEnd = menaraMdl:FindFirstChild("PintuMenaraSinyal")
 				local gagangMenaraEnd = menaraMdl:FindFirstChild("GagangPintuMenara")
@@ -1416,95 +1441,61 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				local baseXEnd = dindingAtasEnd and dindingAtasEnd.Position.X or (menaraMdl:GetPivot().Position.X)
 				local doorZEnd = dindingAtasEnd and (dindingAtasEnd.Position.Z + 0.2) or (menaraMdl:GetPivot().Position.Z + 11.2)
 
-				local cfTutupP = CFrame.new(baseXEnd, floorYEnd + 3.55, doorZEnd)
-				local pintuSizeX = (pintuMenaraEnd and pintuMenaraEnd:IsA("BasePart")) and pintuMenaraEnd.Size.X or 4.6
-				local engselP = cfTutupP * CFrame.new(-pintuSizeX * 0.5, 0, 0)
-				local cfBukaP = engselP * CFrame.Angles(0, math.rad(-102), 0) * CFrame.new(pintuSizeX * 0.5, 0, 0)
-				local offsetGagang = CFrame.new(1.6, -0.1, 0.3)
-
-				-- Catat kemenangan resmi Chapter 1 SEBELUM kirim payload cutscene agar layar TAMAT ikut menampilkan +1 Menang!
-				local daftarPemainEnd = daftarAktif()
-				local hasilMenangEnd = {}
+				-- Catat +1 kemenangan resmi KHUSUS untuk pemain INI saja (tepat sekali per sesi!)
+				local infoWin = nil
 				local okWin, KemenanganSvc = pcall(function()
 					return require(game:GetService("ServerScriptService"):WaitForChild("KemenanganGelarService"))
 				end)
-				if okWin and KemenanganSvc and KemenanganSvc.beriKemenanganSesi then
-					local okBeri, resBeri = pcall(KemenanganSvc.beriKemenanganSesi, sesi, daftarPemainEnd)
+				if okWin and KemenanganSvc and KemenanganSvc.beriKemenanganPemain then
+					local okBeri, resBeri = pcall(KemenanganSvc.beriKemenanganPemain, sesi, pemain)
 					if okBeri and type(resBeri) == "table" then
-						hasilMenangEnd = resBeri
+						infoWin = resBeri
 					elseif not okBeri then
 						warn("[Bab9Tamat] Gagal catat kemenangan: " .. tostring(resBeri))
 					end
 				end
 
-				-- Bekukan pemain & mulai fade layar hitam DULU di Lantai 2; pindahkan ke Lantai 1 baru saat layar sudah 100% gelap (0.95 dtk)!
-				for _, anggota in ipairs(daftarPemainEnd) do
-					anggota:SetAttribute("SprintTakTerbatas", false)
-					local kar = anggota.Character
-					local humA = kar and kar:FindFirstChildOfClass("Humanoid")
-					if humA then
-						humA.WalkSpeed = 0
-						humA.JumpPower = 0
-						humA.JumpHeight = 0
-					end
-					local infoWin = hasilMenangEnd[anggota.UserId]
-					remoteCerita:FireClient(anggota, "mulai_cutscene_ending_chapter1", {
-						baseX = baseXEnd,
-						floorY = floorYEnd,
-						doorZ = doorZEnd,
-						pintu = pintuMenaraEnd,
-						gagang = gagangMenaraEnd,
-						lampu = lampuMenaraEnd,
-						menara = menaraMdl,
-						kemenanganBaru = infoWin and infoWin.menangBaru or nil,
-						hexWarnaMenang = infoWin and infoWin.hexBaru or nil,
-						naikWarnaMenang = infoWin and infoWin.naikGelar == true or false,
-					})
+				-- Bekukan HANYA pemain ini & kirim payload cutscene ending lokal
+				pemain:SetAttribute("SprintTakTerbatas", false)
+				local kar = pemain.Character
+				local humA = kar and kar:FindFirstChildOfClass("Humanoid")
+				if humA then
+					humA.WalkSpeed = 0
+					humA.JumpPower = 0
+					humA.JumpHeight = 0
 				end
+				remoteCerita:FireClient(pemain, "mulai_cutscene_ending_chapter1", {
+					baseX = baseXEnd,
+					floorY = floorYEnd,
+					doorZ = doorZEnd,
+					pintu = pintuMenaraEnd,
+					gagang = gagangMenaraEnd,
+					lampu = lampuMenaraEnd,
+					menara = menaraMdl,
+					kemenanganBaru = infoWin and infoWin.menangBaru or nil,
+					hexWarnaMenang = infoWin and infoWin.hexBaru or nil,
+					naikWarnaMenang = infoWin and infoWin.naikGelar == true or false,
+				})
 
-				-- Pindahkan seluruh pemain ke belakang kamera Lt 1 saat layar sudah 100% hitam (0.95 dtk) agar tidak pernah muncul klip salah!
+				-- Pindahkan HANYA pemain ini ke belakang kamera Lt 1 saat layar sudah 100% hitam (0.95 dtk)
+				-- Pintu fisik menara di server TIDAK dibanting/dikunci agar rekan tim yang masih main tidak terganggu!
 				task.delay(0.95, function()
-					if not (klon and klon.Parent) or not sesi.endingChapter1Berjalan then return end
-					for _, anggota in ipairs(daftarPemainEnd) do
-						local kar = anggota and anggota.Parent == Players and anggota.Character
-						local hrpA = kar and kar:FindFirstChild("HumanoidRootPart")
-						if hrpA then
-							hrpA.Anchored = true
-							hrpA.AssemblyLinearVelocity = Vector3.zero
-							hrpA.CFrame = CFrame.lookAt(
-								Vector3.new(baseXEnd, floorYEnd + 3.2, doorZEnd - 14.5),
-								Vector3.new(baseXEnd, floorYEnd + 3.2, doorZEnd + 4.0)
-							)
-						end
-					end
-				end)
-
-				-- Saat layar gelap (t = 1.6s), pastikan pintu menara terbuka lebar agar 2 petugas terlihat datang!
-				task.delay(1.6, function()
-					if not (klon and klon.Parent) or not sesi.endingChapter1Berjalan then return end
-					if pintuMenaraEnd and pintuMenaraEnd:IsA("BasePart") then
-						pintuMenaraEnd.CanCollide = false
-						pintuMenaraEnd.CFrame = cfBukaP
-					end
-					if gagangMenaraEnd and gagangMenaraEnd:IsA("BasePart") then
-						gagangMenaraEnd.CFrame = cfBukaP * offsetGagang
-					end
-				end)
-
-				-- Saat setan membanting & mengunci pintu dari luar (t = 20.1s), tutup & kunci fisik pintu menara!
-				task.delay(20.1, function()
-					if not (klon and klon.Parent) or not sesi.endingChapter1Berjalan then return end
-					if pintuMenaraEnd and pintuMenaraEnd:IsA("BasePart") then
-						pintuMenaraEnd.CanCollide = true
-						pintuMenaraEnd.CFrame = cfTutupP
-					end
-					if gagangMenaraEnd and gagangMenaraEnd:IsA("BasePart") then
-						gagangMenaraEnd.CFrame = cfTutupP * offsetGagang
+					if not (klon and klon.Parent) or not sesi.endingPemainBerjalan[uid] or pemain.Parent ~= Players then return end
+					local karNow = pemain.Character
+					local hrpA = karNow and karNow:FindFirstChild("HumanoidRootPart")
+					if hrpA then
+						hrpA.Anchored = true
+						hrpA.AssemblyLinearVelocity = Vector3.zero
+						hrpA.CFrame = CFrame.lookAt(
+							Vector3.new(baseXEnd, floorYEnd + 3.2, doorZEnd - 14.5),
+							Vector3.new(baseXEnd, floorYEnd + 3.2, doorZEnd + 4.0)
+						)
 					end
 				end)
 			end)
 		elseif aksi == "ending_kembali_lobi" then
-			if not sesi.endingChapter1Berjalan then return end
+			local uid = pemain.UserId
+			if not sesi.endingPemainBerjalan[uid] then return end
 			local okPosOut, PosSvcOut = pcall(function()
 				return require(game:GetService("ServerScriptService"):WaitForChild("PosKM20StoryService"))
 			end)
@@ -1513,15 +1504,16 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 					return
 				end
 			end
-			-- Pengaman ganda: pastikan kemenangan resmi pasti tercatat bila belum sempat diproses
-			if sesi.adalahSesiResmi == true and not sesi.kemenanganSudahDiberikan then
+			-- Pengaman ganda KHUSUS untuk pemain ini saja (tidak pernah memberi menang ke rekan tim yang belum selesai!)
+			if sesi.adalahSesiResmi == true and not (sesi.pemenangSesi and sesi.pemenangSesi[uid]) then
 				local okW0, Kgs0 = pcall(function()
 					return require(game:GetService("ServerScriptService"):WaitForChild("KemenanganGelarService"))
 				end)
-				if okW0 and Kgs0 and Kgs0.beriKemenanganSesi then
-					pcall(Kgs0.beriKemenanganSesi, sesi, daftarAktif())
+				if okW0 and Kgs0 and Kgs0.beriKemenanganPemain then
+					pcall(Kgs0.beriKemenanganPemain, sesi, pemain)
 				end
 			end
+			sesi.endingPemainBerjalan[uid] = nil
 			pemain:SetAttribute("SedangMenonton", false)
 			pemain:SetAttribute("SprintTakTerbatas", false)
 			pemain:SetAttribute("PunyaSenter", nil)

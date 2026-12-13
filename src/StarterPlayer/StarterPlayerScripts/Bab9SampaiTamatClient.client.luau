@@ -40,6 +40,154 @@ sndKunciBuka.Name = "SuaraKunciTerbukaLantai2"
 sndKunciBuka.SoundId = "rbxassetid://9119713951"
 sndKunciBuka.Volume = 0.9
 
+local sndNadaTelLokal = Instance.new("Sound", SoundService)
+sndNadaTelLokal.Name = "SuaraNadaSambungTelMenaraLokal"
+sndNadaTelLokal.SoundId = "rbxassetid://9119452434"
+sndNadaTelLokal.Volume = 0.42
+sndNadaTelLokal.Looped = true
+
+local statusPuncakPribadiTerakhir = nil
+
+local function cariPartTerdekatDiWorkspace(nama, hrpPos, maxDist)
+	local terbaik, jarakTerbaik = nil, maxDist or 600
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d.Name == nama then
+			local pos = nil
+			if d:IsA("BasePart") then
+				pos = d.Position
+			elseif d:IsA("Model") then
+				pos = d:GetPivot().Position
+			elseif d:IsA("ProximityPrompt") and d.Parent then
+				if d.Parent:IsA("BasePart") then pos = d.Parent.Position
+				elseif d.Parent:IsA("Attachment") then pos = d.Parent.WorldPosition end
+			end
+			if pos then
+				local j = (pos - hrpPos).Magnitude
+				if j < jarakTerbaik then
+					jarakTerbaik = j
+					terbaik = d
+				end
+			end
+		end
+	end
+	return terbaik
+end
+
+local function terapkanVisualPuncakLokal(data)
+	if type(data) ~= "table" then return end
+	statusPuncakPribadiTerakhir = {
+		tahap = data.tahap or "mati",
+		telSelesai = (data.telSelesai == true),
+		pintuLantai2Terbuka = (data.pintuLantai2Terbuka == true),
+		aksesPuncakTerbuka = (data.aksesPuncakTerbuka == true),
+		panelPemancar = data.panelPemancar,
+		panelSinyalLama = data.panelSinyalLama,
+		prPemancar = data.prPemancar,
+		prTelMenara = data.prTelMenara,
+	}
+	local kar = pemain.Character
+	local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+	local tahap = statusPuncakPribadiTerakhir.tahap
+	local telSelesai = statusPuncakPribadiTerakhir.telSelesai
+	local panelPemancar = (data.panelPemancar and data.panelPemancar.Parent) and data.panelPemancar
+		or (hrp and cariPartTerdekatDiWorkspace("PanelPemancarPuncak", hrp.Position, 650))
+	local panelSinyalLama = (data.panelSinyalLama and data.panelSinyalLama.Parent) and data.panelSinyalLama
+		or (hrp and cariPartTerdekatDiWorkspace("PanelSinyalLama", hrp.Position, 650))
+	local prPemancar = (data.prPemancar and data.prPemancar.Parent) and data.prPemancar
+		or (panelPemancar and panelPemancar:FindFirstChild("PromptPanelPemancar", true))
+	local prTelMenara = (data.prTelMenara and data.prTelMenara.Parent) and data.prTelMenara
+		or (hrp and cariPartTerdekatDiWorkspace("PromptTeleponMenara", hrp.Position, 650))
+
+	local colInd, colCah, brtCah, rngCah, colBg, colSt, colTxt, txtStatus
+	local colPanelLt2 = Color3.fromRGB(140, 44, 38)
+	local matPanelLt2 = Enum.Material.SmoothPlastic
+	local trRelai = 1
+	if tahap == "terpasang" then
+		trRelai = 0
+		colInd = Color3.fromRGB(246, 184, 54)
+		colCah = Color3.fromRGB(255, 198, 72)
+		brtCah, rngCah = 1.25, 16
+		colBg = Color3.fromRGB(28, 22, 12)
+		colSt = Color3.fromRGB(246, 184, 54)
+		colTxt = Color3.fromRGB(255, 212, 102)
+		txtStatus = "RELAI TERPASANG\nAKTIFKAN PEMANCAR"
+		colPanelLt2 = Color3.fromRGB(224, 168, 52)
+		matPanelLt2 = Enum.Material.Neon
+	elseif tahap == "aktif" then
+		trRelai = 0
+		colInd = Color3.fromRGB(64, 242, 120)
+		colCah = Color3.fromRGB(80, 255, 138)
+		brtCah, rngCah = 2.2, 24
+		colBg = Color3.fromRGB(12, 32, 20)
+		colSt = Color3.fromRGB(72, 240, 126)
+		colTxt = Color3.fromRGB(116, 255, 158)
+		txtStatus = "PEMANCAR AKTIF\nSINYAL 0417 PULIH"
+		colPanelLt2 = Color3.fromRGB(68, 238, 122)
+		matPanelLt2 = Enum.Material.Neon
+	else
+		trRelai = 1
+		colInd = Color3.fromRGB(220, 56, 48)
+		colCah = Color3.fromRGB(255, 76, 66)
+		brtCah, rngCah = 0.7, 12
+		colBg = Color3.fromRGB(16, 20, 24)
+		colSt = Color3.fromRGB(210, 62, 54)
+		colTxt = Color3.fromRGB(246, 102, 92)
+		txtStatus = "PEMANCAR MATI\nRELAI B-03 KOSONG"
+	end
+
+	if panelPemancar and panelPemancar.Parent then
+		local rel = panelPemancar:FindFirstChild("ModulRelaiTerpasang")
+		local koil = panelPemancar:FindFirstChild("KoilRelaiTerpasang")
+		local lamp = panelPemancar:FindFirstChild("LampuIndikatorPemancar")
+		local cah = lamp and lamp:FindFirstChild("CahayaIndikatorPemancar")
+		local layar = panelPemancar:FindFirstChild("LayarStatusPemancar")
+		local bgL = layar and layar:FindFirstChild("BgLayarPemancar", true)
+		local stL = layar and layar:FindFirstChild("StrokeLayar", true)
+		local txtL = layar and layar:FindFirstChild("TeksStatusPemancar", true)
+		if rel and rel:IsA("BasePart") then rel.Transparency = trRelai end
+		if koil and koil:IsA("BasePart") then koil.Transparency = trRelai end
+		if lamp and lamp:IsA("BasePart") then lamp.Color = colInd end
+		if cah and cah:IsA("PointLight") then
+			cah.Color = colCah; cah.Brightness = brtCah; cah.Range = rngCah
+		end
+		if bgL and bgL:IsA("Frame") then bgL.BackgroundColor3 = colBg end
+		if stL and stL:IsA("UIStroke") then stL.Color = colSt end
+		if txtL and txtL:IsA("TextLabel") then
+			txtL.Text = txtStatus; txtL.TextColor3 = colTxt
+		end
+	end
+	if panelSinyalLama and panelSinyalLama.Parent then
+		for i = 1, 4 do
+			local lp = panelSinyalLama:FindFirstChild("LampuPanel_" .. i)
+			if lp and lp:IsA("BasePart") then
+				lp.Color = colPanelLt2
+				lp.Material = matPanelLt2
+			end
+		end
+	end
+	if prPemancar and prPemancar:IsA("ProximityPrompt") then
+		if tahap == "aktif" then
+			prPemancar.Enabled = false
+		elseif data.aksesPuncakTerbuka == true then
+			prPemancar.ActionText = (tahap == "terpasang") and "Aktifkan Pemancar" or "Pasang Modul Relai"
+			prPemancar.Enabled = true
+		else
+			prPemancar.Enabled = false
+		end
+	end
+	if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
+		if telSelesai then
+			prTelMenara.Enabled = false
+		elseif data.pintuLantai2Terbuka == true then
+			prTelMenara.ObjectText = "Telepon Darurat Menara"
+			prTelMenara.ActionText = (tahap == "aktif") and "Gunakan Telepon Darurat" or "Periksa Telepon"
+			prTelMenara.Enabled = true
+		else
+			prTelMenara.Enabled = false
+		end
+	end
+end
+
 local statusKunciSumurClient = nil -- "kunci" | "buka" | nil
 local function terapkanStatusSumurClient(tbtTarget)
 	if not statusKunciSumurClient then return end
@@ -53,11 +201,21 @@ local function terapkanStatusSumurClient(tbtTarget)
 end
 
 workspace.DescendantAdded:Connect(function(desc)
-	if not statusKunciSumurClient then return end
-	if desc.Name == "TanggaBawahTanah" then
-		terapkanStatusSumurClient(desc)
-	elseif desc.Name == "PenghalangNaikSumur" or desc.Name == "TrussTanggaSumur" then
-		terapkanStatusSumurClient(desc.Parent)
+	if statusKunciSumurClient then
+		if desc.Name == "TanggaBawahTanah" then
+			terapkanStatusSumurClient(desc)
+		elseif desc.Name == "PenghalangNaikSumur" or desc.Name == "TrussTanggaSumur" then
+			terapkanStatusSumurClient(desc.Parent)
+		end
+	end
+	if statusPuncakPribadiTerakhir then
+		if desc.Name == "PanelPemancarPuncak" or desc.Name == "PromptPanelPemancar" or desc.Name == "PanelSinyalLama" or desc.Name == "PromptTeleponMenara" then
+			task.defer(function()
+				if statusPuncakPribadiTerakhir then
+					terapkanVisualPuncakLokal(statusPuncakPribadiTerakhir)
+				end
+			end)
+		end
 	end
 end)
 
@@ -1854,9 +2012,28 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		aturBlokPuncakLokal(arg.aktif == true, arg.lantaiPuncak)
 	elseif aksi == "bab9_kunci_tangga_bawah" and type(arg) == "table" then
 		aturKunciTanggaBawahLokal(arg.terkunci == true, arg.blokBawah)
+	elseif aksi == "bab9_sinkron_status_puncak_pribadi" and type(arg) == "table" then
+		terapkanVisualPuncakLokal(arg)
+	elseif aksi == "bab9_tel_suara" and type(arg) == "string" then
+		if arg == "angkat" or arg == "tutup" then
+			sndKlikTombol.PlaybackSpeed = (arg == "angkat") and 0.95 or 0.78
+			sndKlikTombol.Volume = 0.55
+			sndKlikTombol:Play()
+		elseif arg == "nada_mulai" then
+			sndNadaTelLokal.TimePosition = 0
+			sndNadaTelLokal:Play()
+		elseif arg == "nada_stop" then
+			sndNadaTelLokal:Stop()
+		elseif arg == "gagal" then
+			sndKlikTombol.PlaybackSpeed = 0.52
+			sndKlikTombol.Volume = 0.6
+			sndKlikTombol:Play()
+		end
 	elseif aksi == "bab9_kembali_lobi" then
 		akhiriCutsceneSeragam(false)
+		sndNadaTelLokal:Stop()
 		statusKunciSumurClient = nil
+		statusPuncakPribadiTerakhir = nil
 		lantaiPuncakClientRef = nil
 		aturBlokPuncakLokal(false)
 		aturKunciTanggaBawahLokal(false)
