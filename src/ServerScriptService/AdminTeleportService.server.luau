@@ -54,9 +54,9 @@ local function pasangEfekKepalaAdmin(pemain, karakter)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TagKepalaAdmin"
 	bb.Adornee = head
-	bb.Size = UDim2.fromScale(6.0, 1.15)
+	bb.Size = UDim2.fromScale(4.6, 0.88)
 	bb.StudsOffset = Vector3.zero
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 3.65, 0)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 2.72, 0)
 	bb.AlwaysOnTop = false
 	bb.LightInfluence = 0
 	bb.MaxDistance = 120
@@ -102,7 +102,7 @@ local function pasangEfekKepalaAdmin(pemain, karakter)
 		dm.ZIndex = 3
 		local st = Instance.new("UIStroke", dm)
 		st.Color = Color3.fromRGB(16, 20, 32)
-		st.Thickness = 1.8
+		st.Thickness = 1.4
 		st.Transparency = 0.1
 		return dm
 	end
@@ -159,7 +159,7 @@ local function pasangEfekKepalaAdmin(pemain, karakter)
 
 	local strokeTeks = Instance.new("UIStroke", lbl)
 	strokeTeks.Color = Color3.fromRGB(8, 10, 18)
-	strokeTeks.Thickness = 2.6
+	strokeTeks.Thickness = 2.0
 	strokeTeks.Transparency = 0.08
 
 	local gradTeks = Instance.new("UIGradient", lbl)
@@ -200,7 +200,7 @@ local function pasangEfekKepalaAdmin(pemain, karakter)
 			local warnaBerlian = Color3.fromHSV((t * 0.22) % 1, 0.78, 1)
 			berlianKiri.BackgroundColor3 = warnaBerlian
 			berlianKanan.BackgroundColor3 = Color3.fromHSV((t * 0.22 + 0.5) % 1, 0.78, 1)
-			bb.StudsOffsetWorldSpace = Vector3.new(0, 3.65 + math.sin(t * 2.4) * 0.08, 0)
+			bb.StudsOffsetWorldSpace = Vector3.new(0, 2.72 + math.sin(t * 2.4) * 0.05, 0)
 			task.wait(0.04)
 		end
 	end)
@@ -1275,11 +1275,6 @@ remoteAdmin.OnServerEvent:Connect(function(pemain, tujuan, nilai)
 				sesi.punyaSenter[pemain.UserId] = nil
 				sesi.cutsceneLampuTurunTerpicu = false
 				sesi.tibaDiPosKM20 = false
-				_G._TandaiAmbilSenterPos = function(plr)
-					if sesi and sesi.tandaiAmbilSenter then
-						sesi.tandaiAmbilSenter(plr)
-					end
-				end
 			end
 			if gerbong and not gerbong:GetAttribute("_SenterWiredAdmin") and okHds and hds and hds.siapkanInteraksiRakSenter then
 				gerbong:SetAttribute("_SenterWiredAdmin", true)

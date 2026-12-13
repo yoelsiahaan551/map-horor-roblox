@@ -1,5 +1,5 @@
--- EndingChapter1Client: Cutscene Ending Chapter 1 (Layar Gelap -> 2 Petugas Baju Kuning Menjemput & Ngobrol ->
--- Setan Mencekik Brutal 2 Petugas di Belakang -> Pintu Dibanting Tutup & Player Dikunci -> TAMAT!)
+-- EndingChapter1Client: Cutscene Ending Chapter 1 (Layar Gelap -> 1 Petugas Baju Kuning Menyoroti Senter & Kebingungan ->
+-- Setan Mencekik & Menarik Kepala Petugas dengan 2 Tangan di Belakang -> Pintu Tertutup Sendiri & Player Dikunci -> TAMAT!)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -88,11 +88,12 @@ local teksTransisi = Instance.new("TextLabel", layarGelap)
 teksTransisi.Name = "TeksTransisiEnding"
 teksTransisi.AnchorPoint = Vector2.new(0.5, 0.5)
 teksTransisi.Position = UDim2.fromScale(0.5, 0.5)
-teksTransisi.Size = UDim2.new(0.8, 0, 0, 48)
+teksTransisi.Size = UDim2.new(0.8, 0, 0, 56)
 teksTransisi.BackgroundTransparency = 1
 teksTransisi.Font = Enum.Font.GothamMedium
-teksTransisi.TextSize = 24
-teksTransisi.TextColor3 = Color3.fromRGB(232, 224, 214)
+teksTransisi.TextSize = 28
+teksTransisi.TextColor3 = Color3.fromRGB(238, 232, 224)
+teksTransisi.ZIndex = 25
 teksTransisi.TextTransparency = 1
 teksTransisi.Text = ""
 teksTransisi.ZIndex = 22
@@ -101,18 +102,23 @@ teksTransisi.ZIndex = 22
 local kartuSub = Instance.new("Frame", gui)
 kartuSub.Name = "KartuSubtitleEnding"
 kartuSub.AnchorPoint = Vector2.new(0.5, 1)
-kartuSub.Position = UDim2.new(0.5, 0, 1, -26)
-kartuSub.Size = UDim2.new(0.84, 0, 0, 68)
+kartuSub.Position = UDim2.new(0.5, 0, 1, -28)
+kartuSub.Size = UDim2.new(0.66, 0, 0, 0)
+kartuSub.AutomaticSize = Enum.AutomaticSize.Y
 kartuSub.BackgroundTransparency = 1
 kartuSub.BorderSizePixel = 0
 kartuSub.Visible = false
 kartuSub.ZIndex = 25
+local batasSubEnd = Instance.new("UISizeConstraint", kartuSub)
+batasSubEnd.MaxSize = Vector2.new(760, 180)
 
 local lblDialog = Instance.new("TextLabel", kartuSub)
-lblDialog.Size = UDim2.fromScale(1, 1)
+lblDialog.Size = UDim2.new(1, 0, 0, 0)
+lblDialog.AutomaticSize = Enum.AutomaticSize.Y
 lblDialog.BackgroundTransparency = 1
 lblDialog.Font = Enum.Font.GothamBold
-lblDialog.TextSize = 21
+lblDialog.TextSize = 19
+lblDialog.LineHeight = 1.18
 lblDialog.TextWrapped = true
 lblDialog.RichText = true
 lblDialog.TextXAlignment = Enum.TextXAlignment.Center
@@ -134,6 +140,7 @@ layarTamat.Visible = false
 layarTamat.ZIndex = 40
 
 local wadahTamat = Instance.new("Frame", layarTamat)
+wadahTamat.Name = "WadahTamat"
 wadahTamat.AnchorPoint = Vector2.new(0.5, 0.5)
 wadahTamat.Position = UDim2.fromScale(0.5, 0.48)
 wadahTamat.Size = UDim2.fromOffset(560, 340)
@@ -192,7 +199,7 @@ subJudulGame.ZIndex = 42
 local teksCliffhanger = Instance.new("TextLabel", wadahTamat)
 teksCliffhanger.AnchorPoint = Vector2.new(0.5, 0)
 teksCliffhanger.Position = UDim2.new(0.5, 0, 0, 194)
-teksCliffhanger.Size = UDim2.fromOffset(500, 48)
+teksCliffhanger.Size = UDim2.fromOffset(500, 44)
 teksCliffhanger.BackgroundTransparency = 1
 teksCliffhanger.Font = Enum.Font.Gotham
 teksCliffhanger.TextSize = 14
@@ -202,10 +209,24 @@ teksCliffhanger.TextTransparency = 1
 teksCliffhanger.Text = "Pintu menara terkunci dari luar… kamu terjebak di KM 20.\nKisah akan berlanjut di Chapter 2."
 teksCliffhanger.ZIndex = 42
 
+local lblInfoMenangTamat = Instance.new("TextLabel", wadahTamat)
+lblInfoMenangTamat.Name = "InfoMenangTamat"
+lblInfoMenangTamat.AnchorPoint = Vector2.new(0.5, 0)
+lblInfoMenangTamat.Position = UDim2.new(0.5, 0, 0, 240)
+lblInfoMenangTamat.Size = UDim2.fromOffset(460, 24)
+lblInfoMenangTamat.BackgroundTransparency = 1
+lblInfoMenangTamat.Font = Enum.Font.GothamBold
+lblInfoMenangTamat.TextSize = 15
+lblInfoMenangTamat.TextColor3 = Color3.fromHex("#42F59B")
+lblInfoMenangTamat.TextTransparency = 1
+lblInfoMenangTamat.Text = ""
+lblInfoMenangTamat.Visible = false
+lblInfoMenangTamat.ZIndex = 42
+
 local btnTamatLobi = Instance.new("TextButton", wadahTamat)
 btnTamatLobi.Name = "BtnTamatKembaliLobi"
 btnTamatLobi.AnchorPoint = Vector2.new(0.5, 0)
-btnTamatLobi.Position = UDim2.new(0.5, 0, 0, 266)
+btnTamatLobi.Position = UDim2.new(0.5, 0, 0, 276)
 btnTamatLobi.Size = UDim2.fromOffset(248, 52)
 btnTamatLobi.BackgroundColor3 = Color3.fromRGB(178, 30, 30)
 btnTamatLobi.BackgroundTransparency = 1
@@ -343,12 +364,35 @@ local function buatRigPetugasKuning(parent, nama, varian)
 
 	local plSenter = Instance.new("SpotLight", rig.senter)
 	plSenter.Face = Enum.NormalId.Front
-	plSenter.Angle = 56
-	plSenter.Color = Color3.fromRGB(255, 240, 200)
-	plSenter.Brightness = 2.1
-	plSenter.Range = 28
+	plSenter.Angle = 54
+	plSenter.Color = Color3.fromRGB(255, 242, 206)
+	plSenter.Brightness = 3.2
+	plSenter.Range = 36
 	plSenter.Shadows = false
 	rig.plSenter = plSenter
+
+	-- Lensa menyala & berkas cahaya volumetrik agar arah sorotan senter petugas terlihat jelas menyapu ruangan!
+	local lensa = bp("LensaSenter", Vector3.new(0.22, 0.22, 0.05), Color3.fromRGB(255, 248, 224), nil, Enum.Material.Neon)
+	rig.lensaSenter = lensa
+	local attS0 = Instance.new("Attachment", rig.senter)
+	attS0.Position = Vector3.new(0, 0, -0.40)
+	local attS1 = Instance.new("Attachment", rig.senter)
+	attS1.Position = Vector3.new(0, 0, -9.5)
+	local beamS = Instance.new("Beam", rig.senter)
+	beamS.Name = "BerkasSorotSenter"
+	beamS.Attachment0 = attS0
+	beamS.Attachment1 = attS1
+	beamS.Width0 = 0.28
+	beamS.Width1 = 3.4
+	beamS.FaceCamera = true
+	beamS.LightEmission = 0.85
+	beamS.Color = ColorSequence.new(Color3.fromRGB(255, 244, 210))
+	beamS.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.72),
+		NumberSequenceKeypoint.new(0.45, 0.86),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	rig.beamSenter = beamS
 
 	return rig
 end
@@ -361,6 +405,10 @@ local function posisikanRigPetugas(rig, posKaki, arahHadap, opts)
 	local talkAmp = opts.talkAmp or 0
 	local idleT = opts.idleT or 0
 	local headYaw = opts.headYaw or 0
+	local headPitchExtra = opts.headPitchExtra or 0
+	local flashYaw = opts.flashYaw or 0         -- arah ayunan senter kiri-kanan saat mencari
+	local flashPitch = opts.flashPitch or 0     -- arah naik-turun senter saat menyapu ruangan
+	local confusedAmt = opts.confusedAmt or 0   -- 0..1 gestur bingung (bahu & tangan kiri sedikit terangkat/mencari)
 	local chokeAmt = opts.chokeAmt or 0
 	local struggle = opts.struggle or 0
 	local bodyPitch = opts.bodyPitch or 0
@@ -390,18 +438,19 @@ local function posisikanRigPetugas(rig, posKaki, arahHadap, opts)
 	rig.lencana.CFrame = cfBodyRoot * CFrame.new(0.46, 0.68, -0.51)
 
 	-- Kepala: mengikuti badan saat normal, atau tetap tertahan di tangan Begu saat tulang leher ditarik & badan jatuh!
-	local talkNod = (talkAmp > 0) and (math.sin(talkAmp * 7.2) * math.rad(5.5)) or 0
-	local talkTurn = (talkAmp > 0) and (math.sin(talkAmp * 3.1) * math.rad(8)) or (math.sin(idleT * 1.2) * math.rad(4) * (1 - chokeAmt) * (1 - walkAmp))
-	local walkHeadStab = 0
-	local headPitch = talkNod + (math.rad(24) * (1 - bodyLimp * 0.5) + math.sin(struggle * 18.0) * math.rad(10) * (1 - bodyLimp)) * chokeAmt
-	local headRoll = math.sin(struggle * 13.0) * math.rad(14) * chokeAmt * (1 - bodyLimp) + math.sin(idleT * 3.2) * math.rad(5) * bodyLimp
+	local talkNod = (talkAmp > 0) and (math.sin(talkAmp * 7.2) * math.rad(4.5)) or 0
+	local talkTurn = (talkAmp > 0 and confusedAmt < 0.05) and (math.sin(talkAmp * 3.1) * math.rad(6)) or 0
+	local headPitch = talkNod + headPitchExtra + (math.rad(24) * (1 - bodyLimp * 0.5) + math.sin(struggle * 18.0) * math.rad(10) * (1 - bodyLimp)) * chokeAmt
+	local headRoll = (confusedAmt * math.sin(idleT * 1.45) * math.rad(7) * (1 - chokeAmt))
+		+ math.sin(struggle * 13.0) * math.rad(14) * chokeAmt * (1 - bodyLimp)
+		+ math.sin(idleT * 3.2) * math.rad(5) * bodyLimp
 
 	local cfKepala
 	if headWorldPos then
 		local cfHeadBase = CFrame.lookAt(headWorldPos, headWorldPos + arahHadap)
 		cfKepala = cfHeadBase * CFrame.Angles(headPitch, headYaw, headRoll)
 	else
-		cfKepala = cfBodyRoot * CFrame.new(0, 1.98 + pullStretch * 2.25, 0) * CFrame.Angles(headPitch, headYaw + talkTurn + walkHeadStab, headRoll)
+		cfKepala = cfBodyRoot * CFrame.new(0, 1.98 + pullStretch * 2.25, 0) * CFrame.Angles(headPitch, headYaw + talkTurn, headRoll)
 	end
 
 	-- Leher kulit (sembunyi saat tulang leher tertarik keluar) + RonggaLeher + Ruas Tulang Leher (BatangTulang & TulangLeher_1..8)!
@@ -503,11 +552,11 @@ local function posisikanRigPetugas(rig, posKaki, arahHadap, opts)
 	posKakiSeg(rig.pahaKiri, rig.betisKiri, rig.sepatuKiri, -0.44, hipL, kneeL, ankleWalkL)
 	posKakiSeg(rig.pahaKanan, rig.betisKanan, rig.sepatuKanan, 0.44, hipR, kneeR, ankleWalkR)
 
-	-- Lengan 2-segmen: ayunan bahu & siku natural saat jalan, meronta saat baru ditangkap, lalu LANGSUNG LEMES terkulai berat saat leher ditarik!
-	local function posLenganSeg(bahu, atas, bawah, tangan, sideX, shX, shZ, elX, elZ)
+	-- Lengan 2-segmen: ayunan bahu & siku natural saat jalan, menyapu senter mencari saat bingung, lalu LANGSUNG LEMES saat leher ditarik!
+	local function posLenganSeg(bahu, atas, bawah, tangan, sideX, shX, shY, shZ, elX, elZ)
 		local pSh = cfBodyRoot * CFrame.new(sideX, 0.96, 0)
 		bahu.CFrame = pSh
-		local cfUpper = pSh * CFrame.Angles(shX, 0, shZ)
+		local cfUpper = pSh * CFrame.Angles(0, shY or 0, 0) * CFrame.Angles(shX, 0, shZ)
 		atas.CFrame = cfUpper * CFrame.new(0, -0.62, 0)
 		local pEl = cfUpper * CFrame.new(0, -1.22, 0) * CFrame.Angles(elX, 0, elZ)
 		bawah.CFrame = pEl * CFrame.new(0, -0.58, 0)
@@ -523,28 +572,37 @@ local function posisikanRigPetugas(rig, posKaki, arahHadap, opts)
 		local shR = math.rad(38) * activeStruggle + rontaR + math.rad(-4) * bodyLimp
 		local rollOut = math.rad(18) * activeStruggle + math.rad(6) * bodyLimp
 		local elFlex = math.rad(52) * activeStruggle + math.rad(8) * bodyLimp
-		posLenganSeg(rig.bahuKiri, rig.lenganAtasKiri, rig.lenganBawahKiri, rig.tanganKiri, -1.16, shL, -rollOut + limpSway, elFlex, 0)
-		posLenganSeg(rig.bahuKanan, rig.lenganAtasKanan, rig.lenganBawahKanan, rig.tanganKanan, 1.16, shR, rollOut - limpSway, elFlex, 0)
+		posLenganSeg(rig.bahuKiri, rig.lenganAtasKiri, rig.lenganBawahKiri, rig.tanganKiri, -1.16, shL, 0, -rollOut + limpSway, elFlex, 0)
+		posLenganSeg(rig.bahuKanan, rig.lenganAtasKanan, rig.lenganBawahKanan, rig.tanganKanan, 1.16, shR, 0, rollOut - limpSway, elFlex, 0)
 	else
-		-- Ayunan lengan biasa lurus ke depan-belakang, lengan kanan tenang memegang senter
+		-- Lengan kiri: mengayun normal saat jalan, lalu sedikit terangkat/gestur bingung saat mencari pemain
 		local walkArmL = -math.sin(walkPhase) * math.rad(22) * walkAmp
 		local walkElL = (math.rad(10) + math.max(0, -math.sin(walkPhase)) * math.rad(12)) * walkAmp
-		local talkShL = (talkAmp > 0) and (math.rad(26) + math.sin(talkAmp * 5.0) * math.rad(12)) or (math.rad(3) * (1 - walkAmp))
-		local talkElL = (talkAmp > 0) and (math.rad(42) + math.cos(talkAmp * 5.0) * math.rad(10)) or (math.rad(10) * (1 - walkAmp))
+		local confShL = confusedAmt * (math.rad(20) + math.sin(idleT * 2.2) * math.rad(8))
+		local confElL = confusedAmt * (math.rad(44) + math.cos(idleT * 2.6) * math.rad(10))
+		local talkShL = (talkAmp > 0) and (math.rad(12) + math.sin(talkAmp * 4.5) * math.rad(8)) or 0
 		posLenganSeg(rig.bahuKiri, rig.lenganAtasKiri, rig.lenganBawahKiri, rig.tanganKiri, -1.16,
-			walkArmL + talkShL, math.rad(-7),
-			walkElL + talkElL, math.rad(4))
+			walkArmL + confShL + talkShL, 0, math.rad(-8 - confusedAmt * 8),
+			walkElL + confElL + (talkAmp > 0 and math.rad(16) or 0), math.rad(4))
 
-		local senterSwing = math.sin(walkPhase) * math.rad(5) * walkAmp
+		-- Lengan kanan: mengangkat & menyapu senter ke kiri-kanan menyoroti ruangan gelap!
+		local senterSwing = math.sin(walkPhase) * math.rad(4) * walkAmp
 		posLenganSeg(rig.bahuKanan, rig.lenganAtasKanan, rig.lenganBawahKanan, rig.tanganKanan, 1.16,
-			math.rad(24) + senterSwing, math.rad(7),
-			math.rad(52), math.rad(-4))
+			math.rad(36) + senterSwing + flashPitch * 0.65, flashYaw * 0.85, math.rad(8),
+			math.rad(48) + flashPitch * 0.35, math.rad(-4))
 	end
 
 	if opts.senterJatuhCF then
 		rig.senter.CFrame = opts.senterJatuhCF
 	else
-		rig.senter.CFrame = rig.tanganKanan.CFrame * CFrame.new(0, -0.10, -0.40) * CFrame.Angles(math.rad(-18), 0, 0)
+		-- Orientasikan bodi senter, lensa, & berkas cahaya lurus ke DEPAN (arah ruangan menara) mengikuti ayunan flashYaw & flashPitch!
+		local senterAimCF = CFrame.new(rig.tanganKanan.Position)
+			* (cfBodyRoot - cfBodyRoot.Position)
+			* CFrame.Angles(flashPitch, flashYaw, 0)
+		rig.senter.CFrame = senterAimCF * CFrame.new(0, 0, -0.36)
+	end
+	if rig.lensaSenter then
+		rig.lensaSenter.CFrame = rig.senter.CFrame * CFrame.new(0, 0, -0.39)
 	end
 end
 
@@ -557,8 +615,27 @@ local folderScene = nil
 local kunciKlikLobi = false
 local sedangEnding = false
 
+local idKetikSub = 0
+local suaraKetikEnding = SoundService:FindFirstChild("SuaraKetikEndingLoop")
+if not suaraKetikEnding then
+	suaraKetikEnding = Instance.new("Sound")
+	suaraKetikEnding.Name = "SuaraKetikEndingLoop"
+	suaraKetikEnding.SoundId = "rbxassetid://102395108287439"
+	suaraKetikEnding.Looped = true
+	suaraKetikEnding.Volume = 0.42
+	suaraKetikEnding.Parent = SoundService
+end
+
+local function hentikanSuaraKetikEnding()
+	if suaraKetikEnding and suaraKetikEnding.Parent then
+		suaraKetikEnding:Stop()
+	end
+end
+
 local function bersihkanEnding(pulihkanKamera)
 	idEnding += 1
+	idKetikSub += 1
+	hentikanSuaraKetikEnding()
 	sedangEnding = false
 	kunciKlikLobi = false
 	if connEnding then
@@ -595,18 +672,18 @@ local function bersihkanEnding(pulihkanKamera)
 end
 
 btnTamatLobi.Activated:Connect(function()
-	if kunciKlikLobi or not layarTamat.Visible then return end
+	if kunciKlikLobi or not layarTamat.Visible or not wadahTamat.Visible then return end
 	kunciKlikLobi = true
 	btnTamatLobi.Text = "Kembali ke Lobi..."
 	remoteCerita:FireServer("ending_kembali_lobi")
 	task.delay(2.5, function() kunciKlikLobi = false end)
 end)
 
-local idKetikSub = 0
 local function tampilkanSubtitle(pembicara, isi, warnaNama)
 	idKetikSub += 1
 	local myKetik = idKetikSub
 	if not isi or isi == "" then
+		hentikanSuaraKetikEnding()
 		kartuSub.Visible = false
 		lblDialog.Text = ""
 		return
@@ -618,23 +695,43 @@ local function tampilkanSubtitle(pembicara, isi, warnaNama)
 	lblDialog.MaxVisibleGraphemes = 0
 	kartuSub.Visible = true
 	local totalLen = utf8.len(((pembicara and pembicara ~= "") and (pembicara .. " : ") or "") .. isi) or (#isi + 15)
+	local tanpaSuara = (string.find(string.upper(isi), "AARGHH", 1, true) ~= nil)
+	if tanpaSuara then
+		hentikanSuaraKetikEnding()
+	elseif suaraKetikEnding and suaraKetikEnding.Parent then
+		suaraKetikEnding.PlaybackSpeed = (pembicara == "Petugas") and 0.90 or 1.06
+		suaraKetikEnding.TimePosition = 0
+		suaraKetikEnding:Play()
+	end
 	task.spawn(function()
 		for i = 1, totalLen do
-			if idKetikSub ~= myKetik or not kartuSub.Visible then return end
+			if idKetikSub ~= myKetik or not kartuSub.Visible then
+				if idKetikSub == myKetik then hentikanSuaraKetikEnding() end
+				return
+			end
 			lblDialog.MaxVisibleGraphemes = i
 			task.wait(0.022)
 		end
 		if idKetikSub == myKetik then
+			hentikanSuaraKetikEnding()
 			lblDialog.MaxVisibleGraphemes = -1
 		end
 	end)
 end
 
+local infoMenangTerakhir = nil
 local function tampilkanLayarTamat(myId)
 	if idEnding ~= myId then return end
 	kartuSub.Visible = false
+	gui.Enabled = true
 	layarTamat.Visible = true
 	layarTamat.BackgroundTransparency = 1
+	wadahTamat.Visible = true
+	lblBabSelesai.Visible = true
+	judulTamat.Visible = true
+	garisTamat.Visible = true
+	subJudulGame.Visible = true
+	teksCliffhanger.Visible = true
 	lblBabSelesai.TextTransparency = 1
 	judulTamat.TextTransparency = 1
 	stTamat.Transparency = 1
@@ -642,6 +739,16 @@ local function tampilkanLayarTamat(myId)
 	garisTamat.Size = UDim2.fromOffset(0, 2)
 	subJudulGame.TextTransparency = 1
 	teksCliffhanger.TextTransparency = 1
+	lblInfoMenangTamat.TextTransparency = 1
+	if infoMenangTerakhir and infoMenangTerakhir.menangBaru then
+		local okHex, colW = pcall(Color3.fromHex, tostring(infoMenangTerakhir.hexWarna or "#42F59B"))
+		lblInfoMenangTamat.TextColor3 = okHex and colW or Color3.fromHex("#42F59B")
+		local tambahan = infoMenangTerakhir.naikWarna and "  ★ Warna baru terbuka!" or ""
+		lblInfoMenangTamat.Text = string.format("+1 Kemenangan  •  Total: %d Menang%s", infoMenangTerakhir.menangBaru, tambahan)
+		lblInfoMenangTamat.Visible = true
+	else
+		lblInfoMenangTamat.Visible = false
+	end
 	btnTamatLobi.Text = "Kembali ke Lobi"
 	btnTamatLobi.Visible = true
 	btnTamatLobi.BackgroundTransparency = 1
@@ -662,6 +769,9 @@ local function tampilkanLayarTamat(myId)
 		TweenService:Create(garisTamat, TweenInfo.new(0.65, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(360, 2) }):Play()
 		TweenService:Create(subJudulGame, TweenInfo.new(0.65), { TextTransparency = 0 }):Play()
 		TweenService:Create(teksCliffhanger, TweenInfo.new(0.80), { TextTransparency = 0.08 }):Play()
+		if lblInfoMenangTamat.Visible then
+			TweenService:Create(lblInfoMenangTamat, TweenInfo.new(0.75), { TextTransparency = 0 }):Play()
+		end
 	end)
 	task.delay(2.2, function()
 		if idEnding ~= myId then return end
@@ -675,6 +785,15 @@ local function jalankanCutsceneEnding(data)
 	idEnding += 1
 	local myId = idEnding
 	sedangEnding = true
+	if tonumber(data.kemenanganBaru) then
+		infoMenangTerakhir = {
+			menangBaru = tonumber(data.kemenanganBaru),
+			hexWarna = data.hexWarnaMenang,
+			naikWarna = data.naikWarnaMenang == true,
+		}
+	else
+		infoMenangTerakhir = nil
+	end
 
 	local baseX = tonumber(data.baseX) or -215.0
 	local floorY = tonumber(data.floorY) or 22.95
@@ -695,12 +814,12 @@ local function jalankanCutsceneEnding(data)
 
 	layarGelap.BackgroundTransparency = 1
 	layarGelap.Visible = true
-	teksTransisi.Text = "Beberapa menit kemudian…"
+	teksTransisi.Text = "2 jam kemudian…"
 	teksTransisi.TextTransparency = 1
-	TweenService:Create(layarGelap, TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { BackgroundTransparency = 0 }):Play()
-	task.delay(0.65, function()
+	TweenService:Create(layarGelap, TweenInfo.new(0.70, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { BackgroundTransparency = 0 }):Play()
+	task.delay(0.55, function()
 		if idEnding ~= myId then return end
-		TweenService:Create(teksTransisi, TweenInfo.new(0.55), { TextTransparency = 0 }):Play()
+		TweenService:Create(teksTransisi, TweenInfo.new(0.45), { TextTransparency = 0 }):Play()
 		mainkanSfx(SFX_RADIO_STATIS, 0.32, 0.92, 2.2, 0)
 	end)
 
@@ -708,9 +827,8 @@ local function jalankanCutsceneEnding(data)
 	folderScene.Name = "EndingChapter1SceneLokal"
 	folderScene.Parent = workspace
 
-	-- 2 Petugas Penjemput Baju Kuning (sembunyikan penuh selama layar sedang fade ke hitam di awal agar tidak pernah terlihat duluan!)
+	-- 1 Petugas Penjemput Baju Kuning bersenter (sembunyikan penuh selama layar sedang fade ke hitam di awal!)
 	local petugas1 = buatRigPetugasKuning(folderScene, "PetugasPenjemput1", 1)
-	local petugas2 = buatRigPetugasKuning(folderScene, "PetugasPenjemput2", 2)
 	local function setPetugasTampil(rig, tampil)
 		for _, d in ipairs(rig.model:GetDescendants()) do
 			if d:IsA("BasePart") then
@@ -721,11 +839,12 @@ local function jalankanCutsceneEnding(data)
 				end
 			elseif d:IsA("Light") then
 				d.Enabled = (d.Parent and d.Parent.Name == "BatangTulang") and false or tampil
+			elseif d:IsA("Beam") then
+				d.Enabled = tampil
 			end
 		end
 	end
 	setPetugasTampil(petugas1, false)
-	setPetugasTampil(petugas2, false)
 
 	local lampuAnchor = Instance.new("Part", folderScene)
 	lampuAnchor.Name = "LampuTerasEnding"
@@ -794,14 +913,6 @@ local function jalankanCutsceneEnding(data)
 			end
 		end
 
-		local hlBg = Instance.new("Highlight", bg)
-		hlBg.Adornee = bg
-		hlBg.DepthMode = Enum.HighlightDepthMode.Occluded
-		hlBg.FillColor = Color3.fromRGB(28, 2, 2)
-		hlBg.FillTransparency = 1
-		hlBg.OutlineColor = Color3.fromRGB(235, 18, 18)
-		hlBg.OutlineTransparency = 0.35
-
 		auraP = Instance.new("Part", bg)
 		auraP.Anchored = true; auraP.CanCollide = false; auraP.Transparency = 1
 		auraP.Size = Vector3.new(1, 1, 1)
@@ -868,10 +979,8 @@ local function jalankanCutsceneEnding(data)
 	local t0 = os.clock()
 	local lastStepSfx = 0
 	local lastBeatSfx = 0
-	local senterJatuh1CF = CFrame.new(baseX - 1.75, porchY + 0.14, doorZ + 2.55) * CFrame.Angles(0, math.rad(28), math.rad(14))
-	local senterJatuh2CF = CFrame.new(baseX + 1.68, porchY + 0.14, doorZ + 2.85) * CFrame.Angles(0, math.rad(-35), math.rad(-14))
-	local topiJatuh1CF = CFrame.new(baseX - 2.15, porchY + 0.22, doorZ + 3.10) * CFrame.Angles(math.rad(165), math.rad(35), math.rad(12))
-	local topiJatuh2CF = CFrame.new(baseX + 2.05, porchY + 0.22, doorZ + 3.30) * CFrame.Angles(math.rad(172), math.rad(-42), math.rad(-15))
+	local senterJatuh1CF = CFrame.new(baseX + 0.85, porchY + 0.14, doorZ + 2.55) * CFrame.Angles(0, math.rad(-24), math.rad(14))
+	local topiJatuh1CF = CFrame.new(baseX - 1.15, porchY + 0.22, doorZ + 3.10) * CFrame.Angles(math.rad(165), math.rad(35), math.rad(12))
 
 	connEnding = RunService.RenderStepped:Connect(function()
 		if idEnding ~= myId then
@@ -894,48 +1003,42 @@ local function jalankanCutsceneEnding(data)
 		end)
 		once("tampilkan_petugas_di_balik_gelap", el >= 2.15, function()
 			setPetugasTampil(petugas1, true)
-			setPetugasTampil(petugas2, true)
-			plTeras.Brightness = 1.9
-			plInterior.Brightness = 0.65
+			plTeras.Brightness = 1.65
+			plInterior.Brightness = 0.45
 		end)
 		once("fade_in_adegan", el >= 2.35, function()
 			TweenService:Create(teksTransisi, TweenInfo.new(0.45), { TextTransparency = 1 }):Play()
 			TweenService:Create(layarGelap, TweenInfo.new(0.95, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { BackgroundTransparency = 1 }):Play()
 		end)
 
-		once("dlg_1", el >= 4.9, function()
-			tampilkanSubtitle("Petugas 1", "Syukurlah kamu masih selamat! Kami langsung ke sini begitu terima panggilan darurat dari menara ini.", Color3.fromRGB(255, 220, 96))
+		once("dlg_ketemu", el >= 6.5, function()
+			tampilkanSubtitle("Petugas", "Syukurlah kamu masih selamat! Ayo cepat ikut keluar, tim evakuasi sudah menunggu di bawah.", Color3.fromRGB(255, 224, 108))
 		end)
-		once("dlg_2", el >= 7.6, function()
-			tampilkanSubtitle("Petugas 2", "Ayo cepat ikut kami keluar, tim evakuasi sudah menunggu di bawah jalur—", Color3.fromRGB(255, 234, 140))
-		end)
-		once("curiga_belakang", el >= 9.8, function()
-			mainkanSfx(SFX_BOOM_BERAT, 0.78, 0.44, 1.8, 0)
-			mainkanSfx(SFX_RADIO_STATIS, 0.58, 0.58, 2.2, 0)
-			tampilkanSubtitle("Petugas 1", "Eh… tunggu… kamu dengar itu? Di belakang kita… apa itu?!", Color3.fromRGB(255, 196, 112))
+		once("dlg_tenang_tidak_sadar", el >= 9.6, function()
+			-- Petugas sama sekali tidak sadar ada Begu Ganjang muncul di belakangnya -> tetap bicara tenang menatap pemain (super creepy!)
+			tampilkanSubtitle("Petugas", "Tenang aja, sekarang sudah aman kok. Pelan-pelan jalan ke sini, saya bantu—", Color3.fromRGB(255, 224, 108))
 		end)
 
-		once("setan_muncul", el >= 11.1, function()
+		once("setan_muncul", el >= 10.6, function()
 			peAsap.Enabled = true
-			mainkanSfx(SFX_STING_HOROR, 0.98, 0.85, 2.8, 0)
-			mainkanSfx(SFX_PINTU_BANTING, 0.85, 0.52, 2.2, 0)
+			mainkanSfx(SFX_BOOM_BERAT, 0.72, 0.42, 2.2, 0)
+			mainkanSfx(SFX_RADIO_STATIS, 0.48, 0.50, 2.4, 0)
 			for _, vp in ipairs(bgVisibleParts) do
 				if vp and vp.Parent then
-					TweenService:Create(vp, TweenInfo.new(0.38, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 0 }):Play()
+					TweenService:Create(vp, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 0 }):Play()
 				end
 			end
 			if plMerahBegu then
-				TweenService:Create(plMerahBegu, TweenInfo.new(0.45), { Brightness = 5.2 }):Play()
+				TweenService:Create(plMerahBegu, TweenInfo.new(0.85), { Brightness = 4.6 }):Play()
 			end
-			flashMerah.Visible = true
-			flashMerah.BackgroundTransparency = 0.35
-			TweenService:Create(flashMerah, TweenInfo.new(0.50), { BackgroundTransparency = 1 }):Play()
 		end)
 
 		once("mulai_cekik", el >= 12.5, function()
+			mainkanSfx(SFX_STING_HOROR, 1.0, 0.86, 2.8, 0)
 			mainkanSfx(SFX_TERIAK_1, 0.98, 0.90, 2.8, 0.20)
 			mainkanSfx(SFX_BOOM_BERAT, 0.95, 0.48, 1.8, 0)
-			tampilkanSubtitle("Petugas 2", "AARGHH—!! TOLONG—!! JANGAN KELUAR!!", Color3.fromRGB(255, 76, 66))
+			tampilkanSubtitle("Petugas", "AARGHH—!! TOLONG—!! JANGAN KELUAR!!", Color3.fromRGB(255, 76, 66))
+			flashMerah.Visible = true
 			flashMerah.BackgroundTransparency = 0.22
 			TweenService:Create(flashMerah, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
 		end)
@@ -980,26 +1083,25 @@ local function jalankanCutsceneEnding(data)
 			end)
 		end)
 
-		-- Strobing lampu horor saat setan mencekik
-		if el >= 9.8 and el < 19.6 then
-			local strobo = (el >= 11.1 and el < 16.2)
+		-- Pencahayaan horor: mulai memerah sunyi saat Begu bangkit diam-diam di belakang (10.6s), lalu strobo brutal saat menyergap (12.5s)
+		if el >= 10.6 and el < 19.6 then
+			local strobo = (el >= 12.5 and el < 16.2)
 			local flk = strobo
 				and ((math.sin(el * 42.0) * math.cos(el * 23.7) > -0.25) and 1.0 or 0.08)
-				or ((math.sin(el * 26.0) * math.cos(el * 15.1) > -0.35) and 1.0 or 0.18)
-			plTeras.Brightness = (strobo and 2.3 or 1.8) * flk
-			plTeras.Color = (el >= 11.1) and Color3.fromRGB(255, 42, 32) or Color3.fromRGB(255, 224, 174)
-			petugas1.plSenter.Brightness = 2.0 * flk
-			petugas2.plSenter.Brightness = 2.0 * flk
+				or ((math.sin(el * 18.0) * math.cos(el * 11.3) > -0.45) and 1.0 or 0.42)
+			plTeras.Brightness = (strobo and 2.3 or 1.45) * flk
+			plTeras.Color = (el >= 12.5) and Color3.fromRGB(255, 42, 32) or Color3.fromRGB(220, 128, 92)
+			petugas1.plSenter.Brightness = 3.0 * (strobo and flk or 1.0)
 		elseif el >= 19.6 then
 			plTeras.Brightness = 0
 			plInterior.Brightness = 0.22
 		end
 
-		-- Jarak 2 Petugas pas di dalam kusen pintu (baseX ± 1.40 = 2.8 stud) -> 100% terlihat & ZERO tabrakan kusen!
-		local p1X, p2X = baseX - 1.48, baseX + 1.48
-		local pZ = doorZ + 3.65
-		local handLWorld = Vector3.new(p1X, floorY + 5.2, pZ)
-		local handRWorld = Vector3.new(p2X, floorY + 5.2, pZ)
+		-- 1 Petugas berdiri tepat di tengah ambang pintu (baseX) sambil menyoroti senter ke dalam menara yang gelap
+		local p1X = baseX
+		local pZ = doorZ + 3.55
+		local handLWorld = Vector3.new(p1X - 0.65, floorY + 5.2, pZ)
+		local handRWorld = Vector3.new(p1X + 0.65, floorY + 5.2, pZ)
 
 		-- 1) UPDATE BEGU GANJANG DULU (FULL 15-SENDI R15 ORGANIK: pinggul, lutut, napas dada, pergelangan cakar, & langkah mengendap!)
 		if bg and bg.Parent then
@@ -1007,136 +1109,150 @@ local function jalankanCutsceneEnding(data)
 			local rootX, rootY, rootZ = 0, 0, 0
 			local waistX, waistY, waistZ = 0, 0, 0
 			local neckX, neckY, neckZ = 0, 0, 0
-			local lShX, lShY, lShZ = 0, 0, math.rad(20)
-			local rShX, rShY, rShZ = 0, 0, math.rad(-20)
+			local lShX, lShY, lShZ = 0, 0, math.rad(9)
+			local rShX, rShY, rShZ = 0, 0, math.rad(-9)
 			local lElX, rElX = 0, 0
 			local lWrX, lWrZ, rWrX, rWrZ = 0, 0, 0, 0
 			local lHipX, rHipX, lKneeX, rKneeX, lAnkX, rAnkX = 0, 0, 0, 0, 0, 0
 
-			if el >= 11.1 and el < 12.5 then
-				-- Bangkit dari asap merah dengan lutut merunduk predator, bahu membungkuk, & cakar menggapai kepala
-				local u = smoothstep((el - 11.1) / 1.35)
-				local creep = math.sin(el * 3.8)
-				bgPos = Vector3.new(baseX + creep * 0.08 * u, bgPivotY - 3.0 + 1.55 * u, doorZ + 7.2 - 0.95 * u)
-				rootZ = math.rad(creep * 3.5 * u)
-				waistX = math.rad(22 * u)
-				waistZ = math.rad(-creep * 4.5 * u)
+			if el >= 10.6 and el < 12.5 then
+				-- Bangkit perlahan & sunyi tepat di belakang punggung petugas (petugas tidak sadar!), lengan melebar bersiap menyergap kepala
+				local u = smoothstep((el - 10.6) / 1.85)
+				local creep = math.sin(el * 3.1)
+				bgPos = Vector3.new(baseX + creep * 0.06 * u, bgPivotY - 3.2 + 1.75 * u, doorZ + 7.4 - 1.15 * u)
+				rootZ = math.rad(creep * 2.5 * u)
+				waistX = math.rad(8 + 14 * u)
+				waistZ = math.rad(-creep * 3.2 * u)
 				neckX = math.rad(-14 * u)
-				neckZ = math.rad(16 * u + creep * 5 * u)
-				lShX = math.rad(36 * u); rShX = math.rad(26 * u)
-				lShZ = math.rad(13 * u); rShZ = math.rad(-13 * u)
-				lElX = math.rad(24 * u); rElX = math.rad(24 * u)
-				lWrX = math.rad(-18 * u); rWrX = math.rad(-18 * u)
-				lHipX = math.rad(24 - 10 * u); rHipX = math.rad(22 - 8 * u)
-				lKneeX = math.rad(-36 + 14 * u); rKneeX = math.rad(-34 + 12 * u)
-				lAnkX = math.rad(12 - 4 * u); rAnkX = math.rad(12 - 4 * u)
+				neckZ = math.rad(14 * u + creep * 4 * u)
+				-- Catatan rig Begu (A-pose bawaan miring ~20°): +9°/-9° = lurus samping tubuh; -4°/+4° = sedikit melebar siap menerkam kepala!
+				lShX = math.rad(2 + 38 * u); rShX = math.rad(2 + 38 * u)
+				lShZ = math.rad(9 - 13 * u); rShZ = math.rad(-9 + 13 * u)
+				lElX = math.rad(6 + 28 * u); rElX = math.rad(6 + 28 * u)
+				lWrX = math.rad(-3 - 17 * u); rWrX = math.rad(-3 - 17 * u)
+				lHipX = math.rad(22 - 4 * u); rHipX = math.rad(20 - 4 * u)
+				lKneeX = math.rad(-34 + 6 * u); rKneeX = math.rad(-32 + 6 * u)
+				lAnkX = math.rad(12 - 2 * u); rAnkX = math.rad(12 - 2 * u)
 			elseif el >= 12.5 and el < 16.0 then
-				-- MENCENGKERAM KEPALA -> TARIKAN BERAT DENGAN TENAGA SELURUH TUBUH (lutut mendorong naik, dada menghela/condong belakang, siku & cakar mencengkeram hidup!)
-				local uGrab = smoothstep((el - 12.5) / 0.45)
-				local uPull = smoothstep((el - 13.5) / 1.25)
+				-- SERGAP MENDADAK -> ANCANG-ANCANG -> TARIKAN BRUTAL (TENSION-THEN-SNAP) DENGAN TENAGA SELURUH TUBUH + RECOIL ALAMI!
+				local tG = math.clamp((el - 12.5) / 0.36, 0, 1)
+				local uGrab = 1 - (1 - tG) * (1 - tG) * (1 - tG) -- cubic ease-out: menyergap cepat & mengunci kepala!
+				local uPrep = math.sin(math.clamp((el - 13.08) / 0.44, 0, 1) * math.pi) -- ancang-ancang turun mengumpulkan tenaga
+				local tRipRaw = math.clamp((el - 13.45) / 1.35, 0, 1)
+				local uPull = (tRipRaw < 0.42)
+					and ((tRipRaw / 0.42) * 0.22)
+					or (0.22 + 0.78 * smoothstep((tRipRaw - 0.42) / 0.58))
+				local uRecoil = math.sin(math.clamp((el - 14.55) / 0.55, 0, 1) * math.pi) -- hentakan follow-through saat tercabut!
 				local uHold = smoothstep((el - 14.85) / 0.55)
-				local strain = math.sin((el - 13.5) * 14.0) * math.sin(uPull * math.pi)
-				local heave = math.sin((el - 12.5) * 4.2)
-				local breath = math.sin((el - 14.8) * 3.4) * uHold
-				local twitch = (math.sin(el * 34.0) > 0.78) and math.rad(13) or 0
-				-- Sedikit turun ancang-ancang lalu hentak naik penuh tenaga!
-				local dipAncang = -math.sin(uPull * math.pi) * 0.16
-				bgPos = Vector3.new(baseX + heave * 0.07, bgPivotY - 1.45 + 0.38 * uPull + dipAncang + breath * 0.05, doorZ + 6.25 - 0.12 * uPull)
-				rootX = math.rad(-4 * uPull + heave * 2.0)
-				rootZ = math.rad(heave * 3.2)
-				-- Dada bungkuk saat cengkeram -> mendongak/tarik ke belakang dengan napas berat saat mencabut kepala!
-				waistX = math.rad(20 - 16 * uPull + breath * 4.5 + strain * 2.5)
-				waistY = math.rad(heave * 4.5 + strain * 3.0)
-				waistZ = math.rad(-heave * 4.0)
-				neckX = math.rad(-12 * (1 - uPull) + 8 * uPull - breath * 3.0) * uGrab
-				neckY = math.rad(math.sin(el * 2.2) * 8.0) * uGrab
-				neckZ = (math.rad(16) * math.sin((el - 12.5) * 2.4) + twitch) * uGrab
-				-- Bahu & siku menarik dengan ketegangan otot & sedikit asimetri kiri-kanan agar tidak seperti robot!
-				local asym = math.sin(el * 3.6) * math.rad(3.5) * (0.4 + 0.6 * uHold)
-				local tremor = math.sin(el * 24.0) * math.rad(2.6) * math.sin(uPull * math.pi)
-				lShX = math.rad(36 + 26 * uPull) + tremor + asym
-				rShX = math.rad(26 + 24 * uPull) - tremor - asym
-				lShY = math.rad(-6 * uPull)
-				rShY = math.rad(6 * uPull)
-				lShZ = math.rad(10 + 1 * uPull)
-				rShZ = math.rad(-10 + 1 * uPull)
-				lElX = math.rad(22 + 12 * math.sin(uPull * math.pi) - 6 * uPull + breath * 4)
-				rElX = math.rad(22 + 12 * math.sin(uPull * math.pi) - 6 * uPull - breath * 3)
-				-- Pergelangan cakar mencengkeram lalu sedikit memutar sambil menjuntai kedua kepala
-				lWrX = math.rad(-24 + strain * 6 + breath * 6)
-				rWrX = math.rad(-24 - strain * 6 - breath * 5)
-				lWrZ = math.rad(8 * uHold * math.sin(el * 3.2))
-				rWrZ = math.rad(-8 * uHold * math.cos(el * 3.2))
-				-- Kaki menekuk saat mencengkeram lalu menegak mendorong tubuh ke atas saat menarik!
-				lHipX = math.rad(18 - 12 * uPull); rHipX = math.rad(14 - 10 * uPull)
-				lKneeX = math.rad(-28 + 18 * uPull); rKneeX = math.rad(-24 + 16 * uPull)
-				lAnkX = math.rad(10 - 6 * uPull); rAnkX = math.rad(10 - 6 * uPull)
-			elseif el >= 16.0 and el < 17.6 then
-				-- LANGKAH MENGENDAP NYATA MENUJU PINTU (kaki melangkah bergantian, panggul naik-turun, lengan & bahu membungkuk organik!)
-				local u = smoothstep((el - 16.0) / 1.55)
-				local walkAmpBg = math.sin(u * math.pi) -- halus mulai & berhenti saat sampai ambang pintu
-				local wPhase = (el - 16.0) * 5.8
-				local stepBob = math.abs(math.sin(wPhase)) * 0.16 * walkAmpBg
-				bgPos = Vector3.new(
-					baseX + math.sin(wPhase) * 0.12 * walkAmpBg,
-					bgPivotY - 1.10 + 0.25 * u + stepBob,
-					(doorZ + 6.15) + (doorZ + 2.35 - (doorZ + 6.15)) * u
-				)
-				rootZ = math.rad(math.sin(wPhase) * 4.5 * walkAmpBg)
-				waistX = math.rad(4 + 18 * u + math.cos(wPhase * 2) * 2.5 * walkAmpBg)
-				waistY = math.rad(-math.sin(wPhase) * 8.0 * walkAmpBg)
-				waistZ = math.rad(-math.sin(wPhase) * 4.0 * walkAmpBg)
-				neckX = math.rad(6 * (1 - u) - 18 * u)
-				neckY = math.rad(math.sin(wPhase) * 6.0 * walkAmpBg)
-				neckZ = math.rad(16 * math.sin(el * 2.2))
-				-- Tangan melepaskan kepala lalu mengayun berat & bungkuk mengikuti langkah
-				local uDropArm = smoothstep((el - 16.0) / 0.55)
-				lShX = math.rad(62 * (1 - uDropArm) + 16 * uDropArm) - math.sin(wPhase) * math.rad(16) * walkAmpBg
-				rShX = math.rad(50 * (1 - uDropArm) + 12 * uDropArm) + math.sin(wPhase) * math.rad(16) * walkAmpBg
-				lShZ = math.rad(11 + 11 * uDropArm)
-				rShZ = math.rad(-11 - 11 * uDropArm)
-				lElX = math.rad(16 + 14 * uDropArm + math.max(0, -math.sin(wPhase)) * 14 * walkAmpBg)
-				rElX = math.rad(16 + 14 * uDropArm + math.max(0, math.sin(wPhase)) * 14 * walkAmpBg)
-				lWrX = math.rad(-20 - 8 * uDropArm)
-				rWrX = math.rad(-20 - 8 * uDropArm)
-				-- Siklus kaki R15 melangkah nyata!
-				lHipX = math.sin(wPhase) * math.rad(24) * walkAmpBg + math.rad(10 * u)
-				rHipX = -math.sin(wPhase) * math.rad(24) * walkAmpBg - math.rad(8 * u)
-				lKneeX = -math.max(0, -math.cos(wPhase)) * math.rad(38) * walkAmpBg - math.rad(14 * u)
-				rKneeX = -math.max(0, math.cos(wPhase)) * math.rad(38) * walkAmpBg - math.rad(10 * u)
-				lAnkX = math.cos(wPhase) * math.rad(12) * walkAmpBg
-				rAnkX = -math.cos(wPhase) * math.rad(12) * walkAmpBg
-			elseif el >= 17.6 and el < 20.5 then
-				-- BERDIRI MENATAP DI AMBANG PINTU SEBELUM PINTU TERTUTUP SENDIRI:
-				-- Napas dada berat, bahu naik-turun hidup, posisi kaki kuda-kuda asimetris, kepala miring & berkedut seram — TANGAN TETAP DIAM TIDAK MENUTUP PINTU!
-				local tStand = el - 17.6
-				local breath = math.sin(tStand * 2.9)
-				local slowSway = math.sin(tStand * 1.35)
-				local twitch = (math.sin(el * 29.0) > 0.80) and math.rad(-15) or ((math.cos(el * 23.0) > 0.84) and math.rad(11) or 0)
-				local fingerTwitch = (math.sin(el * 19.0) > 0.72) and math.rad(-10) or 0
+				local tensionEnv = math.sin(tRipRaw * math.pi)
+				local strain = math.sin((el - 13.45) * 16.0) * tensionEnv
+				local heave = math.sin((el - 12.5) * 3.8)
+				local breath = math.sin((el - 14.8) * 3.2) * uHold
+				local twitch = (math.sin(el * 34.0) > 0.78) and math.rad(11) or 0
 
-				bgPos = Vector3.new(baseX + slowSway * 0.14, bgPivotY - 0.85 + breath * 0.06, doorZ + 2.35)
-				rootX = math.rad(breath * 2.0)
-				rootZ = math.rad(slowSway * 3.8)
-				waistX = math.rad(22 + breath * 5.0)
-				waistY = math.rad(slowSway * 5.5)
-				waistZ = math.rad(-slowSway * 5.0 + breath * 1.5)
-				neckX = math.rad(-18 - breath * 3.5)
-				neckY = math.rad(math.sin(tStand * 1.6) * 10.0)
-				neckZ = math.rad(22) * math.sin(tStand * 1.85) + twitch
-				-- Lengan menggantung bungkuk alami ikut naik-turun napas & cakar sedikit berkedut (TIDAK mengangkat ke pintu!)
-				lShX = math.rad(15 + breath * 4.5 + slowSway * 3.0)
-				rShX = math.rad(11 + breath * 3.8 - slowSway * 3.0)
-				lShZ = math.rad(21 + breath * 2.5)
-				rShZ = math.rad(-21 - breath * 2.5)
-				lElX = math.rad(26 + breath * 5.5)
-				rElX = math.rad(24 + breath * 5.0)
-				lWrX = math.rad(-24 + breath * 5.0 + fingerTwitch)
-				rWrX = math.rad(-22 + breath * 4.5 - fingerTwitch)
-				-- Posisi kaki kuda-kuda asimetris sedikit menekuk agar tampak hidup & mengancam
-				lHipX = math.rad(10 + breath * 2.0); rHipX = math.rad(-8 - breath * 1.5)
-				lKneeX = math.rad(-16 - breath * 3.0); rKneeX = math.rad(-10 - breath * 2.0)
-				lAnkX = math.rad(6); rAnkX = math.rad(4)
+				bgPos = Vector3.new(
+					baseX + heave * 0.06,
+					bgPivotY - 1.45 - 0.22 * uPrep + 0.44 * uPull + 0.08 * uRecoil + breath * 0.04,
+					doorZ + 6.25 - 0.16 * uPull
+				)
+				rootX = math.rad(-5 * uPull - 2 * uRecoil + heave * 1.5)
+				rootZ = math.rad(heave * 2.8)
+				-- Bungkuk mencengkeram (+22°) -> merunduk ancang-ancang (+28°) -> menyentak melengkung ke belakang (-10°) saat mencabut kepala!
+				waistX = math.rad(22 + 6 * uPrep - 32 * uPull - 6 * uRecoil + breath * 3.5 + strain * 2.0)
+				waistY = math.rad(heave * 4.0 + strain * 2.5)
+				waistZ = math.rad(-heave * 3.5)
+				neckX = math.rad(-14 * (1 - uPull) + 12 * uPull + 4 * uRecoil - breath * 2.5)
+				neckY = math.rad(math.sin(el * 2.2) * 7.0) * uGrab
+				neckZ = (math.rad(14) * math.sin((el - 12.5) * 2.3) + twitch) * uGrab
+				-- Lengan menutup cepat dari lebar (-4°/+4°) -> mencengkeram rapat sisi kepala (+19°/-19°) lalu menyentak tinggi ke atas!
+				local asym = math.sin(el * 3.4) * math.rad(2.0) * (0.35 + 0.65 * uHold)
+				local tremor = math.sin(el * 26.0) * math.rad(2.4) * tensionEnv
+				lShX = math.rad(40 - 4 * uPrep + 38 * uPull + 6 * uRecoil) + tremor + asym
+				rShX = math.rad(40 - 4 * uPrep + 38 * uPull + 6 * uRecoil) - tremor - asym
+				lShY = math.rad(-20 * uGrab)
+				rShY = math.rad(20 * uGrab)
+				lShZ = math.rad(-4 + 23 * uGrab)
+				rShZ = math.rad(4 - 23 * uGrab)
+				lElX = math.rad(34 + 10 * uGrab + 8 * uPrep - 14 * uPull + 6 * uRecoil + breath * 2.5)
+				rElX = math.rad(34 + 10 * uGrab + 8 * uPrep - 14 * uPull + 6 * uRecoil - breath * 2.5)
+				lWrX = math.rad(-20 - 8 * uGrab + strain * 6 + breath * 4)
+				rWrX = math.rad(-20 - 8 * uGrab - strain * 6 - breath * 4)
+				lWrZ = math.rad(7 * uHold * math.sin(el * 3.0))
+				rWrZ = math.rad(-7 * uHold * math.cos(el * 3.0))
+				-- Kaki menekuk ancang-ancang lalu mendorong tegak penuh tenaga ke atas!
+				lHipX = math.rad(18 + 6 * uPrep - 14 * uPull); rHipX = math.rad(16 + 6 * uPrep - 12 * uPull)
+				lKneeX = math.rad(-28 - 10 * uPrep + 22 * uPull); rKneeX = math.rad(-26 - 10 * uPrep + 20 * uPull)
+				lAnkX = math.rad(10 + 4 * uPrep - 8 * uPull); rAnkX = math.rad(10 + 4 * uPrep - 8 * uPull)
+			elseif el >= 16.0 and el < 17.6 then
+				-- MELEPAS KEPALA & MELANGKAH BERAT MENUJU AMBANG PINTU (transisi 100% mulus -> lengan terjuntai lurus alami di samping tubuh!)
+				local u = smoothstep((el - 16.0) / 1.55)
+				local walkAmpBg = math.sin(u * math.pi)
+				local wPhase = (el - 16.0) * 5.6
+				local stepBob = math.abs(math.sin(wPhase)) * 0.14 * walkAmpBg
+				bgPos = Vector3.new(
+					baseX + math.sin(wPhase) * 0.10 * walkAmpBg,
+					bgPivotY - 1.01 - 0.14 * u + stepBob,
+					(doorZ + 6.09) + (doorZ + 2.35 - (doorZ + 6.09)) * u
+				)
+				rootZ = math.rad(math.sin(wPhase) * 3.5 * walkAmpBg)
+				waistX = math.rad(-10 * (1 - u) + 16 * u + math.cos(wPhase * 2) * 2.0 * walkAmpBg)
+				waistY = math.rad(-math.sin(wPhase) * 6.5 * walkAmpBg)
+				waistZ = math.rad(-math.sin(wPhase) * 3.2 * walkAmpBg)
+				neckX = math.rad(12 * (1 - u) - 16 * u)
+				neckY = math.rad(math.sin(wPhase) * 5.0 * walkAmpBg)
+				neckZ = math.rad(12 * math.sin(el * 2.0))
+				-- Lengan turun mulus dari atas (+78°) -> terjuntai lurus lemas di samping paha (+9°/-9°)!
+				local uDropArm = smoothstep((el - 16.0) / 0.72)
+				lShX = math.rad(78 * (1 - uDropArm) + 3 * uDropArm) - math.sin(wPhase) * math.rad(9) * walkAmpBg
+				rShX = math.rad(78 * (1 - uDropArm) + 2 * uDropArm) + math.sin(wPhase) * math.rad(9) * walkAmpBg
+				lShY = math.rad(-20 * (1 - uDropArm))
+				rShY = math.rad(20 * (1 - uDropArm))
+				lShZ = math.rad(19 * (1 - uDropArm) + 9 * uDropArm)
+				rShZ = math.rad(-19 * (1 - uDropArm) - 9 * uDropArm)
+				lElX = math.rad(30 * (1 - uDropArm) + 5 * uDropArm) + math.max(0, -math.sin(wPhase)) * math.rad(7) * walkAmpBg
+				rElX = math.rad(30 * (1 - uDropArm) + 5 * uDropArm) + math.max(0, math.sin(wPhase)) * math.rad(7) * walkAmpBg
+				lWrX = math.rad(-28 * (1 - uDropArm) - 3 * uDropArm)
+				rWrX = math.rad(-28 * (1 - uDropArm) - 3 * uDropArm)
+				-- Siklus kaki melangkah
+				lHipX = math.rad(4 * (1 - u) + 8 * u) + math.sin(wPhase) * math.rad(22) * walkAmpBg
+				rHipX = math.rad(4 * (1 - u) - 6 * u) - math.sin(wPhase) * math.rad(22) * walkAmpBg
+				lKneeX = math.rad(-6 * (1 - u) - 12 * u) - math.max(0, -math.cos(wPhase)) * math.rad(34) * walkAmpBg
+				rKneeX = math.rad(-6 * (1 - u) - 8 * u) - math.max(0, math.cos(wPhase)) * math.rad(34) * walkAmpBg
+				lAnkX = math.rad(2 * (1 - u) + 4 * u) + math.cos(wPhase) * math.rad(10) * walkAmpBg
+				rAnkX = math.rad(2 * (1 - u) + 3 * u) - math.cos(wPhase) * math.rad(10) * walkAmpBg
+			elseif el >= 17.6 and el < 20.5 then
+				-- BERDIRI MENATAP DINGIN DI AMBANG PINTU SEBELUM PINTU TERTUTUP SENDIRI:
+				-- Kepala terlihat penuh di dalam bingkai pintu, kedua lengan terjuntai lurus & lemas alami di samping paha!
+				local tStand = el - 17.6
+				local breath = math.sin(tStand * 2.6)
+				local slowSway = math.sin(tStand * 1.25)
+				local twitch = (math.sin(el * 29.0) > 0.84) and math.rad(-12) or ((math.cos(el * 23.0) > 0.87) and math.rad(9) or 0)
+				local fingerTwitch = (math.sin(el * 17.0) > 0.76) and math.rad(-5) or 0
+
+				bgPos = Vector3.new(baseX + slowSway * 0.10, bgPivotY - 1.15 + breath * 0.04, doorZ + 2.35)
+				rootX = math.rad(breath * 1.5)
+				rootZ = math.rad(slowSway * 2.6)
+				waistX = math.rad(16 + breath * 2.8)
+				waistY = math.rad(slowSway * 3.8)
+				waistZ = math.rad(-slowSway * 3.0 + breath * 1.0)
+				neckX = math.rad(-16 - breath * 2.2)
+				neckY = math.rad(math.sin(tStand * 1.4) * 7.0)
+				neckZ = math.rad(16) * math.sin(tStand * 1.55) + twitch
+				-- Lengan menggantung lurus & lemas di sisi tubuh (lShZ=+9° & rShZ=-9° = pas vertikal alami tanpa A-pose & tanpa menyilang perut!)
+				lShX = math.rad(3 + breath * 2.0 + slowSway * 1.4)
+				rShX = math.rad(2 + breath * 1.8 - slowSway * 1.4)
+				lShY = 0
+				rShY = 0
+				lShZ = math.rad(9 + breath * 1.2)
+				rShZ = math.rad(-9 - breath * 1.2)
+				lElX = math.rad(5 + breath * 1.8)
+				rElX = math.rad(5 + breath * 1.6)
+				lWrX = math.rad(-3 + breath * 1.2 + fingerTwitch)
+				rWrX = math.rad(-3 + breath * 1.2 - fingerTwitch)
+				-- Posisi kaki tenang sedikit asimetris
+				lHipX = math.rad(8 + breath * 1.5); rHipX = math.rad(-6 - breath * 1.2)
+				lKneeX = math.rad(-12 - breath * 2.2); rKneeX = math.rad(-8 - breath * 1.5)
+				lAnkX = math.rad(4); rAnkX = math.rad(3)
 			else
 				bgPos = Vector3.new(baseX, bgPivotY - 12, doorZ + 18)
 			end
@@ -1192,101 +1308,87 @@ local function jalankanCutsceneEnding(data)
 			end
 		end
 
-		-- 2) UPDATE 2 PETUGAS BAJU KUNING (Jalan luwes -> Angkat -> Tarik Kepala & Ruas Tulang Leher + Tubuh Langsung Lemes & Jatuh persis referensi video!)
+		-- 2) UPDATE 1 PETUGAS BAJU KUNING (Datang normal sambil menyenter mengecek ruangan tanpa bicara -> begitu melihat pemain baru bicara -> dicekik Begu!)
 		if el < 5.0 then
 			local u = smoothstep((el - 2.3) / 2.7)
 			local curZ = (doorZ + 11.5) + (pZ - (doorZ + 11.5)) * u
-			-- Perlambatan langkah halus saat mendekati pintu (tidak berhenti mendadak/kaku!)
 			local walkAmp = (el < 2.3) and 0 or (el < 4.35 and 1 or smoothstep(1 - (el - 4.35) / 0.65))
 			if walkAmp > 0.25 and (el - lastStepSfx) >= 0.38 then
 				lastStepSfx = el
 				mainkanSfx(SFX_LANGKAH_RINGAN, 0.34 * walkAmp, 0.86 + math.sin(el * 7) * 0.08, 0.5)
 			end
-			posisikanRigPetugas(petugas1, Vector3.new(p1X, porchY, curZ), Vector3.new(0.12, 0, -1).Unit, {
-				walkPhase = el * 7.2, walkAmp = walkAmp, idleT = el,
-			})
-			posisikanRigPetugas(petugas2, Vector3.new(p2X, porchY, curZ + 0.35), Vector3.new(-0.12, 0, -1).Unit, {
-				walkPhase = el * 7.2 + 2.1, walkAmp = walkAmp, idleT = el + 1.1,
+			-- Berjalan wajar sambil menyorot senter mengecek sisi kiri-kanan (diam, tanpa gestur berlebihan)
+			local scanWalk = math.sin((el - 2.3) * 1.35) * math.rad(16)
+			posisikanRigPetugas(petugas1, Vector3.new(p1X, porchY, curZ), Vector3.new(0, 0, -1), {
+				walkPhase = el * 7.2,
+				walkAmp = walkAmp,
+				idleT = el,
+				headYaw = scanWalk * 0.65,
+				flashYaw = scanWalk,
+				flashPitch = math.rad(-4),
+				confusedAmt = 0,
 			})
 		elseif el < 12.5 then
-			local lookBack = smoothstep((el - 9.9) / 0.80)
-			posisikanRigPetugas(petugas1, Vector3.new(p1X, porchY, pZ), Vector3.new(0.14, 0, -1).Unit, {
-				talkAmp = (el >= 4.9 and el < 7.5) and el or 0,
+			-- 5.0..6.4s: Cek singkat kiri -> kanan dengan senter (diam tanpa ngomong)
+			-- 6.4..12.5s: Begitu melihat pemain -> pandangan & senter tetap lurus ke pemain, berbicara santai & SAMA SEKALI TIDAK SADAR ada Begu di belakangnya!
+			local foundU = smoothstep((el - 6.1) / 0.55)
+			local checkSweep = math.sin((el - 5.0) * 2.2) * math.rad(24) * (1 - foundU)
+			local gentleNod = (el >= 6.5) and (math.sin((el - 6.5) * 2.2) * math.rad(3.5)) or 0
+			posisikanRigPetugas(petugas1, Vector3.new(p1X, porchY, pZ), Vector3.new(0, 0, -1), {
+				talkAmp = (el >= 6.5 and el < 12.45) and el or 0,
 				idleT = el,
-				headYaw = math.rad(-64) * lookBack,
-			})
-			posisikanRigPetugas(petugas2, Vector3.new(p2X, porchY, pZ + 0.35), Vector3.new(-0.14, 0, -1).Unit, {
-				talkAmp = (el >= 7.6 and el < 9.8) and el or 0,
-				idleT = el + 1.1,
-				headYaw = math.rad(64) * lookBack,
+				headYaw = checkSweep,
+				headPitchExtra = gentleNod,
+				flashYaw = checkSweep * 1.05,
+				flashPitch = math.rad(-4),
+				confusedAmt = 0,
 			})
 		elseif el < 16.0 then
-			-- FASE A (12.5-13.7): Cengkeram kepala & angkat ke udara sambil meronta!
-			-- FASE B (13.7-15.0): Tarik kepala ke atas -> ruas tulang leher terekspos & tubuh LANGSUNG LEMES total!
-			-- FASE C (15.0-16.0): Badan lemas jatuh ke bawah, sementara tangan Begu masih memegang kedua kepala + ruas tulang menggantung!
-			local uGrab = smoothstep((el - 12.5) / 0.45)
-			local uPull = smoothstep((el - 13.5) / 1.25)
-			local uLimp = smoothstep((el - 13.55) / 0.28) -- Tubuh langsung LEMES seketika begitu leher mulai ketarik!
-			local uDrop = smoothstep((el - 14.90) / 0.65)
-			local handKiriLayar = (handLWorld.X <= handRWorld.X) and handLWorld or handRWorld
-			local handKananLayar = (handLWorld.X <= handRWorld.X) and handRWorld or handLWorld
+			-- FASE A (12.5-13.45): Kedua tangan Begu menyergap mendadak dari belakang & mengunci kepala petugas!
+			-- FASE B (13.45-14.80): Tarikan brutal tension-then-snap ke atas -> tulang leher tertarik & tubuh LANGSUNG LEMES!
+			-- FASE C (14.80-16.0): Badan lemas jatuh ke bawah, kedua tangan Begu masih menahan kepala + tulang leher menggantung!
+			local tG = math.clamp((el - 12.5) / 0.36, 0, 1)
+			local uGrab = 1 - (1 - tG) * (1 - tG) * (1 - tG)
+			local tRipRaw = math.clamp((el - 13.45) / 1.35, 0, 1)
+			local uPull = (tRipRaw < 0.42)
+				and ((tRipRaw / 0.42) * 0.22)
+				or (0.22 + 0.78 * smoothstep((tRipRaw - 0.42) / 0.58))
+			local uLimp = smoothstep((el - 13.95) / 0.25)
+			local uDrop = smoothstep((el - 14.85) / 0.65)
 
-			local headPt1 = Vector3.new(handKiriLayar.X, handKiriLayar.Y - 0.10, handKiriLayar.Z - 0.12)
-			local headPt2 = Vector3.new(handKananLayar.X, handKananLayar.Y - 0.10, handKananLayar.Z - 0.12)
-			local targetKaki1 = Vector3.new(headPt1.X, headPt1.Y - 6.28 - uPull * 2.25, headPt1.Z)
-			local targetKaki2 = Vector3.new(headPt2.X, headPt2.Y - 6.28 - uPull * 2.25, headPt2.Z)
+			-- Kepala tepat di tengah antara kedua tangan Begu Ganjang!
+			local midHands = (handLWorld + handRWorld) * 0.5
+			local headPt = Vector3.new(midHands.X, midHands.Y - 0.08, midHands.Z - 0.14)
+			local targetKaki1 = Vector3.new(headPt.X, headPt.Y - 6.28 - uPull * 2.25, headPt.Z)
 			local pos1 = Vector3.new(p1X, porchY, pZ):Lerp(targetKaki1, uGrab)
-			local pos2 = Vector3.new(p2X, porchY, pZ + 0.35):Lerp(targetKaki2, uGrab)
 			local joltX = math.sin((el - 12.5) * 28.0) * 0.06 * uPull * (1 - uDrop)
 			local bodyDropDist = (uDrop * uDrop) * 9.5
 
-			posisikanRigPetugas(petugas1, pos1, Vector3.new(0.14, 0, -1).Unit, {
+			posisikanRigPetugas(petugas1, pos1, Vector3.new(0, 0, -1), {
 				chokeAmt = uGrab,
 				struggle = el - 12.5,
 				idleT = el,
 				pullStretch = uPull,
 				bodyLimp = uLimp,
 				bodyDropY = bodyDropDist,
-				headWorldPos = (uDrop > 0.02) and headPt1 or nil,
+				headWorldPos = (uDrop > 0.02) and headPt or nil,
 				bodyPitch = math.rad(-8 * (1 - uLimp) + 6 * uLimp) * uGrab,
-				bodyRoll = math.rad(6 * (1 - uLimp)) * uGrab,
+				bodyRoll = math.rad(5 * (1 - uLimp)) * uGrab,
 				shakeX = joltX,
 				senterJatuhCF = (uGrab > 0.3) and senterJatuh1CF or nil,
 				topiJatuhCF = (uGrab > 0.35) and topiJatuh1CF or nil,
 			})
-			posisikanRigPetugas(petugas2, pos2, Vector3.new(-0.14, 0, -1).Unit, {
-				chokeAmt = uGrab,
-				struggle = (el - 12.5) + 0.65,
-				idleT = el + 0.8,
-				pullStretch = uPull,
-				bodyLimp = uLimp,
-				bodyDropY = bodyDropDist,
-				headWorldPos = (uDrop > 0.02) and headPt2 or nil,
-				bodyPitch = math.rad(-8 * (1 - uLimp) + 6 * uLimp) * uGrab,
-				bodyRoll = math.rad(-6 * (1 - uLimp)) * uGrab,
-				shakeX = -joltX,
-				senterJatuhCF = (uGrab > 0.3) and senterJatuh2CF or nil,
-				topiJatuhCF = (uGrab > 0.35) and topiJatuh2CF or nil,
-			})
 		elseif el < 16.8 then
-			-- Begu menjatuhkan kedua kepala ke bawah sebelum merangkak ke pintu (seperti 0:07 di referensi video!)
 			local uDropHead = smoothstep((el - 16.0) / 0.65)
-			local handKiriLayar = (handLWorld.X <= handRWorld.X) and handLWorld or handRWorld
-			local handKananLayar = (handLWorld.X <= handRWorld.X) and handRWorld or handLWorld
+			local midHands = (handLWorld + handRWorld) * 0.5
 			local hDropY = (uDropHead * uDropHead) * 9.5
-			posisikanRigPetugas(petugas1, Vector3.new(baseX - 25, porchY - 14, doorZ + 35), Vector3.new(0.14, 0, -1).Unit, {
+			posisikanRigPetugas(petugas1, Vector3.new(baseX - 25, porchY - 14, doorZ + 35), Vector3.new(0, 0, -1), {
 				chokeAmt = 1, bodyLimp = 1, pullStretch = 1, idleT = el,
-				headWorldPos = Vector3.new(handKiriLayar.X, handKiriLayar.Y - 0.15 - hDropY, handKiriLayar.Z),
+				headWorldPos = Vector3.new(midHands.X, midHands.Y - 0.12 - hDropY, midHands.Z - 0.14),
 				senterJatuhCF = senterJatuh1CF, topiJatuhCF = topiJatuh1CF,
-			})
-			posisikanRigPetugas(petugas2, Vector3.new(baseX + 25, porchY - 14, doorZ + 35), Vector3.new(-0.14, 0, -1).Unit, {
-				chokeAmt = 1, bodyLimp = 1, pullStretch = 1, idleT = el + 0.8,
-				headWorldPos = Vector3.new(handKananLayar.X, handKananLayar.Y - 0.15 - hDropY, handKananLayar.Z),
-				senterJatuhCF = senterJatuh2CF, topiJatuhCF = topiJatuh2CF,
 			})
 		else
 			posisikanRigPetugas(petugas1, Vector3.new(baseX - 25, porchY - 12, doorZ + 35), Vector3.new(0, 0, -1), { senterJatuhCF = senterJatuh1CF, topiJatuhCF = topiJatuh1CF })
-			posisikanRigPetugas(petugas2, Vector3.new(baseX + 25, porchY - 12, doorZ + 35), Vector3.new(0, 0, -1), { senterJatuhCF = senterJatuh2CF, topiJatuhCF = topiJatuh2CF })
 		end
 
 		if el >= 19.35 and el < 19.72 then

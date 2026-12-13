@@ -56,12 +56,12 @@ if not remoteGelar then
 end
 
 local DAFTAR_GELAR = {
-	{ id = 1, min = 0,  max = 0,          nama = "Penumpang Baru",  warna = Color3.fromHex("#B6BDC7"), hex = "#B6BDC7", efek = "bersih" },
-	{ id = 2, min = 1,  max = 5,          nama = "Pemula",          warna = Color3.fromHex("#78DB9D"), hex = "#78DB9D", efek = "garis_bawah" },
-	{ id = 3, min = 6,  max = 15,         nama = "Penumpang Tetap", warna = Color3.fromHex("#75BAFF"), hex = "#75BAFF", efek = "bingkai_tiket" },
-	{ id = 4, min = 16, max = 30,         nama = "Penjelajah Rel",  warna = Color3.fromHex("#BC8CFF"), hex = "#BC8CFF", efek = "gradasi_kilau" },
-	{ id = 5, min = 31, max = 50,         nama = "Veteran KM 20",   warna = Color3.fromHex("#F7AC59"), hex = "#F7AC59", efek = "bingkai_tembaga" },
-	{ id = 6, min = 51, max = math.huge,  nama = "Raja KM 20",      warna = Color3.fromHex("#FFD76A"), hex = "#FFD76A", efek = "mahkota_emas" },
+	{ id = 1, min = 0,  max = 0,          nama = "", warna = Color3.fromHex("#D5DCE6"), hex = "#D5DCE6", stroke = Color3.fromHex("#161B24"), brightness = 1.00, efek = "bersih" },
+	{ id = 2, min = 1,  max = 5,          nama = "", warna = Color3.fromHex("#42F59B"), hex = "#42F59B", stroke = Color3.fromHex("#0A2618"), brightness = 1.55, efek = "kilau_hijau" },
+	{ id = 3, min = 6,  max = 15,         nama = "", warna = Color3.fromHex("#3CE4FF"), hex = "#3CE4FF", stroke = Color3.fromHex("#081C36"), brightness = 1.85, efek = "kilau_biru" },
+	{ id = 4, min = 16, max = 30,         nama = "", warna = Color3.fromHex("#D170FF"), hex = "#D170FF", stroke = Color3.fromHex("#1D0A33"), brightness = 2.10, efek = "kilau_plasma" },
+	{ id = 5, min = 31, max = 50,         nama = "", warna = Color3.fromHex("#FF8C3B"), hex = "#FF8C3B", stroke = Color3.fromHex("#2E0E04"), brightness = 2.30, efek = "kilau_api" },
+	{ id = 6, min = 51, max = math.huge,  nama = "", warna = Color3.fromHex("#FFE066"), hex = "#FFE066", stroke = Color3.fromHex("#261C04"), brightness = 2.55, efek = "mahkota_emas" },
 }
 
 local cacheMenang = {}       -- [userId] = number
@@ -270,24 +270,29 @@ local function pasangAtauPerbaruiBadge(pemain)
 	local menang = cacheMenang[pemain.UserId] or 0
 	local tier = KemenanganGelarService.tentukanGelar(menang)
 	pemain:SetAttribute("JumlahMenang", menang)
-	pemain:SetAttribute("GelarKemenangan", tier.nama)
+	pemain:SetAttribute("GelarKemenangan", "")
+	pemain:SetAttribute("WarnaKemenangan", tier.hex)
 
 	local tampilLobi = apakahDiLobi(pemain)
 	local adaBadgeDev = head:FindFirstChild("TagKepalaAdmin") ~= nil
 
-	-- Gunakan ukuran skala dunia (stud) + tanpa kotak card agar tetap proporsional saat zoom out & tidak tenggelam ke kepala
+	-- Tampilkan hanya jumlah kemenangan yang menyala (glowing via Brightness + gradasi kilau per tier) & tajam di mata
+	local baseBright = tier.brightness or 1.0
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TagGelarKemenangan"
 	bb.Adornee = head
-	bb.Size = UDim2.fromScale(5.4, (tier.efek == "mahkota_emas") and 1.65 or 1.35)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, adaBadgeDev and 2.30 or 2.35, 0)
+	bb.Size = UDim2.fromScale(3.1, (tier.efek == "mahkota_emas") and 0.70 or 0.50)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, (tier.efek == "mahkota_emas") and 1.92 or 1.85, 0)
 	bb.AlwaysOnTop = false
 	bb.LightInfluence = 0
-	bb.MaxDistance = 72
+	bb.Brightness = baseBright
+	bb.MaxDistance = 60
 	bb.Enabled = tampilLobi
+	bb:SetAttribute("BaseBrightness", baseBright)
+	bb:SetAttribute("ModeKilau", tier.efek)
 	bb.Parent = head
 
-	-- Wadah transparan penuh (tanpa card/kotak) agar teks & ornamen melayang bersih seperti badge DEVELOPER
+	-- Wadah transparan penuh (tanpa card/kotak) agar teks melayang bersih di atas kepala
 	local kartu = Instance.new("Frame", bb)
 	kartu.Name = "KartuGelar"
 	kartu.Size = UDim2.fromScale(1, 1)
@@ -295,123 +300,105 @@ local function pasangAtauPerbaruiBadge(pemain)
 	kartu.BackgroundTransparency = 1
 	kartu.BorderSizePixel = 0
 
-	local yGelar = 0.04
-	local hGelar = 0.54
-	local yMenang = 0.60
-	local hMenang = 0.36
+	local yMenang = 0.08
+	local hMenang = 0.84
 
-	-- Mahkota kecil di atas teks khusus Raja KM 20 (51+)
+	-- Mahkota kecil menyala di atas teks kemenangan khusus tingkat tertinggi (51+ Menang)
 	if tier.efek == "mahkota_emas" then
-		yGelar = 0.24
-		hGelar = 0.44
-		yMenang = 0.69
-		hMenang = 0.30
+		yMenang = 0.36
+		hMenang = 0.60
 		local mahkota = Instance.new("TextLabel", kartu)
 		mahkota.Name = "IkonMahkota"
 		mahkota.AnchorPoint = Vector2.new(0.5, 0)
 		mahkota.Position = UDim2.fromScale(0.5, 0.0)
-		mahkota.Size = UDim2.fromScale(0.24, 0.26)
+		mahkota.Size = UDim2.fromScale(0.22, 0.34)
 		mahkota.BackgroundTransparency = 1
-		mahkota.Font = Enum.Font.GothamBold
+		mahkota.Font = Enum.Font.GothamMedium
 		mahkota.Text = "👑"
 		mahkota.TextScaled = true
 		mahkota.TextColor3 = tier.warna
 		mahkota.ZIndex = 5
 	end
 
-	-- Baris 1: Nama Gelar (melayang bersih dengan outline gelap tajam agar terbaca di segala cahaya)
-	local teksGelar = (tier.efek == "bingkai_tiket") and ("🎫 " .. tier.nama) or tier.nama
-	local lblGelar = Instance.new("TextLabel", kartu)
-	lblGelar.Name = "NamaGelar"
-	lblGelar.Size = UDim2.fromScale(0.92, hGelar)
-	lblGelar.Position = UDim2.fromScale(0.04, yGelar)
-	lblGelar.BackgroundTransparency = 1
-	lblGelar.Font = Enum.Font.GothamBlack
-	lblGelar.TextScaled = true
-	lblGelar.Text = teksGelar
-	lblGelar.TextColor3 = (tier.efek == "gradasi_kilau" or tier.efek == "mahkota_emas") and Color3.fromRGB(255, 255, 255) or tier.warna
-	lblGelar.TextStrokeTransparency = 1
-	lblGelar.ZIndex = 3
+	local pakaiGradasi = (tier.efek ~= "bersih")
 
-	local stGelar = Instance.new("UIStroke", lblGelar)
-	stGelar.Color = Color3.fromRGB(6, 8, 14)
-	stGelar.Thickness = 2.2
-	stGelar.Transparency = 0.10
-
-	-- Efek khusus per tingkat (tanpa kotak card)
-	if tier.efek == "garis_bawah" then
-		local garis = Instance.new("Frame", kartu)
-		garis.Name = "GarisBawahPemula"
-		garis.AnchorPoint = Vector2.new(0.5, 0)
-		garis.Position = UDim2.fromScale(0.5, yGelar + hGelar - 0.02)
-		garis.Size = UDim2.fromScale(0.42, 0.06)
-		garis.BackgroundColor3 = tier.warna
-		garis.BackgroundTransparency = 0.10
-		garis.BorderSizePixel = 0
-		Instance.new("UICorner", garis).CornerRadius = UDim.new(1, 0)
-	elseif tier.efek == "bingkai_tiket" then
-		local garisBiru = Instance.new("Frame", kartu)
-		garisBiru.Name = "GarisBiruTetap"
-		garisBiru.AnchorPoint = Vector2.new(0.5, 0)
-		garisBiru.Position = UDim2.fromScale(0.5, yGelar + hGelar - 0.01)
-		garisBiru.Size = UDim2.fromScale(0.56, 0.055)
-		garisBiru.BackgroundColor3 = tier.warna
-		garisBiru.BackgroundTransparency = 0.18
-		garisBiru.BorderSizePixel = 0
-		Instance.new("UICorner", garisBiru).CornerRadius = UDim.new(1, 0)
-	elseif tier.efek == "gradasi_kilau" then
-		local grad = Instance.new("UIGradient", lblGelar)
-		grad.Name = "KilauTeksGelar"
-		grad:SetAttribute("ModeKilau", "ungu_biru")
-		grad.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#BC8CFF")),
-			ColorSequenceKeypoint.new(0.42, Color3.fromHex("#8FA8FF")),
-			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(246, 240, 255)),
-			ColorSequenceKeypoint.new(0.58, Color3.fromHex("#75BAFF")),
-			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#BC8CFF")),
-		})
-	elseif tier.efek == "bingkai_tembaga" then
-		for _, posX in ipairs({ 0.06, 0.94 }) do
-			local aksen = Instance.new("Frame", kartu)
-			aksen.Name = "AksenHangat_" .. tostring(posX)
-			aksen.AnchorPoint = Vector2.new(0.5, 0.5)
-			aksen.Position = UDim2.fromScale(posX, yGelar + hGelar * 0.5)
-			aksen.Size = UDim2.fromScale(0.05, 0.16)
-			aksen.Rotation = 45
-			aksen.BackgroundColor3 = Color3.fromRGB(255, 220, 148)
-			aksen.BorderSizePixel = 0
-			aksen.ZIndex = 4
-		end
-	elseif tier.efek == "mahkota_emas" then
-		local grad = Instance.new("UIGradient", lblGelar)
-		grad.Name = "KilauTeksGelar"
-		grad:SetAttribute("ModeKilau", "emas")
-		grad.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#FFD76A")),
-			ColorSequenceKeypoint.new(0.42, Color3.fromRGB(255, 224, 118)),
-			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(255, 252, 232)),
-			ColorSequenceKeypoint.new(0.58, Color3.fromHex("#FFD76A")),
-			ColorSequenceKeypoint.new(1.00, Color3.fromRGB(238, 186, 62)),
-		})
-	end
-
-	-- Baris 2: Jumlah Kemenangan (mis. "37 Menang")
+	-- Hanya Jumlah Kemenangan (mis. "12 Menang") dengan warna & cahaya menyala sesuai tingkat
 	local lblMenang = Instance.new("TextLabel", kartu)
 	lblMenang.Name = "JumlahMenang"
-	lblMenang.Size = UDim2.fromScale(0.84, hMenang)
-	lblMenang.Position = UDim2.fromScale(0.08, yMenang)
+	lblMenang.Size = UDim2.fromScale(0.94, hMenang)
+	lblMenang.Position = UDim2.fromScale(0.03, yMenang)
 	lblMenang.BackgroundTransparency = 1
-	lblMenang.Font = Enum.Font.GothamBold
+	lblMenang.Font = Enum.Font.GothamMedium
 	lblMenang.TextScaled = true
 	lblMenang.Text = tostring(menang) .. " Menang"
-	lblMenang.TextColor3 = Color3.fromRGB(224, 230, 240)
+	lblMenang.TextColor3 = pakaiGradasi and Color3.fromRGB(255, 255, 255) or tier.warna
 	lblMenang.TextStrokeTransparency = 1
 	lblMenang.ZIndex = 3
 
+	-- Garis tepi gelap tipis senada dengan warna tier agar tetap tajam & nyaman di mata saat menyala
 	local stMenang = Instance.new("UIStroke", lblMenang)
-	stMenang.Color = Color3.fromRGB(6, 8, 14)
-	stMenang.Thickness = 1.6
-	stMenang.Transparency = 0.18
+	stMenang.Color = tier.stroke or Color3.fromRGB(16, 20, 26)
+	stMenang.Thickness = 1.3
+	stMenang.Transparency = 0.16
+
+	-- Gradasi & kilau cahaya menyala yang semakin spektakuler tiap tingkat kemenangan
+	if tier.efek == "kilau_hijau" then
+		local grad = Instance.new("UIGradient", lblMenang)
+		grad.Name = "KilauTeksGelar"
+		grad:SetAttribute("ModeKilau", "kilau_hijau")
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#2EE88A")),
+			ColorSequenceKeypoint.new(0.42, Color3.fromHex("#5CFFAE")),
+			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(232, 255, 244)),
+			ColorSequenceKeypoint.new(0.58, Color3.fromHex("#42F59B")),
+			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#25D67B")),
+		})
+	elseif tier.efek == "kilau_biru" then
+		local grad = Instance.new("UIGradient", lblMenang)
+		grad.Name = "KilauTeksGelar"
+		grad:SetAttribute("ModeKilau", "kilau_biru")
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#2CC8FF")),
+			ColorSequenceKeypoint.new(0.40, Color3.fromHex("#5CEBFF")),
+			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(236, 252, 255)),
+			ColorSequenceKeypoint.new(0.60, Color3.fromHex("#4D94FF")),
+			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#2CC8FF")),
+		})
+	elseif tier.efek == "kilau_plasma" then
+		local grad = Instance.new("UIGradient", lblMenang)
+		grad.Name = "KilauTeksGelar"
+		grad:SetAttribute("ModeKilau", "kilau_plasma")
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#C862FF")),
+			ColorSequenceKeypoint.new(0.38, Color3.fromHex("#F08CFF")),
+			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(255, 244, 255)),
+			ColorSequenceKeypoint.new(0.62, Color3.fromHex("#64C0FF")),
+			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#C862FF")),
+		})
+	elseif tier.efek == "kilau_api" then
+		local grad = Instance.new("UIGradient", lblMenang)
+		grad.Name = "KilauTeksGelar"
+		grad:SetAttribute("ModeKilau", "kilau_api")
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#FF5B36")),
+			ColorSequenceKeypoint.new(0.38, Color3.fromHex("#FFA63D")),
+			ColorSequenceKeypoint.new(0.50, Color3.fromRGB(255, 249, 205)),
+			ColorSequenceKeypoint.new(0.62, Color3.fromHex("#FF8A2B")),
+			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#FF5B36")),
+		})
+	elseif tier.efek == "mahkota_emas" then
+		local grad = Instance.new("UIGradient", lblMenang)
+		grad.Name = "KilauTeksGelar"
+		grad:SetAttribute("ModeKilau", "mahkota_emas")
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromHex("#FFD859")),
+			ColorSequenceKeypoint.new(0.25, Color3.fromHex("#FFF4B8")),
+			ColorSequenceKeypoint.new(0.45, Color3.fromHex("#7CE8FF")),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.75, Color3.fromHex("#F28BFF")),
+			ColorSequenceKeypoint.new(1.00, Color3.fromHex("#FFD859")),
+		})
+	end
 end
 
 function KemenanganGelarService.perbaruiVisibilitasBadge(pemain)
@@ -463,6 +450,7 @@ end
 function KemenanganGelarService.beriKemenanganSesi(sesi, daftarPemain, opts)
 	opts = opts or {}
 	if not sesi or sesi.adalahSesiResmi ~= true then
+		print("[KemenanganGelar] Lewati tambah menang (sesi non-resmi / lompat bab admin)")
 		return {} -- Tolak jalur admin teleport / sesi non-resmi
 	end
 	if sesi.kemenanganSudahDiberikan then
@@ -487,7 +475,10 @@ function KemenanganGelarService.beriKemenanganSesi(sesi, daftarPemain, opts)
 			local naikGelar = (tierBaru.id > tierLama.id)
 
 			p:SetAttribute("JumlahMenang", baru)
-			p:SetAttribute("GelarKemenangan", tierBaru.nama)
+			p:SetAttribute("GelarKemenangan", "")
+			p:SetAttribute("WarnaKemenangan", tierBaru.hex)
+			pasangAtauPerbaruiBadge(p)
+			print(string.format("[KemenanganGelar] +1 Menang resmi untuk %s (%d -> %d, warna=%s)", p.Name, lama, baru, tierBaru.hex))
 
 			-- Rekam & simpan progres resmi tamat Chapter 1 (siap untuk membuka Chapter 2 di masa depan)
 			local sekarang = os.time()
@@ -526,6 +517,7 @@ function KemenanganGelarService.beriKemenanganSesi(sesi, daftarPemain, opts)
 			hasil[uid] = {
 				menangLama = lama,
 				menangBaru = baru,
+				hexBaru = tierBaru.hex,
 				gelarLama = tierLama.nama,
 				gelarBaru = tierBaru.nama,
 				naikGelar = naikGelar,
@@ -544,6 +536,13 @@ end
 function KemenanganGelarService.selesaiKembaliLobi(pemain)
 	if not pemain or pemain.Parent ~= Players then return end
 	pasangAtauPerbaruiBadge(pemain)
+	-- Refresh cadangan setelah LoadCharacter benar-benar selesai agar badge angka terbaru pasti muncul di lobi
+	task.delay(0.45, function()
+		if pemain and pemain.Parent == Players then
+			pasangAtauPerbaruiBadge(pemain)
+		end
+	end)
+	KemenanganGelarService.perbaruiTop10(true)
 	local notif = pendingNaikGelar[pemain.UserId]
 	if notif then
 		pendingNaikGelar[pemain.UserId] = nil

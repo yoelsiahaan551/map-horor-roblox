@@ -740,8 +740,8 @@ local function siapkanInteraksiRakSenter(gerbong, daftarPemain)
 				and "Turun dari gerbong dan ikuti cahaya."
 				or "Ambil kertas kode di rak darurat.",
 		})
-		if _G._TandaiAmbilSenterPos then
-			_G._TandaiAmbilSenterPos(pemain)
+		if PosKM20StoryService and PosKM20StoryService.tandaiAmbilSenterUntukPemain then
+			PosKM20StoryService.tandaiAmbilSenterUntukPemain(pemain)
 		end
 	end)
 
@@ -786,9 +786,13 @@ local function lepasIkatanRombongan(kunciRombongan, daftarPemain, hapusInstance)
 	local data = keberangkatanAktif[kunciRombongan]
 	if data and hapusInstance then
 		if data.pusatX and workspace.Terrain then
-			pcall(function()
-				workspace.Terrain:FillBlock(CFrame.new(data.pusatX, -7.0, -130.0), Vector3.new(470.0, 14.0, 620.0), Enum.Material.Air)
-			end)
+			if HutanTerrainService and HutanTerrainService.bersihkanTerrainHutan then
+				HutanTerrainService.bersihkanTerrainHutan(workspace.Terrain, data.pusatX)
+			else
+				pcall(function()
+					workspace.Terrain:FillBlock(CFrame.new(data.pusatX, -7.0, -130.0), Vector3.new(470.0, 14.0, 620.0), Enum.Material.Air)
+				end)
+			end
 		end
 		if data.instance and data.instance.Parent then
 			data.instance:Destroy()
@@ -1932,14 +1936,7 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 				end
 
 				-- Setup PosKM20 session SETELAH loop player selesai, bukan di dalam loop
-				local sesiPos = PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemain, kirimKeDaftar, true)
-				if sesiPos then
-					_G._TandaiAmbilSenterPos = function(plr)
-						if sesiPos and sesiPos.tandaiAmbilSenter then
-							sesiPos.tandaiAmbilSenter(plr)
-						end
-					end
-				end
+				PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemain, kirimKeDaftar, true)
 
 				kirimKeDaftar(daftarPemain, {
 					jenis = "fase",
@@ -2016,17 +2013,15 @@ remoteStatus.OnServerEvent:Connect(function(pemain, aksi)
 	end
 	lastRespawnAt[pemain.UserId] = now
 
-	_G.BebaskanPemainDariKeberangkatan(pemain)
-
-	-- Bersihkan item Chapter 1 dari Backpack & Character sebelum respawn
-	for _, wadah in ipairs({ pemain:FindFirstChildOfClass("Backpack"), pemain.Character }) do
-		if wadah then
-			for _, t in ipairs(wadah:GetChildren()) do
-				if t:IsA("Tool") and (t.Name == "Senter" or t.Name == "KertasKode" or t.Name == "KunciMenara") then
-					t:Destroy()
-				end
-			end
+	if PosKM20StoryService and PosKM20StoryService.kunciDanBersihkanInventarisKembaliLobi then
+		if not PosKM20StoryService.kunciDanBersihkanInventarisKembaliLobi(pemain) then
+			return
 		end
+	end
+
+	_G.BebaskanPemainDariKeberangkatan(pemain)
+	if PosKM20StoryService and PosKM20StoryService.keluarkanPemainDariSesi then
+		pcall(PosKM20StoryService.keluarkanPemainDariSesi, pemain)
 	end
 
 	remoteStatus:FireClient(pemain, { jenis = "reset_lobi_penuh" })
@@ -2038,6 +2033,9 @@ remoteStatus.OnServerEvent:Connect(function(pemain, aksi)
 	pcall(function()
 		pemain:LoadCharacter()
 	end)
+	if PosKM20StoryService and PosKM20StoryService.pulihkanInventarisKembaliLobi then
+		pcall(PosKM20StoryService.pulihkanInventarisKembaliLobi, pemain)
+	end
 
 	task.delay(0.45, function()
 		if pemain.Parent == Players then

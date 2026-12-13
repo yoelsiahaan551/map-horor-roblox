@@ -85,8 +85,8 @@ labelWaktuLewat.Parent = gui
 local kartuSubtitel = Instance.new("Frame")
 kartuSubtitel.Name = "KartuSubtitel"
 kartuSubtitel.AnchorPoint = Vector2.new(0.5, 1)
-kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -62)
-kartuSubtitel.Size = UDim2.new(0.84, 0, 0, 68)
+kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -88)
+kartuSubtitel.Size = UDim2.new(0.64, 0, 0, 0)
 kartuSubtitel.AutomaticSize = Enum.AutomaticSize.Y
 kartuSubtitel.BackgroundColor3 = Color3.fromRGB(8, 10, 14)
 kartuSubtitel.BackgroundTransparency = 1
@@ -95,22 +95,16 @@ kartuSubtitel.ZIndex = 12
 kartuSubtitel.Parent = gui
 
 local batasUkuranSubtitel = Instance.new("UISizeConstraint")
-batasUkuranSubtitel.MinSize = Vector2.new(0, 74)
-batasUkuranSubtitel.MaxSize = Vector2.new(1240, 260)
+batasUkuranSubtitel.MinSize = Vector2.new(0, 36)
+batasUkuranSubtitel.MaxSize = Vector2.new(760, 220)
 batasUkuranSubtitel.Parent = kartuSubtitel
 
 local paddingSubtitel = Instance.new("UIPadding")
-paddingSubtitel.PaddingLeft = UDim.new(0, 14)
-paddingSubtitel.PaddingRight = UDim.new(0, 14)
+paddingSubtitel.PaddingLeft = UDim.new(0, 16)
+paddingSubtitel.PaddingRight = UDim.new(0, 16)
 paddingSubtitel.PaddingTop = UDim.new(0, 6)
 paddingSubtitel.PaddingBottom = UDim.new(0, 6)
 paddingSubtitel.Parent = kartuSubtitel
-
-local layoutSubtitel = Instance.new("UIListLayout")
-layoutSubtitel.HorizontalAlignment = Enum.HorizontalAlignment.Center
-layoutSubtitel.VerticalAlignment = Enum.VerticalAlignment.Center
-layoutSubtitel.SortOrder = Enum.SortOrder.LayoutOrder
-layoutSubtitel.Parent = kartuSubtitel
 
 local sudutSubtitel = Instance.new("UICorner")
 sudutSubtitel.CornerRadius = UDim.new(0, 8)
@@ -125,13 +119,13 @@ garisSubtitel.Parent = kartuSubtitel
 
 local labelSubtitel = Instance.new("TextLabel")
 labelSubtitel.Name = "Teks"
-labelSubtitel.LayoutOrder = 1
 labelSubtitel.Size = UDim2.new(1, 0, 0, 0)
 labelSubtitel.Position = UDim2.fromOffset(0, 0)
 labelSubtitel.AutomaticSize = Enum.AutomaticSize.Y
 labelSubtitel.BackgroundTransparency = 1
 labelSubtitel.Font = Enum.Font.GothamMedium
-labelSubtitel.TextSize = 21
+labelSubtitel.TextSize = 20
+labelSubtitel.LineHeight = 1.18
 labelSubtitel.TextWrapped = true
 labelSubtitel.TextXAlignment = Enum.TextXAlignment.Center
 labelSubtitel.TextYAlignment = Enum.TextYAlignment.Center
@@ -170,78 +164,78 @@ local function sesuaikanUkuranSubtitelLayar()
 	local vh = (vp and vp.Y > 0) and vp.Y or 720
 
 	if adalahLayarHPSubtitel(vw, vh) then
-		-- Pertahankan ukuran dan tata letak HP karena sudah nyaman dibaca
-		labelSubtitel.TextSize = 21
-		kartuSubtitel.Size = UDim2.new(0.84, 0, 0, 74)
-		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -74)
-		batasUkuranSubtitel.MinSize = Vector2.new(0, 74)
-		batasUkuranSubtitel.MaxSize = Vector2.new(860, 160)
+		-- HP: lebar 76% (maks 520 px) agar rapi membungkus 2-3 baris dengan margin lega & di atas hotbar
+		labelSubtitel.TextSize = 16
+		kartuSubtitel.Size = UDim2.new(0.76, 0, 0, 0)
+		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -78)
+		batasUkuranSubtitel.MinSize = Vector2.new(0, 34)
+		batasUkuranSubtitel.MaxSize = Vector2.new(520, 180)
 		paddingSubtitel.PaddingLeft = UDim.new(0, 12)
 		paddingSubtitel.PaddingRight = UDim.new(0, 12)
-		paddingSubtitel.PaddingTop = UDim.new(0, 4)
-		paddingSubtitel.PaddingBottom = UDim.new(0, 4)
+		paddingSubtitel.PaddingTop = UDim.new(0, 5)
+		paddingSubtitel.PaddingBottom = UDim.new(0, 5)
 		sudutSubtitel.CornerRadius = UDim.new(0, 6)
-		strokeTeksSubtitel.Thickness = 1.45
-		targetTextStrokeTransSubtitel = 0.45
-		targetStrokeTransSubtitel = 0.18
+		strokeTeksSubtitel.Thickness = 1.35
+		targetTextStrokeTransSubtitel = 0.40
+		targetStrokeTransSubtitel = 0.16
 	elseif vh >= 900 or vw >= 1680 then
-		-- PC Fullscreen (1920x1080 ke atas): 27 px dengan ruang baris lega
-		labelSubtitel.TextSize = 27
-		kartuSubtitel.Size = UDim2.new(0.76, 0, 0, 94)
-		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -92)
-		batasUkuranSubtitel.MinSize = Vector2.new(0, 94)
-		batasUkuranSubtitel.MaxSize = Vector2.new(1240, 260)
-		paddingSubtitel.PaddingLeft = UDim.new(0, 22)
-		paddingSubtitel.PaddingRight = UDim.new(0, 22)
-		paddingSubtitel.PaddingTop = UDim.new(0, 10)
-		paddingSubtitel.PaddingBottom = UDim.new(0, 10)
+		-- PC Fullscreen (1920x1080 ke atas): lebar 58% (maks 860 px) agar rapi terpusat, tidak pernah meluap ke pinggir layar
+		labelSubtitel.TextSize = 22
+		kartuSubtitel.Size = UDim2.new(0.58, 0, 0, 0)
+		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -98)
+		batasUkuranSubtitel.MinSize = Vector2.new(0, 42)
+		batasUkuranSubtitel.MaxSize = Vector2.new(860, 230)
+		paddingSubtitel.PaddingLeft = UDim.new(0, 18)
+		paddingSubtitel.PaddingRight = UDim.new(0, 18)
+		paddingSubtitel.PaddingTop = UDim.new(0, 6)
+		paddingSubtitel.PaddingBottom = UDim.new(0, 6)
 		sudutSubtitel.CornerRadius = UDim.new(0, 8)
-		strokeTeksSubtitel.Thickness = 1.75
+		strokeTeksSubtitel.Thickness = 1.60
 		targetTextStrokeTransSubtitel = 0.30
 		targetStrokeTransSubtitel = 0.10
 	elseif vw >= 1150 and vh >= 640 then
-		-- Laptop (1366x768 & desktop menengah): 25 px
-		labelSubtitel.TextSize = 25
-		kartuSubtitel.Size = UDim2.new(0.82, 0, 0, 86)
-		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -84)
-		batasUkuranSubtitel.MinSize = Vector2.new(0, 86)
-		batasUkuranSubtitel.MaxSize = Vector2.new(1080, 240)
-		paddingSubtitel.PaddingLeft = UDim.new(0, 18)
-		paddingSubtitel.PaddingRight = UDim.new(0, 18)
-		paddingSubtitel.PaddingTop = UDim.new(0, 9)
-		paddingSubtitel.PaddingBottom = UDim.new(0, 9)
+		-- Laptop (1366x768 & desktop menengah): lebar 64% (maks 760 px), font 20 px
+		labelSubtitel.TextSize = 20
+		kartuSubtitel.Size = UDim2.new(0.64, 0, 0, 0)
+		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -92)
+		batasUkuranSubtitel.MinSize = Vector2.new(0, 38)
+		batasUkuranSubtitel.MaxSize = Vector2.new(760, 210)
+		paddingSubtitel.PaddingLeft = UDim.new(0, 16)
+		paddingSubtitel.PaddingRight = UDim.new(0, 16)
+		paddingSubtitel.PaddingTop = UDim.new(0, 6)
+		paddingSubtitel.PaddingBottom = UDim.new(0, 6)
 		sudutSubtitel.CornerRadius = UDim.new(0, 8)
-		strokeTeksSubtitel.Thickness = 1.65
+		strokeTeksSubtitel.Thickness = 1.50
 		targetTextStrokeTransSubtitel = 0.30
 		targetStrokeTransSubtitel = 0.10
 	elseif vh >= 520 then
-		-- Jendela Studio desktop ukuran sedang/kecil
-		labelSubtitel.TextSize = 24
-		kartuSubtitel.Size = UDim2.new(0.86, 0, 0, 78)
-		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -76)
-		batasUkuranSubtitel.MinSize = Vector2.new(0, 78)
-		batasUkuranSubtitel.MaxSize = Vector2.new(980, 210)
-		paddingSubtitel.PaddingLeft = UDim.new(0, 16)
-		paddingSubtitel.PaddingRight = UDim.new(0, 16)
-		paddingSubtitel.PaddingTop = UDim.new(0, 8)
-		paddingSubtitel.PaddingBottom = UDim.new(0, 8)
+		-- Jendela Studio desktop ukuran sedang/kecil: lebar 66% (maks 680 px), font 18 px
+		labelSubtitel.TextSize = 18
+		kartuSubtitel.Size = UDim2.new(0.66, 0, 0, 0)
+		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -86)
+		batasUkuranSubtitel.MinSize = Vector2.new(0, 36)
+		batasUkuranSubtitel.MaxSize = Vector2.new(680, 195)
+		paddingSubtitel.PaddingLeft = UDim.new(0, 14)
+		paddingSubtitel.PaddingRight = UDim.new(0, 14)
+		paddingSubtitel.PaddingTop = UDim.new(0, 6)
+		paddingSubtitel.PaddingBottom = UDim.new(0, 6)
 		sudutSubtitel.CornerRadius = UDim.new(0, 8)
-		strokeTeksSubtitel.Thickness = 1.55
+		strokeTeksSubtitel.Thickness = 1.45
 		targetTextStrokeTransSubtitel = 0.30
 		targetStrokeTransSubtitel = 0.10
 	else
-		-- Jendela Studio sangat kecil pada desktop
-		labelSubtitel.TextSize = 22
-		kartuSubtitel.Size = UDim2.new(0.88, 0, 0, 70)
-		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -68)
-		batasUkuranSubtitel.MinSize = Vector2.new(0, 70)
-		batasUkuranSubtitel.MaxSize = Vector2.new(900, 180)
-		paddingSubtitel.PaddingLeft = UDim.new(0, 14)
-		paddingSubtitel.PaddingRight = UDim.new(0, 14)
-		paddingSubtitel.PaddingTop = UDim.new(0, 7)
-		paddingSubtitel.PaddingBottom = UDim.new(0, 7)
+		-- Jendela Studio sangat kecil pada desktop: lebar 68% (maks 600 px), font 17 px
+		labelSubtitel.TextSize = 17
+		kartuSubtitel.Size = UDim2.new(0.68, 0, 0, 0)
+		kartuSubtitel.Position = UDim2.new(0.5, 0, 1, -80)
+		batasUkuranSubtitel.MinSize = Vector2.new(0, 34)
+		batasUkuranSubtitel.MaxSize = Vector2.new(600, 180)
+		paddingSubtitel.PaddingLeft = UDim.new(0, 12)
+		paddingSubtitel.PaddingRight = UDim.new(0, 12)
+		paddingSubtitel.PaddingTop = UDim.new(0, 5)
+		paddingSubtitel.PaddingBottom = UDim.new(0, 5)
 		sudutSubtitel.CornerRadius = UDim.new(0, 7)
-		strokeTeksSubtitel.Thickness = 1.50
+		strokeTeksSubtitel.Thickness = 1.40
 		targetTextStrokeTransSubtitel = 0.30
 		targetStrokeTransSubtitel = 0.10
 	end
@@ -2439,10 +2433,16 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 		sembunyikanAvatarTemanLokal(true)
 		offsetTidurTarget = Vector3.zero
 		offsetTidurSekarang = Vector3.zero
-		for _, g in ipairs(playerGui:GetChildren()) do
-			if g:IsA("ScreenGui") and g.Name ~= "HorrorDepartureGui" then
-				for _, f in ipairs(g:GetDescendants()) do
-					if f:IsA("Frame") and (string.find(f.Name, "Panel") or string.find(f.Name, "Modal") or string.find(f.Name, "Window") or f.Size.X.Offset >= 350) then
+		local panelLobiDitutup = {
+			HorrorPartyPanelGui = { HudTunggu = true, Panel = true },
+			HorrorLobbyPesan = { KotakPesan = true },
+		}
+		for namaGui, daftarFrame in pairs(panelLobiDitutup) do
+			local g = playerGui:FindFirstChild(namaGui)
+			if g and g:IsA("ScreenGui") then
+				for namaFrame in pairs(daftarFrame) do
+					local f = g:FindFirstChild(namaFrame, true)
+					if f and f:IsA("GuiObject") then
 						f.Visible = false
 					end
 				end
@@ -3228,49 +3228,7 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 		_G._MulaiArahanKertas = function(g)
 			if _G._HentikanArahanKertas then _G._HentikanArahanKertas() end
 			local gTarget = g or gerbongAktif or (folderHutanAktif and folderHutanAktif.Parent and folderHutanAktif.Parent:FindFirstChild("Gerbong"))
-			local kertasPart = gTarget and gTarget:FindFirstChild("KertasKode", true)
-			if not (kertasPart and kertasPart:IsA("BasePart")) then return end
-			local objs = {}
 			local koneksiKertas = nil
-
-			local hlK = Instance.new("Highlight")
-			hlK.Name = "SorotKertasKode"
-			hlK.Adornee = kertasPart
-			hlK.FillColor = Color3.fromRGB(255, 224, 142)
-			hlK.FillTransparency = 0.72
-			hlK.OutlineColor = Color3.fromRGB(255, 232, 162)
-			hlK.OutlineTransparency = 0.05
-			hlK.Parent = kertasPart
-			table.insert(objs, hlK)
-
-
-			local attTargetK = Instance.new("Attachment", kertasPart)
-			attTargetK.Name = "AttArahanKertas"
-			table.insert(objs, attTargetK)
-
-			local rootPemainK = pemain.Character and pemain.Character:FindFirstChild("HumanoidRootPart")
-			if rootPemainK then
-				local attPemainK = Instance.new("Attachment", rootPemainK)
-				attPemainK.Name = "AttPemainArahanKertas"
-				table.insert(objs, attPemainK)
-
-				local beamK = Instance.new("Beam")
-				beamK.Name = "GarisArahanKertas"
-				beamK.Attachment0 = attPemainK
-				beamK.Attachment1 = attTargetK
-				beamK.FaceCamera = true
-				beamK.Width0 = 0.14
-				beamK.Width1 = 0.22
-				beamK.LightEmission = 0.85
-				beamK.Color = ColorSequence.new(Color3.fromRGB(255, 214, 128))
-				beamK.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0.72),
-					NumberSequenceKeypoint.new(0.5, 0.42),
-					NumberSequenceKeypoint.new(1, 0.20),
-				})
-				beamK.Parent = kertasPart
-				table.insert(objs, beamK)
-			end
 
 			koneksiKertas = RunService.RenderStepped:Connect(function()
 				if sudahPunyaKertasKodeLokal() then
@@ -3288,10 +3246,6 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 					koneksiKertas:Disconnect()
 					koneksiKertas = nil
 				end
-				for _, o in ipairs(objs) do
-					if o and o.Parent then o:Destroy() end
-				end
-				objs = {}
 			end
 		end
 
@@ -3306,47 +3260,7 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 				prSenterLokal.Enabled = true
 			end
 
-			local objekArahan = {}
 			local koneksiArahan = nil
-
-			local hl = Instance.new("Highlight")
-			hl.Name = "SorotRakSenter"
-			hl.Adornee = rak
-			hl.FillColor = Color3.fromRGB(255, 206, 118)
-			hl.FillTransparency = 0.86
-			hl.OutlineColor = Color3.fromRGB(255, 224, 146)
-			hl.OutlineTransparency = 0.12
-			hl.Parent = rak
-			table.insert(objekArahan, hl)
-
-
-			local attTarget = Instance.new("Attachment", titikSenter)
-			attTarget.Name = "AttArahanSenter"
-			table.insert(objekArahan, attTarget)
-
-			local rootPemain = pemain.Character and pemain.Character:FindFirstChild("HumanoidRootPart")
-			if rootPemain then
-				local attPemain = Instance.new("Attachment", rootPemain)
-				attPemain.Name = "AttPemainArahanSenter"
-				table.insert(objekArahan, attPemain)
-
-				local beam = Instance.new("Beam")
-				beam.Name = "GarisArahanSenter"
-				beam.Attachment0 = attPemain
-				beam.Attachment1 = attTarget
-				beam.FaceCamera = true
-				beam.Width0 = 0.14
-				beam.Width1 = 0.24
-				beam.LightEmission = 0.85
-				beam.Color = ColorSequence.new(Color3.fromRGB(255, 214, 128))
-				beam.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0.72),
-					NumberSequenceKeypoint.new(0.5, 0.42),
-					NumberSequenceKeypoint.new(1, 0.20),
-				})
-				beam.Parent = titikSenter
-				table.insert(objekArahan, beam)
-			end
 
 			koneksiArahan = RunService.RenderStepped:Connect(function()
 				if sudahPunyaSenterLokal() then
@@ -3361,12 +3275,6 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 					koneksiArahan:Disconnect()
 					koneksiArahan = nil
 				end
-				for _, obj in ipairs(objekArahan) do
-					if obj and obj.Parent then
-						obj:Destroy()
-					end
-				end
-				objekArahan = {}
 			end
 		end
 
@@ -3443,8 +3351,18 @@ remoteStatus.OnClientEvent:Connect(function(payload)
 		end
 
 	elseif payload.nama == "cutscene_lampu_turun" then
+		-- Cutscene zoom lampu saat turun gerbong telah dinonaktifkan: pemain tetap bebas bergerak tanpa zoom kamera
 		if _G._SudahCutsceneCahayaJauh then return end
 		_G._SudahCutsceneCahayaJauh = true
+		if _G._CekBukaPintuGerbong and not _G._CekBukaPintuGerbong() then
+			local punyaK = (pemain:GetAttribute("PunyaKertasKode") == true) or (pemain:GetAttribute("PunyaKertasKodeRombongan") == true)
+			tampilkanTujuan(punyaK and "Ambil senter di rak darurat." or "Ambil kertas kode di rak darurat.")
+		else
+			tampilkanTujuan("Ikuti cahaya lampu di kejauhan.")
+		end
+		return
+	end
+	if false then -- blok cutscene lama dinonaktifkan
 
 		local gerbongAktif = payload.gerbong or (folderHutanAktif and folderHutanAktif.Parent and folderHutanAktif.Parent:FindFirstChild("Gerbong"))
 		local hutanAktif = folderHutanAktif or (gerbongAktif and gerbongAktif.Parent and gerbongAktif.Parent:FindFirstChild("HutanAwal"))

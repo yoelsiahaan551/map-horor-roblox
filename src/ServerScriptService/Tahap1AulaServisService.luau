@@ -480,68 +480,98 @@ function Tahap1AulaServisService.pasang(ctx)
 		end
 	end
 
-	local function bangkitkanSemuaPenonton(tujuanCF, pesan)
-		local adaPenonton = false
-		for pMati, _ in pairs(sesi.pemainMatiKejar) do
-			adaPenonton = true
-			sesi.pemainMatiKejar[pMati] = nil
-			if connPenontonChar[pMati] then
-				connPenontonChar[pMati]:Disconnect()
-				connPenontonChar[pMati] = nil
+	local function bangkitkanSatuPemain(pMati, tujuanCF, pesan)
+		if not pMati or not sesi.pemainMatiKejar[pMati] then return false end
+		sesi.pemainMatiKejar[pMati] = nil
+		if connPenontonChar[pMati] then
+			connPenontonChar[pMati]:Disconnect()
+			connPenontonChar[pMati] = nil
+		end
+		if pMati.Parent == Players then
+			pMati:SetAttribute("SedangMenonton", false)
+			if sesi.kejarPelarianAktif then
+				pMati:SetAttribute("SprintTakTerbatas", true)
 			end
-			if pMati and pMati.Parent == Players then
-				pMati:SetAttribute("SedangMenonton", false)
-				sesi.beguKebalSampai[pMati] = os.clock() + 4.5
-				local okRev, RevSvc = pcall(function() return require(game:GetService("ServerScriptService"):WaitForChild("ReviveMonetisasiService")) end)
-				if okRev and RevSvc and RevSvc.hapusCallback then RevSvc.hapusCallback(pMati) end
-				remoteCerita:FireClient(pMati, "tahap1_tutup_layar_mati")
-				remoteCerita:FireClient(pMati, "tahap1_spectate_selesai")
-				local kar = pMati.Character
-				local hum = kar and kar:FindFirstChildOfClass("Humanoid")
-				local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
-				if (not kar) or (not hum) or hum.Health <= 0 then
-					pcall(function() pMati:LoadCharacter() end)
-					task.delay(0.6, function()
-						if pMati and pMati.Parent == Players and klon and klon.Parent then
-							local k2 = pMati.Character
-							local r2 = k2 and k2:FindFirstChild("HumanoidRootPart")
-							local h2 = k2 and k2:FindFirstChildOfClass("Humanoid")
-							if r2 and tujuanCF then r2.Anchored = false; r2.CFrame = tujuanCF end
-							if h2 then h2.PlatformStand = false; h2.WalkSpeed = 16; h2.JumpPower = 50; h2.JumpHeight = 7.2 end
-							sinkronkanToolRombongan()
-							if tujuanCF then
-								remoteCerita:FireClient(pMati, "tahap1_hadapkan_kamera", { arah = tujuanCF.LookVector })
-							end
+			sesi.beguKebalSampai[pMati] = os.clock() + 3.8
+			if sesi.aturKebalPelarianPemain then
+				sesi.aturKebalPelarianPemain(pMati, 3.8)
+			end
+			local okRev, RevSvc = pcall(function() return require(game:GetService("ServerScriptService"):WaitForChild("ReviveMonetisasiService")) end)
+			if okRev and RevSvc and RevSvc.hapusCallback then RevSvc.hapusCallback(pMati) end
+			remoteCerita:FireClient(pMati, "tahap1_tutup_layar_mati")
+			remoteCerita:FireClient(pMati, "tahap1_spectate_selesai")
+			local kar = pMati.Character
+			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+			local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+			if (not kar) or (not hum) or hum.Health <= 0 then
+				pcall(function() pMati:LoadCharacter() end)
+				task.delay(0.55, function()
+					if pMati and pMati.Parent == Players and klon and klon.Parent then
+						local k2 = pMati.Character
+						local r2 = k2 and k2:FindFirstChild("HumanoidRootPart")
+						local h2 = k2 and k2:FindFirstChildOfClass("Humanoid")
+						if r2 and tujuanCF then
+							r2.Anchored = false
+							r2.AssemblyLinearVelocity = Vector3.zero
+							r2.CFrame = tujuanCF
 						end
-					end)
-				else
-					for _, d in ipairs(kar:GetDescendants()) do
-						if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
-							d.Transparency = 0
-							if d.Name == "Torso" or d.Name == "UpperTorso" or d.Name == "LowerTorso" or d.Name == "Head" then
-								d.CanCollide = true
-							end
-							d.CanTouch = true
-							d.CanQuery = true
-						elseif d:IsA("Decal") or d:IsA("Texture") then
-							d.Transparency = 0
-						elseif d:IsA("BillboardGui") then
-							d.Enabled = true
+						if h2 then h2.PlatformStand = false; h2.WalkSpeed = 16; h2.JumpPower = 50; h2.JumpHeight = 7.2 end
+						if sesi.kejarPelarianAktif then
+							pMati:SetAttribute("SprintTakTerbatas", true)
+						end
+						sinkronkanToolRombongan()
+						if tujuanCF then
+							remoteCerita:FireClient(pMati, "tahap1_hadapkan_kamera", { arah = tujuanCF.LookVector })
 						end
 					end
-					if hrp then
-						hrp.Anchored = false
-						if tujuanCF then hrp.CFrame = tujuanCF end
-					end
-					hum.PlatformStand = false
-					hum.WalkSpeed = 16
-					hum.JumpPower = 50
-					hum.JumpHeight = 7.2
-					sinkronkanToolRombongan()
-					if tujuanCF then
-						remoteCerita:FireClient(pMati, "tahap1_hadapkan_kamera", { arah = tujuanCF.LookVector })
+				end)
+			else
+				for _, d in ipairs(kar:GetDescendants()) do
+					if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+						d.Transparency = 0
+						if d.Name == "Torso" or d.Name == "UpperTorso" or d.Name == "LowerTorso" or d.Name == "Head" then
+							d.CanCollide = true
+						end
+						d.CanTouch = true
+						d.CanQuery = true
+					elseif d:IsA("Decal") or d:IsA("Texture") then
+						d.Transparency = 0
+					elseif d:IsA("BillboardGui") then
+						d.Enabled = true
 					end
 				end
+				if hrp then
+					hrp.Anchored = false
+					hrp.AssemblyLinearVelocity = Vector3.zero
+					if tujuanCF then hrp.CFrame = tujuanCF end
+				end
+				hum.PlatformStand = false
+				hum.WalkSpeed = 16
+				hum.JumpPower = 50
+				hum.JumpHeight = 7.2
+				sinkronkanToolRombongan()
+				if tujuanCF then
+					remoteCerita:FireClient(pMati, "tahap1_hadapkan_kamera", { arah = tujuanCF.LookVector })
+				end
+			end
+			sinkronkanDaftarMenonton()
+			if pesan and kirimMonologSemua then
+				kirimMonologSemua(pesan)
+			end
+			return true
+		end
+		return false
+	end
+
+	local function bangkitkanSemuaPenonton(tujuanCF, pesan)
+		local daftarMati = {}
+		for pMati, _ in pairs(sesi.pemainMatiKejar) do
+			table.insert(daftarMati, pMati)
+		end
+		local adaPenonton = false
+		for _, pMati in ipairs(daftarMati) do
+			if bangkitkanSatuPemain(pMati, tujuanCF, nil) then
+				adaPenonton = true
 			end
 		end
 		if adaPenonton and pesan and kirimMonologSemua then
@@ -550,6 +580,24 @@ function Tahap1AulaServisService.pasang(ctx)
 	end
 	sesi.bangkitkanSemuaPenonton = bangkitkanSemuaPenonton
 
+	local function cariCFReviveMabarAktif(kembaliCF)
+		-- Khusus saat kejar-kejaran pelarian aktif di Mabar: spawn langsung sedikit di depan teman yang paling depan mengikuti jalur 1 arah!
+		if sesi.kejarPelarianAktif and sesi.hitungSpawnDepanTemanPelarian then
+			local cfDepan = sesi.hitungSpawnDepanTemanPelarian()
+			if cfDepan then
+				return cfDepan, true
+			end
+		end
+		-- Fase lain saat masih ada teman hidup (Aula / Labirin Generator): spawn dekat teman yang masih bertahan
+		for _, teman in ipairs(daftarTemanHidup()) do
+			local rT = teman.Character and teman.Character:FindFirstChild("HumanoidRootPart")
+			if rT then
+				return CFrame.new(rT.Position + Vector3.new(0, 0.5, 0)) * (rT.CFrame - rT.CFrame.Position), false
+			end
+		end
+		return kembaliCF, false
+	end
+
 	local function tampilkanLayarMatiKePemain(daftarKorban, kembaliCF, onTeamWipe)
 		local okRev, RevSvc = pcall(function() return require(game:GetService("ServerScriptService"):WaitForChild("ReviveMonetisasiService")) end)
 		for _, pMati in ipairs(daftarKorban) do
@@ -557,8 +605,21 @@ function Tahap1AulaServisService.pasang(ctx)
 				if okRev and RevSvc and RevSvc.daftarCallbackHidupLagi then
 					RevSvc.daftarCallbackHidupLagi(pMati, function()
 						if not (klon and klon.Parent) then return end
-						if onTeamWipe then onTeamWipe() end
-						bangkitkanSemuaPenonton(kembaliCF, "Hidup kembali!")
+						if #daftarTemanHidup() > 0 then
+							local cfMabar, dariKejar = cariCFReviveMabarAktif(kembaliCF)
+							bangkitkanSatuPemain(pMati, cfMabar, pMati.DisplayName .. " hidup kembali!")
+							if dariKejar and cfMabar then
+								remoteCerita:FireClient(pMati, "tahap1_begu_status", {
+									mode = "chase",
+									posStart = cfMabar.Position,
+									arahDepan = cfMabar.LookVector,
+								})
+							end
+						else
+							-- SOLO / seluruh tim tumbang: reset misi (khusus kejar-kejaran wajib klik item Modul Relai lagi lalu dikejar!)
+							if onTeamWipe then onTeamWipe() end
+							bangkitkanSemuaPenonton(kembaliCF, "Hidup kembali!")
+						end
 					end)
 				end
 				remoteCerita:FireClient(pMati, "tahap1_spectate_selesai")
@@ -569,6 +630,10 @@ function Tahap1AulaServisService.pasang(ctx)
 
 	local function tanganiPemainTertangkap(korban, kembaliCF, onTeamWipe)
 		if not korban or korban.Parent ~= Players or sesi.pemainMatiKejar[korban] then return end
+		sesi.terakhirKembaliCF = kembaliCF
+		sesi.terakhirOnTeamWipe = onTeamWipe
+		if sesi.hentikanPerbaikanPemain then sesi.hentikanPerbaikanPemain(korban) end
+		if sesi.keluarkanPaksaDariSembunyi then sesi.keluarkanPaksaDariSembunyi(korban, true) end
 		sesi.pemainMatiKejar[korban] = true
 		sesi.beguKebalSampai[korban] = os.clock() + 999
 		korban:SetAttribute("SedangMenonton", true)
@@ -591,7 +656,28 @@ function Tahap1AulaServisService.pasang(ctx)
 
 		local hidupSekarang = daftarTemanHidup()
 		if #hidupSekarang > 0 then
-			-- MABAR: Masih ada teman yang hidup -> Korban langsung mati & menonton teman yang bertahan!
+			-- MABAR: Masih ada teman yang hidup -> Korban mati, menonton teman, DAN bisa langsung beli Hidup Lagi (15 Robux) untuk spawn di paling depan sedikit dari teman-temannya!
+			local okRevM, RevSvcM = pcall(function() return require(game:GetService("ServerScriptService"):WaitForChild("ReviveMonetisasiService")) end)
+			if okRevM and RevSvcM and RevSvcM.daftarCallbackHidupLagi then
+				RevSvcM.daftarCallbackHidupLagi(korban, function()
+					if not (klon and klon.Parent) then return end
+					if #daftarTemanHidup() > 0 then
+						local cfMabar, dariKejar = cariCFReviveMabarAktif(kembaliCF)
+						bangkitkanSatuPemain(korban, cfMabar, korban.DisplayName .. (dariKejar and " hidup kembali di barisan paling depan!" or " hidup kembali!"))
+						if dariKejar and cfMabar then
+							remoteCerita:FireClient(korban, "tahap1_begu_status", {
+								mode = "chase",
+								posStart = cfMabar.Position,
+								arahDepan = cfMabar.LookVector,
+							})
+						end
+					else
+						-- Jika tepat saat transaksi selesai semua teman sudah ikut mati -> fallback ke reset Solo/Team Wipe
+						if onTeamWipe then onTeamWipe() end
+						bangkitkanSemuaPenonton(kembaliCF, "Hidup kembali!")
+					end
+				end)
+			end
 			for _, pl in ipairs(hidupSekarang) do
 				remoteCerita:FireClient(pl, "tahap1_info_geledah", korban.DisplayName .. " tertangkap Begu Ganjang! Bertahanlah!")
 			end
@@ -604,17 +690,17 @@ function Tahap1AulaServisService.pasang(ctx)
 				end
 				local hidupNow = daftarTemanHidup()
 				if #hidupNow > 0 then
-					remoteCerita:FireClient(korban, "tahap1_spectate_mulai", { daftarTarget = hidupNow })
+					remoteCerita:FireClient(korban, "tahap1_spectate_mulai", { daftarTarget = hidupNow, hargaRobux = 15 })
 					sinkronkanDaftarMenonton()
 				else
-					-- Teman terakhir juga tertangkap -> Tampilkan layar Kamu Mati (Kembali ke Lobi / Hidup Lagi 20 Robux)
+					-- Teman terakhir juga tertangkap -> Tampilkan layar Kamu Mati (Kembali ke Lobi / Hidup Lagi 15 Robux)
 					local semuaMati = {}
 					for pm, _ in pairs(sesi.pemainMatiKejar) do table.insert(semuaMati, pm) end
 					tampilkanLayarMatiKePemain(semuaMati, kembaliCF, onTeamWipe)
 				end
 			end)
 		else
-			-- SOLO atau pemain terakhir yang hidup tertangkap -> Langsung mati & tampilkan layar animasi KAMU MATI (Kiri: Kembali ke Lobi | Kanan: Hidup Lagi 20 Robux)!
+			-- SOLO atau pemain terakhir yang hidup tertangkap -> Langsung mati & tampilkan layar animasi KAMU MATI (Kiri: Kembali ke Lobi | Kanan: Hidup Lagi 15 Robux)!
 			task.delay(1.26, function()
 				if not (klon and klon.Parent) then return end
 				local kKar = korban.Character
@@ -628,6 +714,56 @@ function Tahap1AulaServisService.pasang(ctx)
 			end)
 		end
 	end
+
+		-- Mabar: Bersihkan status pemain saat disconnect atau kembali ke lobi & tangani penonton yang tersisa agar tidak pernah soft-lock!
+		sesi.saatPemainKeluarTahap1 = function(pemainKeluar)
+			if not pemainKeluar then return end
+			if sesi.hentikanPerbaikanPemain then
+				pcall(sesi.hentikanPerbaikanPemain, pemainKeluar)
+			end
+			if sesi.keluarkanPaksaDariSembunyi then
+				pcall(sesi.keluarkanPaksaDariSembunyi, pemainKeluar, true)
+			end
+			if sesi.sedangNaikSumur then
+				sesi.sedangNaikSumur[pemainKeluar] = nil
+			end
+			local duluMati = sesi.pemainMatiKejar[pemainKeluar] == true
+			sesi.pemainMatiKejar[pemainKeluar] = nil
+			if connPenontonChar[pemainKeluar] then
+				connPenontonChar[pemainKeluar]:Disconnect()
+				connPenontonChar[pemainKeluar] = nil
+			end
+			local okRevOut, RevSvcOut = pcall(function()
+				return require(game:GetService("ServerScriptService"):WaitForChild("ReviveMonetisasiService"))
+			end)
+			if okRevOut and RevSvcOut and RevSvcOut.hapusCallback then
+				pcall(RevSvcOut.hapusCallback, pemainKeluar)
+			end
+
+			local hidupSisa = daftarTemanHidup()
+			local semuaMatiSisa = {}
+			for pm, _ in pairs(sesi.pemainMatiKejar) do
+				if pm and pm.Parent == Players and adalahAnggotaSesi(pm) then
+					table.insert(semuaMatiSisa, pm)
+				else
+					sesi.pemainMatiKejar[pm] = nil
+				end
+			end
+
+			if #hidupSisa == 0 then
+				if #semuaMatiSisa > 0 then
+					-- Teman hidup terakhir keluar/disconnect saat rekan lain sedang menonton -> langsung tampilkan layar Kamu Mati (Hidup Lagi 15 Robux / Kembali ke Lobi)!
+					tampilkanLayarMatiKePemain(semuaMatiSisa, sesi.terakhirKembaliCF, sesi.terakhirOnTeamWipe)
+				else
+					-- Tidak ada lagi pemain di sesi -> matikan seluruh loop Begu
+					matikanBeguAula()
+					if sesi.matikanBeguLabirin then sesi.matikanBeguLabirin(false) end
+					if sesi.hentikanKejarPelarian then sesi.hentikanKejarPelarian(false) end
+				end
+			elseif (not duluMati) and #semuaMatiSisa > 0 then
+				sinkronkanDaftarMenonton()
+			end
+		end
 
 	function sesi.resetBeguAulaAdmin()
 		matikanBeguAula()
@@ -1023,8 +1159,7 @@ function Tahap1AulaServisService.pasang(ctx)
 			end
 			for _, hl in ipairs(hlBeguList) do
 				if hl and hl.Parent then
-					hl.OutlineColor = Color3.fromRGB(190, 14, 14)
-					hl.OutlineTransparency = (modeBaru == "chase") and 0.68 or 1
+					hl.OutlineTransparency = 1
 				end
 			end
 			for _, p in ipairs(daftarAktif()) do
@@ -1655,11 +1790,15 @@ function Tahap1AulaServisService.pasang(ctx)
 			local mejaRP = rPengawas and rPengawas:FindFirstChild("MejaPengawas")
 			local batasX = cfDaunPengawasAwal.Position.X + 1.2
 			for _, anggota in ipairs(daftarAktif()) do
+				if sesi.pemainMatiKejar[anggota] then continue end
+				if sesi.hentikanPerbaikanPemain then sesi.hentikanPerbaikanPemain(anggota) end
+				if sesi.keluarkanPaksaDariSembunyi then sesi.keluarkanPaksaDariSembunyi(anggota, false) end
 				local kar = anggota.Character
 				local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 				local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 				if hrp and hum and hum.Health > 0 and hrp.Position.X < batasX then
 					local tujuan = mejaRP and (mejaRP.Position + Vector3.new(0, 2.5, 4.5)) or (cfDaunPengawasAwal.Position + Vector3.new(6.5, 0.2, 0))
+					hrp.Anchored = false
 					hrp.CFrame = CFrame.new(tujuan)
 				end
 			end
@@ -2108,15 +2247,18 @@ function Tahap1AulaServisService.pasang(ctx)
 	local function hentikanPerbaikanPemain(pemain)
 		if not sesi.perbaikanAktif[pemain] then return end
 		sesi.perbaikanAktif[pemain] = nil
-		local kar = pemain.Character
-		local hum = kar and kar:FindFirstChildOfClass("Humanoid")
-		if hum then
-			hum.WalkSpeed = 16
-			hum.JumpPower = 50
-			hum.JumpHeight = 7.2
+		if pemain and pemain.Parent == Players then
+			local kar = pemain.Character
+			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.WalkSpeed = 16
+				hum.JumpPower = 50
+				hum.JumpHeight = 7.2
+			end
+			remoteCerita:FireClient(pemain, "tahap1_gen_berhenti")
 		end
-		remoteCerita:FireClient(pemain, "tahap1_gen_berhenti")
 	end
+	sesi.hentikanPerbaikanPemain = hentikanPerbaikanPemain
 
 	local function perbaruiTeksProgresGen(idx)
 		if not labirin then return end
@@ -2172,6 +2314,13 @@ function Tahap1AulaServisService.pasang(ctx)
 			-- Begitu 6/6 generator selesai diperbaiki, langsung hilangkan setan labirin & matikan aura/musik kejar!
 			matikanBeguAula()
 			if sesi.matikanBeguLabirin then sesi.matikanBeguLabirin(true) end
+			-- Mabar: Bangkitkan kembali rekan yang sempat tertangkap selama misi generator!
+			local l0Rev = labirin and labirin:FindFirstChild("Lantai_0_0", true)
+			local mejaRPRev = rPengawas and rPengawas:FindFirstChild("MejaPengawas")
+			local cfReviveGen = (l0Rev and CFrame.new(l0Rev.Position + Vector3.new(0, 3.6, 0)))
+				or (mejaRPRev and CFrame.new(mejaRPRev.Position + Vector3.new(0, 2.8, 4.5)))
+				or nil
+			bangkitkanSemuaPenonton(cfReviveGen, "Semua 6 generator aktif! Rekan yang tumbang kembali bergabung.")
 			nyalakanLampuFolder("LampuSektor1", Color3.fromRGB(218, 230, 188), Color3.fromRGB(235, 242, 204), 0.9, 30)
 			nyalakanLampuFolder("LampuLorongBiru", Color3.fromRGB(72, 176, 255), Color3.fromRGB(78, 184, 255), 1.0, 30)
 			nyalakanLampuFolder("LampuSektor2", Color3.fromRGB(218, 230, 188), Color3.fromRGB(235, 242, 204), 0.9, 30)
@@ -2442,8 +2591,41 @@ function Tahap1AulaServisService.pasang(ctx)
 		end)
 	end
 
-	-- Handler Remote dari Klien untuk Gembok Angka Pengawas, Hidup Lagi 20 Robux, & Kembali ke Lobi
-	remoteCerita.OnServerEvent:Connect(function(pemain, aksi, arg)
+	-- Helper paksa keluar dari lemari/ceruk persembunyian (dipakai saat transisi paksa Mabar, tertangkap, atau disconnect)
+	sesi.keluarkanPaksaDariSembunyi = function(pemain, tanpaTeleportKeluar)
+		local infoS = sesi.pemainSembunyi and sesi.pemainSembunyi[pemain]
+		if not infoS then return end
+		sesi.pemainSembunyi[pemain] = nil
+		if infoS.lemariMdl and sesi.lemariDipakai and sesi.lemariDipakai[infoS.lemariMdl] == pemain then
+			sesi.lemariDipakai[infoS.lemariMdl] = nil
+		end
+		if infoS.spot == "lemari" and infoS.lemariMdl and infoS.lookOffset and klon and klon.Parent then
+			animasikanPintuLemari(infoS.lemariMdl, infoS.lookOffset, false, 0.22)
+		end
+		if pemain and pemain.Parent == Players then
+			local kar = pemain.Character
+			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+			local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				hrp.Anchored = false
+				if not tanpaTeleportKeluar and infoS.keluarCF then
+					hrp.CFrame = infoS.keluarCF
+				end
+			end
+			if hum then
+				hum.WalkSpeed = 16
+				hum.JumpPower = 50
+				hum.JumpHeight = 7.2
+			end
+			remoteCerita:FireClient(pemain, "tahap1_sembunyi_keluar", {
+				exitCF = (infoS.keluarCF or CFrame.new()) + Vector3.new(0, 1.5, 0),
+			})
+		end
+	end
+
+	-- Handler Remote dari Klien untuk Gembok Angka Pengawas, Hidup Lagi 15 Robux, & Kembali ke Lobi
+	local connRemoteTahap1 = nil
+	connRemoteTahap1 = remoteCerita.OnServerEvent:Connect(function(pemain, aksi, arg)
 		if not (klon and klon.Parent) or not adalahAnggotaSesi(pemain) then return end
 		if aksi == "mati_beli_hidup_lagi" then
 			if not sesi.pemainMatiKejar[pemain] then return end
@@ -2459,6 +2641,14 @@ function Tahap1AulaServisService.pasang(ctx)
 			return
 		elseif aksi == "mati_kembali_lobi" then
 			if not sesi.pemainMatiKejar[pemain] then return end
+			local okPosMati, PosSvcMati = pcall(function()
+				return require(game:GetService("ServerScriptService"):WaitForChild("PosKM20StoryService"))
+			end)
+			if okPosMati and PosSvcMati and PosSvcMati.kunciDanBersihkanInventarisKembaliLobi then
+				if not PosSvcMati.kunciDanBersihkanInventarisKembaliLobi(pemain) then
+					return
+				end
+			end
 			sesi.pemainMatiKejar[pemain] = nil
 			if connPenontonChar[pemain] then
 				connPenontonChar[pemain]:Disconnect()
@@ -2476,14 +2666,8 @@ function Tahap1AulaServisService.pasang(ctx)
 			if _G.BebaskanPemainDariKeberangkatan then
 				pcall(_G.BebaskanPemainDariKeberangkatan, pemain)
 			end
-			for _, wadah in ipairs({ pemain:FindFirstChildOfClass("Backpack"), pemain.Character }) do
-				if wadah then
-					for _, t in ipairs(wadah:GetChildren()) do
-						if t:IsA("Tool") and t.Name ~= "PisauPanjang" then
-							t:Destroy()
-						end
-					end
-				end
+			if okPosMati and PosSvcMati and PosSvcMati.keluarkanPemainDariSesi then
+				pcall(PosSvcMati.keluarkanPemainDariSesi, pemain)
 			end
 			local okChat, ChatSvc = pcall(function() return require(game:GetService("ServerScriptService"):WaitForChild("ChatSesiService")) end)
 			if okChat and ChatSvc and ChatSvc.kembalikanKeLobi then
@@ -2501,6 +2685,9 @@ function Tahap1AulaServisService.pasang(ctx)
 			remoteCerita:FireClient(pemain, "bab9_kembali_lobi")
 			if remStatus then remStatus:FireClient(pemain, { jenis = "reset_lobi_penuh" }) end
 			pcall(function() pemain:LoadCharacter() end)
+			if okPosMati and PosSvcMati and PosSvcMati.pulihkanInventarisKembaliLobi then
+				pcall(PosSvcMati.pulihkanInventarisKembaliLobi, pemain)
+			end
 			task.delay(0.45, function()
 				if pemain.Parent == Players then
 					local sp = workspace:FindFirstChild("SpawnLocation", true)
@@ -2629,6 +2816,14 @@ function Tahap1AulaServisService.pasang(ctx)
 			end
 		end
 	end)
+	if klon then
+		klon.Destroying:Connect(function()
+			if connRemoteTahap1 then
+				connRemoteTahap1:Disconnect()
+				connRemoteTahap1 = nil
+			end
+		end)
+	end
 
 	-- =====================================================================
 	-- BAB 16: BENGKEL B-03 (MODUL RELAI), TUTUP CABANG LABIRIN & NAIK SUMUR
@@ -3293,7 +3488,7 @@ function Tahap1AulaServisService.pasang(ctx)
 			end
 			for _, hl in ipairs(hlBeguList) do
 				if hl and hl.Parent then
-					hl.OutlineTransparency = (modeBaru == "chase") and 0.68 or 1
+					hl.OutlineTransparency = 1
 				end
 			end
 			for _, p in ipairs(daftarAktif()) do
@@ -3763,15 +3958,16 @@ function Tahap1AulaServisService.pasang(ctx)
 			end
 		end
 
-		local hlBegu = Instance.new("Highlight")
-		hlBegu.Name = "AuraShadowHighlight"
-		hlBegu.Adornee = bg
-		hlBegu.DepthMode = Enum.HighlightDepthMode.Occluded
-		hlBegu.FillColor = isRealistis and Color3.fromRGB(20, 4, 4) or Color3.fromRGB(3, 3, 5)
-		hlBegu.FillTransparency = isRealistis and 1.0 or 0.30
-		hlBegu.OutlineColor = Color3.fromRGB(215, 18, 18)
-		hlBegu.OutlineTransparency = 0.55
-		hlBegu.Parent = bg
+		if not isRealistis then
+			local hlBegu = Instance.new("Highlight")
+			hlBegu.Name = "AuraShadowHighlight"
+			hlBegu.Adornee = bg
+			hlBegu.DepthMode = Enum.HighlightDepthMode.Occluded
+			hlBegu.FillColor = Color3.fromRGB(3, 3, 5)
+			hlBegu.FillTransparency = 0.30
+			hlBegu.OutlineTransparency = 1
+			hlBegu.Parent = bg
+		end
 
 		local auraHolder = Instance.new("Part")
 		auraHolder.Name = "AuraBayanganHolder"
@@ -3896,18 +4092,25 @@ function Tahap1AulaServisService.pasang(ctx)
 		plKabut.Shadows = false
 		TweenService:Create(plKabut, TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Brightness = 4.6 }):Play()
 
-		-- Posisikan pemain jauh di koridor pelarian sel (10,2) agar punya jarak aman (~36 stud sepanjang lorong) & cukup waktu lari!
+		-- Posisikan seluruh anggota aktif jauh di koridor pelarian sel (10,2) dengan jarak samping tipis agar 2-4 pemain Mabar tidak bertumpuk!
 		local posPemainCutscene = Vector3.new(l11.Position.X - 1.0, floorY + 3.4, l11.Position.Z - 4.0)
 		local posStartLari = Vector3.new(l11.Position.X - 12.0, floorY + 3.4, l11.Position.Z - 12.0)
 		local arahLariPos = Vector3.new(l11.Position.X - 24.0, floorY + 3.4, l11.Position.Z - 12.0)
 		local arahDepanLari = Vector3.new(arahLariPos.X - posStartLari.X, 0, arahLariPos.Z - posStartLari.Z).Unit
-		for _, anggota in ipairs(daftarAktif()) do
+		-- Mabar safety: bangkitkan penonton yang tersisa & keluarkan semua rekan dari lemari/generator sebelum teleport cutscene!
+		bangkitkanSemuaPenonton(CFrame.lookAt(posPemainCutscene, Vector3.new(spawnX, posPemainCutscene.Y, spawnZ)))
+		local sebaranZ = { 0, -1.6, 1.6, -2.8 }
+		for idxAng, anggota in ipairs(daftarAktif()) do
+			if sesi.hentikanPerbaikanPemain then sesi.hentikanPerbaikanPemain(anggota) end
+			if sesi.keluarkanPaksaDariSembunyi then sesi.keluarkanPaksaDariSembunyi(anggota, true) end
 			anggota:SetAttribute("SprintTakTerbatas", true)
 			local kar = anggota.Character
 			local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 			if hrp and hum and hum.Health > 0 then
-				hrp.CFrame = CFrame.lookAt(posPemainCutscene, Vector3.new(spawnX, posPemainCutscene.Y, spawnZ))
+				local zOff = sebaranZ[((idxAng - 1) % #sebaranZ) + 1] or 0
+				hrp.Anchored = false
+				hrp.CFrame = CFrame.lookAt(posPemainCutscene + Vector3.new(0, 0, zOff), Vector3.new(spawnX, posPemainCutscene.Y, spawnZ))
 				hum.WalkSpeed = 0
 				hum.JumpPower = 0
 				hum.JumpHeight = 0
@@ -3980,21 +4183,25 @@ function Tahap1AulaServisService.pasang(ctx)
 
 			if not (klon and klon.Parent and bg and bg.Parent and beguPelarianAktif == bg) then return end
 
-			-- Bebaskan gerak pemain dengan jarak awal yang lebih jauh (~20 stud) menghadap 1 jalur pelarian!
-			for _, anggota in ipairs(daftarAktif()) do
+			-- Bebaskan gerak seluruh pemain dengan jarak awal yang lebih jauh (~20 stud) & formasi berjajar tipis agar Mabar 2-4 pemain tidak saling dorong!
+			local sebaranStartZ = { 0, -1.5, 1.5, -2.6 }
+			for idxAng, anggota in ipairs(daftarAktif()) do
 				anggota:SetAttribute("SprintTakTerbatas", true)
 				local kar = anggota.Character
 				local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 				local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+				local zOff = sebaranStartZ[((idxAng - 1) % #sebaranStartZ) + 1] or 0
+				local posLariAng = posStartLari + Vector3.new(0, 0, zOff)
 				if hrp and hum and hum.Health > 0 then
-					hrp.CFrame = CFrame.lookAt(posStartLari, Vector3.new(arahLariPos.X, posStartLari.Y, arahLariPos.Z))
+					hrp.Anchored = false
+					hrp.CFrame = CFrame.lookAt(posLariAng, Vector3.new(arahLariPos.X, posLariAng.Y, arahLariPos.Z + zOff))
 					hum.WalkSpeed = 16
 					hum.JumpPower = 50
 					hum.JumpHeight = 7.2
 				end
 				remoteCerita:FireClient(anggota, "tahap1_begu_status", {
 					mode = "chase",
-					posStart = posStartLari,
+					posStart = posLariAng,
 					arahDepan = arahDepanLari,
 				})
 			end
@@ -4026,6 +4233,89 @@ function Tahap1AulaServisService.pasang(ctx)
 			local kebalPelarian = {}
 			local jedaMulaiKejarSampai = os.clock() + 0.55 -- Jeda singkat 0.55 dtk setelah kamera kembali agar pemain sempat mulai berlari
 			local batasLorongNaikZ = lantaiAula.Position.Z + 41.5 -- Tepat sebelum memasuki lorong tangga sumur menuju atas (-662.0)
+
+			sesi.aturKebalPelarianPemain = function(plrTarget, durasiDetik)
+				if plrTarget then
+					kebalPelarian[plrTarget] = os.clock() + (tonumber(durasiDetik) or 3.5)
+				end
+			end
+
+			-- Helper Mabar: cari teman hidup paling depan sepanjang rantai jalur 1 arah escapeWPs, lalu maju +7.5 stud di depannya secara aman (anti nembus tembok)!
+			sesi.hitungSpawnDepanTemanPelarian = function()
+				local temanHidup = daftarTemanHidup()
+				local bestProg = -1
+				local bestSeg = 1
+				local bestT = 0
+				local bestHrpPos = nil
+				for _, pl in ipairs(temanHidup) do
+					local rT = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+					if rT then
+						local pXZ = Vector3.new(rT.Position.X, 0, rT.Position.Z)
+						local minDistSq = 1e18
+						local segPl, tPl = 1, 0
+						for i = 1, #escapeWPs - 1 do
+							local a = Vector3.new(escapeWPs[i].X, 0, escapeWPs[i].Z)
+							local b = Vector3.new(escapeWPs[i + 1].X, 0, escapeWPs[i + 1].Z)
+							local ab = b - a
+							local lenSq = ab:Dot(ab)
+							local t = (lenSq > 1e-4) and math.clamp((pXZ - a):Dot(ab) / lenSq, 0, 1) or 0
+							local proj = a + ab * t
+							local dSq = (pXZ - proj):Dot(pXZ - proj)
+							if dSq < minDistSq then
+								minDistSq = dSq
+								segPl = i
+								tPl = t
+							end
+						end
+						local prog = segPl + tPl
+						if prog > bestProg then
+							bestProg = prog
+							bestSeg = segPl
+							bestT = tPl
+							bestHrpPos = rT.Position
+						end
+					end
+				end
+				if bestProg < 0 or not bestHrpPos then return nil end
+
+				local function majuSepanjangJalur(segAwal, tAwal, jarakMaju)
+					local seg = segAwal
+					local a0 = escapeWPs[seg]
+					local b0 = escapeWPs[seg + 1] or a0
+					local cur = a0:Lerp(b0, tAwal)
+					local sisa = jarakMaju
+					while sisa > 0.05 and seg < #escapeWPs do
+						local nxt = escapeWPs[seg + 1]
+						local dVec = Vector3.new(nxt.X - cur.X, 0, nxt.Z - cur.Z)
+						local dLen = dVec.Magnitude
+						if dLen <= 0.05 then
+							seg += 1
+						elseif sisa <= dLen then
+							cur = cur + (dVec / dLen) * sisa
+							sisa = 0
+						else
+							cur = nxt
+							sisa -= dLen
+							seg += 1
+						end
+					end
+					return cur, seg
+				end
+
+				local posMaju, segMaju = majuSepanjangJalur(bestSeg, bestT, 7.5)
+				-- Jaga agar spawn tidak langsung melewati garis finish mulut lorong naik
+				if posMaju.Z >= (batasLorongNaikZ - 4.5) then
+					posMaju = Vector3.new(posMaju.X, posMaju.Y, batasLorongNaikZ - 4.5)
+				end
+				local spawnY = math.max(floorY + 3.6, bestHrpPos.Y)
+				local spawnPos = Vector3.new(posMaju.X, spawnY, posMaju.Z)
+				local lookPt = majuSepanjangJalur(math.min(segMaju, #escapeWPs - 1), 0, 6.5)
+				local lookTarget = Vector3.new(lookPt.X, spawnY, lookPt.Z)
+				if (lookTarget - spawnPos).Magnitude < 0.5 then
+					lookTarget = spawnPos + Vector3.new(0, 0, 6)
+				end
+				return CFrame.lookAt(spawnPos, lookTarget)
+			end
 
 			connKejarPelarian = RunService.Heartbeat:Connect(function(dt)
 				if not (klon and klon.Parent and bg and bg.Parent and beguPelarianAktif == bg) then

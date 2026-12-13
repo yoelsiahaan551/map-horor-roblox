@@ -19,6 +19,42 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 30
 gui.Parent = playerGui
 
+local bannerDipan = Instance.new("Frame")
+bannerDipan.Name = "BannerMenungguDipan"
+bannerDipan.AnchorPoint = Vector2.new(0.5, 0)
+bannerDipan.Position = UDim2.new(0.5, 0, 0, 18)
+bannerDipan.Size = UDim2.fromOffset(320, 42)
+bannerDipan.BackgroundColor3 = Color3.fromRGB(16, 18, 22)
+bannerDipan.BackgroundTransparency = 0.14
+bannerDipan.BorderSizePixel = 0
+bannerDipan.Visible = false
+bannerDipan.ZIndex = 48
+bannerDipan:SetAttribute("Siap", 0)
+bannerDipan:SetAttribute("Total", 0)
+bannerDipan.Parent = gui
+
+local cornerBannerDipan = Instance.new("UICorner")
+cornerBannerDipan.CornerRadius = UDim.new(0, 10)
+cornerBannerDipan.Parent = bannerDipan
+
+local strokeBannerDipan = Instance.new("UIStroke")
+strokeBannerDipan.Color = Color3.fromRGB(240, 198, 118)
+strokeBannerDipan.Thickness = 1.4
+strokeBannerDipan.Transparency = 0.25
+strokeBannerDipan.Parent = bannerDipan
+
+local lblBannerDipan = Instance.new("TextLabel")
+lblBannerDipan.Name = "TeksMenungguDipan"
+lblBannerDipan.Size = UDim2.new(1, -20, 1, 0)
+lblBannerDipan.Position = UDim2.fromOffset(10, 0)
+lblBannerDipan.BackgroundTransparency = 1
+lblBannerDipan.Font = Enum.Font.GothamBold
+lblBannerDipan.TextSize = 15
+lblBannerDipan.TextColor3 = Color3.fromRGB(248, 236, 206)
+lblBannerDipan.Text = ""
+lblBannerDipan.ZIndex = 49
+lblBannerDipan.Parent = bannerDipan
+
 local ContentProvider = game:GetService("ContentProvider")
 local suaraKlikPutar = Instance.new("Sound", SoundService)
 suaraKlikPutar.Name = "SuaraKlikRodaTelepon"
@@ -993,6 +1029,9 @@ btnTutupTel.Activated:Connect(function()
 	if sedangMenghubungi then return end
 	panelTel.Visible = false
 	modalKertas.Visible = false
+	bannerDipan.Visible = false
+	bannerDipan:SetAttribute("Siap", 0)
+	bannerDipan:SetAttribute("Total", 0)
 	kunciGerakTelepon(false)
 	remoteCerita:FireServer("tutup_telepon")
 end)
@@ -1399,6 +1438,20 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		panelTel.Visible = false
 		modalKertas.Visible = false
 		kunciGerakTelepon(false)
+	elseif aksi == "status_menunggu_dipan" then
+		if type(arg) == "table" and arg.aktif == true then
+			local siap = tonumber(arg.siap) or 0
+			local total = tonumber(arg.total) or 0
+			bannerDipan:SetAttribute("Siap", siap)
+			bannerDipan:SetAttribute("Total", total)
+			lblBannerDipan.Text = tostring(arg.teks or string.format("Menunggu teman di dipan (%d/%d)", siap, total))
+			bannerDipan.Visible = true
+			gui.Enabled = true
+		else
+			bannerDipan.Visible = false
+			bannerDipan:SetAttribute("Siap", 0)
+			bannerDipan:SetAttribute("Total", 0)
+		end
 	elseif aksi == "berbaring_dipan" then
 		local cam = workspace.CurrentCamera
 		if cam and typeof(arg) == "Vector3" then
@@ -1410,6 +1463,9 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			_G._TwBerbaringPos:Play()
 		end
 	elseif aksi == "mulai_tidur_pos" then
+		bannerDipan.Visible = false
+		bannerDipan:SetAttribute("Siap", 0)
+		bannerDipan:SetAttribute("Total", 0)
 		panelTel.Visible = false
 		modalKertas.Visible = false
 		modalCatatan.Visible = false
@@ -1515,6 +1571,9 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			hum.JumpHeight = 7.2
 		end
 	elseif aksi == "cutscene_sosok_jendela_siap" then
+		bannerDipan.Visible = false
+		bannerDipan:SetAttribute("Siap", 0)
+		bannerDipan:SetAttribute("Total", 0)
 		modalKertas.Visible = false
 		modalCatatan.Visible = false
 		panelTel.Visible = false
@@ -2174,6 +2233,9 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			end)
 		end
 	elseif aksi == "cutscene_ketindihan_kereta" and type(arg) == "table" then
+		bannerDipan.Visible = false
+		bannerDipan:SetAttribute("Siap", 0)
+		bannerDipan:SetAttribute("Total", 0)
 		-- Cutscene tidur ketindihan: penglihatan samar-samar (blur + kelopak mata setengah terbuka tidak bisa gerak) + cahaya & suara kereta melintas di luar jendela!
 		local cam = workspace.CurrentCamera
 		local kar = pemain.Character
@@ -2386,130 +2448,6 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 				cam.FieldOfView = 70
 				-- Kondisi malam tetap bertahan setelah cutscene selesai
 				terapkanSuasanaMalamGelap()
-			end)
-		end
-	elseif aksi == "cutscene_noleh_ke_pos" and type(arg) == "table" then
-		-- Cutscene santai: kamera tetap di posisi pemain, hanya menoleh perlahan ke arah Pos KM 20 tanpa letterbox dramatis
-		local cam = workspace.CurrentCamera
-		local kar = pemain.Character
-		local hum = kar and kar:FindFirstChildOfClass("Humanoid")
-		local posPos = typeof(arg.posPos) == "Vector3" and arg.posPos or nil
-		if cam and posPos then
-			local cfAwal = cam.CFrame
-			local fovAwal = cam.FieldOfView
-			local camPos = cfAwal.Position
-			local cfLihatPos = CFrame.lookAt(camPos, posPos)
-
-			local function smootherstep(x)
-				x = math.clamp(x, 0, 1)
-				return x * x * x * (x * (x * 6 - 15) + 10)
-			end
-
-			cam.CameraType = Enum.CameraType.Scriptable
-			local tMulai = os.clock()
-			local totalDur = 3.85
-			local connNoleh
-			connNoleh = RunService.RenderStepped:Connect(function()
-				local el = os.clock() - tMulai
-				if el >= totalDur or cam.CameraType ~= Enum.CameraType.Scriptable then
-					if connNoleh then connNoleh:Disconnect() end
-					if cam then
-						cam.FieldOfView = 70
-						cam.CameraType = Enum.CameraType.Custom
-						if hum then cam.CameraSubject = hum end
-					end
-					return
-				end
-
-				if el < 1.15 then
-					-- Menoleh pelan dari arah pandang sekarang langsung ke Pos KM 20
-					local w = smootherstep(el / 1.15)
-					cam.CFrame = cfAwal:Lerp(cfLihatPos, w)
-					cam.FieldOfView = fovAwal + (64 - fovAwal) * w
-				elseif el < 3.15 then
-					-- Diam santai melihat ke arah Pos KM 20 sambil karakter menjelaskan
-					cam.CFrame = cfLihatPos
-					cam.FieldOfView = 64
-				else
-					-- Kembali halus ke sudut pandang normal
-					local w = smootherstep((el - 3.15) / 0.70)
-					cam.CFrame = cfLihatPos
-					cam.FieldOfView = 64 + (70 - 64) * w
-				end
-			end)
-		end
-	elseif aksi == "cutscene_masuk_pos_sepi" and type(arg) == "table" then
-		-- Cutscene santai saat masuk pos: kamera masuk ke sudut pandang mata & menoleh kiri-kanan melihat ruangan kosong
-		local cam = workspace.CurrentCamera
-		local kar = pemain.Character
-		local hum = kar and kar:FindFirstChildOfClass("Humanoid")
-		local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
-		local posKiri = typeof(arg.posKiri) == "Vector3" and arg.posKiri or nil
-		local posKanan = typeof(arg.posKanan) == "Vector3" and arg.posKanan or nil
-		local posTengah = typeof(arg.posTengah) == "Vector3" and arg.posTengah or nil
-		if cam and posKiri and posKanan and posTengah then
-			local cfAwal = cam.CFrame
-			local fovAwal = cam.FieldOfView
-			local eyePos = (hrp and (hrp.Position + Vector3.new(0, 1.55, 0))) or cfAwal.Position
-			local cfKiri = CFrame.lookAt(eyePos, posKiri)
-			local cfKanan = CFrame.lookAt(eyePos, posKanan)
-			local cfTengah = CFrame.lookAt(eyePos, posTengah)
-
-			if kar then
-				for _, bp in ipairs(kar:GetDescendants()) do
-					if bp:IsA("BasePart") then
-						bp.LocalTransparencyModifier = 1
-					end
-				end
-			end
-
-			local function smootherstep(x)
-				x = math.clamp(x, 0, 1)
-				return x * x * x * (x * (x * 6 - 15) + 10)
-			end
-
-			cam.CameraType = Enum.CameraType.Scriptable
-			local tMulai = os.clock()
-			local totalDur = 4.6
-			local connMasuk
-			connMasuk = RunService.RenderStepped:Connect(function()
-				local el = os.clock() - tMulai
-				if el >= totalDur or cam.CameraType ~= Enum.CameraType.Scriptable then
-					if connMasuk then connMasuk:Disconnect() end
-					if kar then
-						for _, bp in ipairs(kar:GetDescendants()) do
-							if bp:IsA("BasePart") then
-								bp.LocalTransparencyModifier = 0
-							end
-						end
-					end
-					if cam then
-						cam.FieldOfView = 70
-						cam.CameraType = Enum.CameraType.Custom
-						if hum then cam.CameraSubject = hum end
-					end
-					return
-				end
-
-				if el < 1.15 then
-					local w = smootherstep(el / 1.15)
-					cam.CFrame = cfAwal:Lerp(cfKiri, w)
-					cam.FieldOfView = fovAwal + (66 - fovAwal) * w
-				elseif el < 1.65 then
-					cam.CFrame = cfKiri
-					cam.FieldOfView = 66
-				elseif el < 3.05 then
-					local w = smootherstep((el - 1.65) / 1.40)
-					cam.CFrame = cfKiri:Lerp(cfKanan, w)
-					cam.FieldOfView = 66
-				elseif el < 3.55 then
-					cam.CFrame = cfKanan
-					cam.FieldOfView = 66
-				else
-					local w = smootherstep((el - 3.55) / 1.05)
-					cam.CFrame = cfKanan:Lerp(cfTengah, w)
-					cam.FieldOfView = 66 + (70 - 66) * w
-				end
 			end)
 		end
 	elseif aksi == "cutscene_zoom_siluet_ke_pos" and type(arg) == "table" then

@@ -41,14 +41,14 @@ lblNotif.TextColor3 = Color3.fromRGB(244, 240, 232)
 lblNotif.Text = ""
 
 local tokenNotif = 0
-local function tampilkanNotifGelar(namaGelar, hexWarna)
+local function tampilkanNotifGelar(jumlahMenang, hexWarna)
 	tokenNotif += 1
 	local myToken = tokenNotif
 	local okCol, col = pcall(Color3.fromHex, tostring(hexWarna or "#FFD76A"))
 	local warna = okCol and col or Color3.fromHex("#FFD76A")
 
 	strokeNotif.Color = warna
-	lblNotif.Text = "Gelar baru: " .. tostring(namaGelar or "")
+	lblNotif.Text = "Warna kemenangan baru • " .. tostring(jumlahMenang or 0) .. " Menang"
 	lblNotif.TextColor3 = warna
 	kartuNotif.Position = UDim2.new(0.5, 0, 0, -64)
 	kartuNotif.Visible = true
@@ -246,26 +246,17 @@ local function renderTop10(daftar)
 		ambilFotoAvatar(item.userId, imgAvatar)
 
 		local lNama = Instance.new("TextLabel", baris)
-		lNama.Size = UDim2.new(1, -264, 0, 28)
-		lNama.Position = UDim2.fromOffset(118, 6)
+		lNama.Size = UDim2.new(1, -264, 1, 0)
+		lNama.Position = UDim2.fromOffset(118, 0)
 		lNama.BackgroundTransparency = 1
 		lNama.Font = Enum.Font.GothamBold
-		lNama.TextSize = 19
+		lNama.TextSize = 20
 		lNama.TextXAlignment = Enum.TextXAlignment.Left
 		lNama.TextTruncate = Enum.TextTruncate.AtEnd
 		lNama.TextColor3 = Color3.fromRGB(240, 242, 248)
 		lNama.Text = tostring(item.nama or "?")
 
-		local okHex, colGelar = pcall(Color3.fromHex, tostring(item.hex or "#B6BDC7"))
-		local lGelar = Instance.new("TextLabel", baris)
-		lGelar.Size = UDim2.new(1, -264, 0, 20)
-		lGelar.Position = UDim2.fromOffset(118, 33)
-		lGelar.BackgroundTransparency = 1
-		lGelar.Font = Enum.Font.GothamMedium
-		lGelar.TextSize = 14
-		lGelar.TextXAlignment = Enum.TextXAlignment.Left
-		lGelar.TextColor3 = okHex and colGelar or Color3.fromHex("#B6BDC7")
-		lGelar.Text = tostring(item.gelar or "Penumpang Baru")
+		local okHex, colMenang = pcall(Color3.fromHex, tostring(item.hex or "#B6BDC7"))
 
 		local lMenang = Instance.new("TextLabel", baris)
 		lMenang.Size = UDim2.fromOffset(132, 58)
@@ -274,7 +265,7 @@ local function renderTop10(daftar)
 		lMenang.Font = Enum.Font.Oswald
 		lMenang.TextSize = 26
 		lMenang.TextXAlignment = Enum.TextXAlignment.Right
-		lMenang.TextColor3 = WARNA_RANK[idx] or Color3.fromHex("#FFD76A")
+		lMenang.TextColor3 = okHex and colMenang or Color3.fromHex("#B6BDC7")
 		lMenang.Text = tostring(item.menang or 0) .. " Menang"
 	end
 end
@@ -295,7 +286,7 @@ if remoteGelar then
 	remoteGelar.OnClientEvent:Connect(function(payload)
 		if type(payload) == "table" then
 			if payload.jenis == "gelar_baru" then
-				tampilkanNotifGelar(payload.nama, payload.hex)
+				tampilkanNotifGelar(payload.menang, payload.hex)
 			elseif payload.jenis == "top10_kemenangan" then
 				renderTop10(payload.daftar)
 			end
@@ -353,21 +344,47 @@ RunService.RenderStepped:Connect(function()
 		end
 		if bb and bb.Enabled then
 			local kartu = bb:FindFirstChild("KartuGelar")
-			local lbl = kartu and kartu:FindFirstChild("NamaGelar")
+			local lbl = kartu and (kartu:FindFirstChild("JumlahMenang") or kartu:FindFirstChild("NamaGelar"))
 			local grad = lbl and lbl:FindFirstChild("KilauTeksGelar")
+			local baseB = tonumber(bb:GetAttribute("BaseBrightness")) or 1.0
 			if grad and grad:IsA("UIGradient") then
 				local mode = grad:GetAttribute("ModeKilau")
-				if mode == "ungu_biru" then
-					-- Menyapu pelan sesekali (siklus 5 detik: 1.6 detik menyapu, 3.4 detik diam)
-					local fase = t % 5.0
-					if fase < 1.6 then
-						grad.Offset = Vector2.new(-1.1 + (fase / 1.6) * 2.2, 0)
+				if mode == "kilau_hijau" then
+					-- Nyala emerald lembut + sapuan kilau setiap 4.4 detik
+					bb.Brightness = baseB + math.sin(t * 2.1) * 0.16
+					local fase = t % 4.4
+					if fase < 1.5 then
+						grad.Offset = Vector2.new(-1.1 + (fase / 1.5) * 2.2, 0)
 					else
 						grad.Offset = Vector2.new(-1.1, 0)
 					end
-				elseif mode == "emas" then
-					-- Kilau emas menyapu perlahan (siklus 3.2 detik)
-					local fase = (t % 3.2) / 3.2
+				elseif mode == "kilau_biru" then
+					-- Nyala cyan elektrik + sapuan cahaya setiap 3.6 detik
+					bb.Brightness = baseB + math.sin(t * 2.6) * 0.22
+					local fase = t % 3.6
+					if fase < 1.4 then
+						grad.Offset = Vector2.new(-1.1 + (fase / 1.4) * 2.2, 0)
+					else
+						grad.Offset = Vector2.new(-1.1, 0)
+					end
+				elseif mode == "kilau_plasma" or mode == "ungu_biru" then
+					-- Nyala plasma ungu-biru menyapu hidup setiap 2.8 detik
+					bb.Brightness = baseB + math.sin(t * 3.1) * 0.28
+					local fase = t % 2.8
+					if fase < 1.5 then
+						grad.Offset = Vector2.new(-1.1 + (fase / 1.5) * 2.2, 0)
+					else
+						grad.Offset = Vector2.new(-1.1, 0)
+					end
+				elseif mode == "kilau_api" then
+					-- Nyala api emas membara mengalir konstan (siklus 2.5 detik)
+					bb.Brightness = baseB + math.sin(t * 3.8) * 0.32
+					local fase = (t % 2.5) / 2.5
+					grad.Offset = Vector2.new(-1.1 + fase * 2.2, 0)
+				elseif mode == "mahkota_emas" or mode == "emas" then
+					-- Nyala emas prisma mythic mengalir terus & berkilau mewah (siklus 2.4 detik)
+					bb.Brightness = baseB + math.sin(t * 4.2) * 0.38
+					local fase = (t % 2.4) / 2.4
 					grad.Offset = Vector2.new(-1.1 + fase * 2.2, 0)
 				end
 			end

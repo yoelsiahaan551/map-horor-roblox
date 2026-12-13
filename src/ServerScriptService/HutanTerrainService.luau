@@ -85,11 +85,26 @@ function HutanTerrainService.bangunTerrainHutan(terrain, pusatX, hutanAwal)
 	pcall(function()
 		terrain.Decoration = true
 	end)
-	-- Dasar tanah padat & rumput 3D menyeluruh untuk area hutan dan belakang menara (Z = +180 .. -1350)
-	terrain:FillBlock(CFrame.new(pusatX - 180.0, -24.25, -585.0), Vector3.new(1120.0, 27.5, 1530.0), Enum.Material.Mud)
-	terrain:FillBlock(CFrame.new(pusatX - 180.0, -7.45, -585.0), Vector3.new(1120.0, 8.0, 1530.0), Enum.Material.Grass)
-	-- Lapisan rumput 3D di dataran jauh belakang menara (Z = -920 .. -1220) agar terrain tetap rata
-	terrain:FillBlock(CFrame.new(pusatX - 215.0, -3.25, -1065.0), Vector3.new(520.0, 8.0, 310.0), Enum.Material.Grass)
+	-- Dasar tanah padat & rumput 3D lebih luas menyeluruh untuk area hutan & cakrawala jauh (X: -910..+550, Z: +280..-1500)
+	terrain:FillBlock(CFrame.new(pusatX - 180.0, -24.25, -610.0), Vector3.new(1460.0, 27.5, 1780.0), Enum.Material.Mud)
+	terrain:FillBlock(CFrame.new(pusatX - 180.0, -7.45, -610.0), Vector3.new(1460.0, 8.0, 1780.0), Enum.Material.Grass)
+	-- Lapisan rumput 3D di dataran jauh belakang menara (Z = -920 .. -1380)
+	terrain:FillBlock(CFrame.new(pusatX - 215.0, -3.25, -1140.0), Vector3.new(960.0, 8.0, 480.0), Enum.Material.Grass)
+	-- Punggung bukit rimba jauh melingkari cakrawala agar tidak pernah terlihat garis datar ujung map dari menara/pos
+	local bukitJauh = {
+		-- Utara menara
+		{ -620, -28, -1180, 118 }, { -420, -20, -1260, 132 }, { -215, -16, -1300, 140 },
+		{ 10, -22, -1250, 128 }, { 240, -26, -1160, 120 },
+		-- Barat menara & lembah
+		{ -760, -24, -920, 124 }, { -790, -22, -660, 126 }, { -770, -26, -380, 118 }, { -740, -30, -120, 112 },
+		-- Timur pos & hutan
+		{ 440, -26, -860, 116 }, { 460, -24, -540, 120 }, { 450, -28, -220, 114 }, { 420, -30, 80, 110 },
+		-- Selatan belakang kereta
+		{ -340, -32, 220, 108 }, { -40, -34, 240, 106 }, { 220, -32, 210, 108 },
+	}
+	for _, b in ipairs(bukitJauh) do
+		terrain:FillBall(Vector3.new(pusatX + b[1], b[2], b[3]), b[4], Enum.Material.Grass)
+	end
 	bersihkanKoridorRel(terrain, pusatX)
 	terrain:FillBlock(CFrame.new(pusatX + 76.0, -8.5, -240.0), Vector3.new(36.0, 8.0, 32.0), Enum.Material.Ground)
 	terrain:FillBlock(CFrame.new(pusatX + 77.0, -2.0, -240.0), Vector3.new(26.0, 12.0, 26.0), Enum.Material.Air)
@@ -148,6 +163,13 @@ function HutanTerrainService.bangunTerrainHutan(terrain, pusatX, hutanAwal)
 			terrain:ReplaceMaterial(reg, 4, Enum.Material.Grass, Enum.Material.Ground)
 		end
 	end
+end
+
+function HutanTerrainService.bersihkanTerrainHutan(terrain, pusatX)
+	if not terrain or type(pusatX) ~= "number" or pusatX < 2000 then return end
+	pcall(function()
+		terrain:FillBlock(CFrame.new(pusatX - 180.0, 20.0, -610.0), Vector3.new(1520.0, 180.0, 1840.0), Enum.Material.Air)
+	end)
 end
 
 return HutanTerrainService

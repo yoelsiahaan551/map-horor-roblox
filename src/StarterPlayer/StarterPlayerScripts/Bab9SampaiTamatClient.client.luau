@@ -292,55 +292,220 @@ GayaKertas.gayaJudul(judulSD, "SURAT PENJAGA // 14 OKT 2019")
 local TextService = game:GetService("TextService")
 
 local scrollSD = Instance.new("ScrollingFrame", modalSuratDesa)
-scrollSD.Size = UDim2.new(1, -64, 1, -118); scrollSD.Position = UDim2.fromOffset(32, 56)
-scrollSD.BackgroundTransparency = 1; scrollSD.BorderSizePixel = 0; scrollSD.ScrollBarThickness = 5
+scrollSD.Size = UDim2.new(1, -60, 1, -118); scrollSD.Position = UDim2.fromOffset(30, 56)
+scrollSD.BackgroundTransparency = 1; scrollSD.BorderSizePixel = 0; scrollSD.ScrollBarThickness = 6
 scrollSD.ScrollBarImageColor3 = Color3.fromRGB(108, 88, 60)
 scrollSD.ScrollingDirection = Enum.ScrollingDirection.Y
 scrollSD.Active = true
-scrollSD.CanvasSize = UDim2.new(0, 0, 0, 560); scrollSD.ZIndex = 56
+scrollSD.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollSD.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scrollSD.ZIndex = 56
 
-local isiSD = Instance.new("TextLabel", scrollSD)
-isiSD.Name = "IsiSuratDesa"
-isiSD.Size = UDim2.new(1, -14, 0, 540); isiSD.Position = UDim2.fromOffset(2, 2)
-isiSD.BackgroundTransparency = 1; isiSD.Font = GayaKertas.FONT_JADUL; isiSD.TextSize = 17
-isiSD.TextWrapped = true; isiSD.TextXAlignment = Enum.TextXAlignment.Left; isiSD.TextYAlignment = Enum.TextYAlignment.Top
-isiSD.TextColor3 = GayaKertas.WARNA_TINTA_ISI; isiSD.ZIndex = 56
-isiSD.Text = [[Gerbong yang berhenti di KM 20 sudah hilang. Kata petugas stasiun, tak ada rangkaian yang dikirim untuk menjemputnya. Tapi aku dengar bunyi sambungan gerbong dari bawah menara. Catatan pemeriksaanku kusimpan di bengkel bawah tanah.
+local laySD = Instance.new("UIListLayout", scrollSD)
+laySD.SortOrder = Enum.SortOrder.LayoutOrder
+laySD.Padding = UDim.new(0, 11)
 
-Kalau sambungan di pos putus, ada telepon darurat cadangan di meja ruang kendali. Telepon itu memakai pemancar di puncak. Menara ini sudah lama tak beroperasi. Enam generator di bawah tanah mati, dan relai pemancarnya rusak.
+local padSD = Instance.new("UIPadding", scrollSD)
+padSD.PaddingTop = UDim.new(0, 4)
+padSD.PaddingBottom = UDim.new(0, 18)
+padSD.PaddingLeft = UDim.new(0, 2)
+padSD.PaddingRight = UDim.new(0, 14)
 
-Cari denah di Ruang Pengawas setelah melewati selokan dan aula penyimpanan. Denah itu menunjukkan letak keenam generator dan Bengkel B-03. Modul relai cadangan ada di lemari bengkel, bersama catatan pemeriksaanku. Setelah listrik menyala, bawa modul itu ke puncak dan pasang di panel pemancar. Kalau indikator sinyal sudah menyala, telepon di meja bisa dipakai lagi.
+local BAGIAN_SURAT_PENJAGA = {
+	{
+		subjudul = "ARSIP CATATAN LAPANGAN LENGKAP — MENARA SINYAL KM 20 (14 OKTOBER 2019)",
+		isi = "Untuk siapa pun yang berhasil membuka pintu ruang kendali lantai dua ini dan menemukan kotak kayu berisi catatan ini: namaku Hadi, petugas jaga jalur cadangan yang ditugaskan melakukan inspeksi berkala di lintas mati KM 20 sejak awal Agustus 2019. Aku sengaja menuliskan seluruh hasil penelusuranku secara rinci dari awal sejarah kawasan ini hingga catatan teknis menara—bukan sekadar cerita kosong atau takhayul, melainkan karena empat laporan resmi yang kukirim ke kantor wilayah perkeretaapian selalu dikembalikan tanpa tanda tangan dengan alasan tidak masuk akal dan dianggap kelelahan dinas malam.",
+	},
+	{
+		isi = "Jika sampai pagi hari aku tidak lagi berada di Pos KM 20 maupun di bangunan menara ini, anggap saja seluruh dokumen ini adalah bukti tertulis terakhirku. Bacalah pelan-pelan bila masih sempat, atau langsung gulir ke bagian akhir jika keadaan di luar sudah tidak aman. Aku sudah menyusunnya secara kronologis mulai dari riwayat kampung tua yang hilang di balik bukit, rangkaian peristiwa penculikan anak-anak pada akhir 1970-an, laporan-laporan masinis mengenai kereta yang berhenti sendiri di tengah rel, hingga petunjuk teknis untuk menghidupkan kembali sinyal pemancar dan telepon darurat di meja ruangan ini.",
+	},
+	{
+		subjudul = "BAB I — LATAR BELAKANG GEOGRAFIS & SEJARAH KAMPUNG TUA DOLOK SIHOL (1950 – 1968)",
+		isi = "Sebagian besar petugas baru yang ditempatkan di lintas menuju Pematang Siantar mengira bahwa kawasan Kilometer 20 sejak dahulu memang berupa hutan belantara kosong yang hanya dilalui satu jalur rel tunggal. Anggapan itu keliru. Berdasarkan peta topografi lama tahun 1956 yang pernah kutemukan di gudang arsip stasiun serta penuturan beberapa orang tua di desa tetangga, sekitar satu setengah kilometer di balik punggung bukit sebelah timur menara sinyal ini pernah berdiri sebuah kampung tua yang cukup ramai bernama Kampung Dolok Sihol.",
+	},
+	{
+		isi = "Kampung Dolok Sihol mulai dibuka pada awal 1950-an oleh sekitar empat puluh hingga lima puluh kepala keluarga yang merantau mencari lahan subur di kaki bukit. Sebagian besar warga hidup dari menyadap karet, mengolah gula aren dari pohon enau di tepi lembah, dan menanam padi ladang. Di tengah kampung dulu terdapat balai papan beratap seng, sebuah surau kecil di dekat pancuran air bukit, serta jalan setapak tanah liat yang menghubungkan ladang mereka ke arah pasar kecamatan.",
+	},
+	{
+		isi = "Di sebelah barat kampung—persis di cekungan lembah tempat jembatan kayu dan lintasan KM 20 sekarang berdiri—terdapat rumpun hutan tua dengan pepohonan beringin, meranti, dan kayu keras berumur ratusan tahun. Sejak generasi pertama kampung itu berdiri, para tetua adat sudah menetapkan aturan tak tertulis bahwa tak seorang pun boleh menebang kayu besar di cekungan lembah itu atau melintas sendirian di sana selepas pukul lima sore. Anak-anak selalu dipanggil pulang jauh sebelum matahari tenggelam di balik bukit.",
+	},
+	{
+		isi = "Alasannya bukan sekadar binatang buas seperti babi hutan atau ular tanah. Warga kampung secara turun-temurun meyakini bahwa lereng barat lembah tersebut merupakan jalur perlintasan sosok jangkung yang mereka sebut Begu Ganjang. Dalam cerita lisan masyarakat setempat, sosok itu digambarkan bertubuh sangat tinggi dan kurus pucat seperti rangka dibalut kain gelap lusuh, berambut panjang kusut yang menutup sebagian pelipis, dengan sepasang lengan kurus yang terjuntai panjang melampaui lututnya.",
+	},
+	{
+		isi = "Menurut penuturan tetua kampung sebelah yang kini sudah berusia delapan puluhan tahun, jauh sebelum Kampung Dolok Sihol ramai, sosok jangkung tersebut konon bukan makhluk liar penghuni hutan biasa. Ia dulunya adalah peliharaan gaib milik seorang tuan tanah kaya di tepi perbukitan yang digunakan untuk menjaga batas kebun dan menakuti pencuri hasil bumi. Malangnya, ketika tuan tanah itu meninggal dunia secara mendadak tanpa meninggalkan pewaris yang bersedia melanjutkan atau memutus ikatan adatnya lewat upacara, makhluk itu terlepas tanpa tuan. Sejak saat itu ia berkeliaran bebas di lembah barat, tetapi masih jarang masuk ke permukiman selama hutan tempat persembunyiannya tidak diganggu.",
+	},
+	{
+		subjudul = "BAB II — PEMBANGUNAN JALUR REL CABANG & PELANGGARAN PANTANGAN (1969 – 1977)",
+		isi = "Keseimbangan lama itu hancur pada akhir tahun 1969 ketika proyek pembukaan jalur rel cabang baru mulai masuk membelah hutan menuju arah Pematang Siantar. Demi menghemat biaya pengerukan bukit, pihak pelaksana proyek memutuskan menarik jalur rel lurus melewati cekungan lembah barat—tepat menebas rumpun pohon tua yang selama puluhan tahun dipantangkan oleh warga Kampung Dolok Sihol.",
+	},
+	{
+		isi = "Kepala dusun dan beberapa tetua kampung sempat mendatangi barak pekerja proyek untuk meminta rute digeser sedikit ke sisi utara bukit, atau setidaknya diadakan upacara permisi adat sebelum pohon-pohon besar di dekat aliran sungai ditebang. Namun permintaan itu ditolak mentah-mentah oleh mandor proyek dengan alasan mengejar jadwal penyelesaian. Dalam tiga minggu, belasan pohon tua tumbang, tanah rawa diuruk dengan batu balas, dan fondasi beton untuk pos jaga serta menara sinyal mulai ditanam dalam-dalam ke perut tanah lembah.",
+	},
+	{
+		isi = "Sejak bulan pertama pembabatan hutan, berbagai keanehan mulai menimpa para pekerja proyek. Dua orang kuli rel yang bertugas berjaga malam di dekat tumpukan bantalan kayu mengalami demam tinggi mendadak setelah mengaku melihat seseorang berdiri diam di ujung lintasan yang belum selesai; saat mereka mendekat membawa lentera minyak, tinggi orang itu tampak terus bertambah hingga kepalanya sejajar dengan tajuk pohon karet di samping rel.",
+	},
+	{
+		isi = "Tidak lama berselang, seorang juru ukur lapangan terjatuh ke dasar saluran air saat membangun gorong-gorong beton di bawah menara sinyal. Teman-temannya bersaksi ia tidak terpeleset—melainkan seperti tersentak mundur ketakutan setelah melihat dua tangan kurus panjang menjulur dari mulut terowongan yang gelap. Proyek sempat tertunda hampir empat bulan karena banyak pekerja memilih pulang kampung sebelum kontrak selesai.",
+	},
+	{
+		isi = "Ketika jalur rel akhirnya resmi beroperasi pada pertengahan 1970-an, deru mesin diesel, decit roda baja, dan suara peluit lokomotif setiap malam memecah keheningan lembah. Anehnya, dalam dua tahun sejak rel itu dilalui kereta, pepohonan di kanan-kiri jalur sepanjang hampir satu kilometer mulai mengering satu per satu tanpa sebab penyakit maupun kemarau panjang. Batang-batangnya tetap berdiri kaku berwarna kelabu hangus tanpa daun—oleh penduduk setempat disebut pohon tiwas, yang dipercaya sebagai tanda tanah yang telah tercemar hawa buruk dan tidak lagi cocok dihuni manusia.",
+	},
+	{
+		subjudul = "BAB III — KRONOLOGI TRAGEDI PENCULIKAN ANAK-ANAK KAMPUNG (1978 – 1984)",
+		isi = "Apa yang paling ditakuti para tetua kampung akhirnya benar-benar terjadi menjelang akhir tahun 1978. Karena habitatnya di lembah barat sudah dibelah jalur rel dan bising setiap malam, warga percaya sosok jangkung itu mulai bergerak masuk mendekati tepian permukiman Kampung Dolok Sihol. Dan sasaran pertamanya hampir selalu adalah anak-anak kampung yang masih bermain di luar rumah ketika hari mulai gelap.",
+	},
+	{
+		isi = "Peristiwa pertama terjadi pada November 1978 di musim hujan. Seorang bocah laki-laki berusia sembilan tahun—anak seorang penyadap karet—tidak kunjung pulang selepas bermain layangan bersama teman-temannya di padang rumput dekat tanggul rel. Teman-temannya mengaku terakhir melihat bocah itu mengejar layangan putus yang tersangkut di semak dekat jembatan kayu. Warga menyisir seluruh kebun dan pinggir rel membawa obor bambu sampai pukul tiga pagi, tetapi tak menemukan jejak sedikit pun.",
+	},
+	{
+		isi = "Bocah itu baru ditemukan keesokan paginya oleh seorang pencari kayu bakar dalam keadaan duduk termenung di atas dahan pohon tinggi yang berjarak lebih dari enam meter dari permukaan tanah, tepat di tepi saluran air tua menuju menara sinyal. Batang pohon itu licin dan lurus tanpa cabang rendah, sehingga mustahil dipanjat bocah sembilan tahun tanpa tangga. Ketika diturunkan, seluruh tubuhnya dingin seperti es, matanya kosong, dan ia terus mengigau dengan kalimat yang sama: ada orang tinggi sekali berdiri di antara batang pohon memanggil namanya dengan suara pelan, lalu mengangkat tubuhnya seolah tak berbobot sambil memanjang ke atas.",
+	},
+	{
+		isi = "Enam bulan kemudian, pada Mei 1979, dua bocah perempuan yang berjalan pulang dari tempat mengaji melewati jalan setapak di belakang kebun karet mendadak lenyap sebelum sampai di rumah. Lampu minyak yang mereka bawa ditemukan masih menyala redup tergeletak di pinggir parit, sementara sepasang sandal mereka tertata rapi berdampingan di tengah-tengah bantalan besi rel KM 20, seolah sengaja diletakkan di sana sebagai pertanda. Kedua anak itu baru ditemukan dua hari kemudian di semak dekat pos penjaga dalam kondisi demam tinggi, tak sanggup berbicara selama lebih dari tiga minggu, dan sejak saat itu selalu menjerit histeris setiap kali melihat bayangan panjang di dinding rumah.",
+	},
+	{
+		isi = "Memasuki tahun 1980 hingga 1982, suasana Kampung Dolok Sihol berubah total menjadi mencekam. Orang tua tidak lagi mengizinkan anak-anak keluar pekarangan selepas pukul empat sore. Pintu dan jendela papan selalu dipalang sebelum magrib. Meski begitu, teror tidak berhenti. Beberapa warga bersaksi kerap mendengar suara ketukan pelan di papan jendela lantai atas atau atap rumah pada malam hari, padahal tidak ada tangga di luar rumah. Ketika ada yang memberanikan diri mengintip lewat celah kayu, mereka hanya melihat sepasang mata cekung yang menatap balik dari ketinggian setara genteng rumah.",
+	},
+	{
+		isi = "Tragedi yang jauh lebih mengerikan terjadi sepanjang 1981 sampai akhir 1983. Dalam rentang waktu hampir tiga tahun itu, lima anak kampung—berusia antara enam hingga sebelas tahun—diculik dan menghilang tanpa pernah kembali lagi. Satu anak hilang saat menimba air di pancuran belakang rumah ketika ibunya hanya berpaling sebentar ke dapur. Anak lainnya lenyap dari serambi rumah saat hujan deras mengguyur kampung. Pencarian besar-besaran dilakukan hingga melibatkan warga dari dua desa tetangga dan petugas keamanan kecamatan, tetapi tidak satu pun dari kelima anak itu pernah ditemukan hidup maupun mati.",
+	},
+	{
+		isi = "Yang berhasil ditemukan warga dari kelima bocah yang hilang itu hanyalah potongan benda-benda kecil yang selalu mengarah ke titik yang sama: sebuah gasing kayu tersangkut di kawat pagar jalur servis menara, ikat rambut kain terikat di tiang lampu tikungan rel, serta sobekan baju lusuh yang tersangkut di jeruji besi mulut gorong-gorong saluran bawah tanah di samping Menara Sinyal KM 20. Sejak penemuan sobekan baju di mulut gorong-gorong itu, warga mulai yakin bahwa sosok jangkung tersebut menyeret korbannya ke arah bangunan bawah tanah menara dan terowongan gelap di bawah rel.",
+	},
+	{
+		isi = "Puncak dari seluruh malapetaka terjadi pada Februari 1984 ketika anak bungsu kepala dusun sendiri dilaporkan hilang menjelang magrib. Dikuasai amarah dan keputusasaan, delapan orang lelaki dewasa dari kampung membawa parang, tombak kayu, dan obor untuk menyisir hutan berkabut menuju arah jalur rel dan menara sinyal malam itu juga. Sekitar pukul sepuluh malam, warga yang menunggu di kampung mendengar teriakan panjang bergema dari arah lembah, disusul keheningan pekat yang terasa tidak wajar karena bahkan suara jangkrik pun mendadak mati total.",
+	},
+	{
+		isi = "Menjelang subuh, lima orang dari rombongan pencari itu berlari pulang dalam keadaan luka-luka dan hampir kehilangan akal sehat. Tiga orang lainnya—termasuk paman dari bocah yang hilang—ditemukan tewas di pinggir jalur rel tak jauh dari Pos KM 20. Kondisi ketiganya membuat seluruh kampung membeku ketakutan: tidak ada bekas gigitan binatang buas atau luka senjata tajam, melainkan tulang leher mereka remuk tertarik paksa ke atas dengan wajah kaku mendongak ke langit dan mata terbelalak penuh kengerian.",
+	},
+	{
+		isi = "Peristiwa subuh berdarah itu menjadi lonceng kematian bagi Kampung Dolok Sihol. Dalam kurun waktu kurang dari empat bulan sejak kejadian tersebut, tidak ada lagi satu pun keluarga yang sanggup bertahan tinggal di sana. Satu per satu warga mengemasi barang seadanya di siang bolong dan pindah jauh meninggalkan lembah. Pada pertengahan 1984, kampung itu resmi kosong tak berpenghuni. Rumah-rumah papan dibiarkan terbuka begitu saja, kebun karet berubah menjadi semak belukar, dan nama Kampung Dolok Sihol perlahan dihapus dari peta administrasi baru.",
+	},
+	{
+		subjudul = "BAB IV — KONON KERETA BERHENTI SENDIRI & SOSOK DI TENGAH REL (1985 – 2010)",
+		isi = "Orang-orang luar mengira setelah kampung di balik bukit itu kosong, segala gangguan di KM 20 akan ikut mereda. Kenyataannya justru sebaliknya. Tanpa lagi ada kampung dan anak-anak di balik bukit, gangguan berpindah sepenuhnya ke jalur kereta api yang melintasi lembah KM 20. Aku berkesempatan membaca salinan bundel laporan gangguan perjalanan lama dari tahun 1985 sampai 2010 yang tersimpan di lemari arsip stasiun sebelum dipindahkan ke gudang. Apa yang tertulis di sana membuatku merinding.",
+	},
+	{
+		isi = "Selama lebih dari dua dekade, puluhan masinis dan asisten masinis yang membawa jadwal kereta malam terakhir melaporkan kejadian yang polanya nyaris identik. Setiap kali rangkaian kereta melintas mendekati tikungan KM 20 selepas pukul sebelas malam saat kabut lembah turun rapat, jarum penunjuk tekanan dan daya lokomotif mendadak bergetar tidak stabil, lampu di dalam gerbong penumpang berkedip-kedip redup, lalu kecepatan kereta melambat sendiri hingga akhirnya berhenti total di tengah-tengah rel tanpa ada perintah pengereman dari ruang masinis.",
+	},
+	{
+		isi = "Lebih mengerikan lagi adalah pengakuan pribadi beberapa masinis senior yang hanya berani diceritakan di luar catatan resmi karena takut dianggap gila. Setidaknya tujuh masinis berbeda mengaku pernah menginjak rem darurat di lintasan KM 20 bukan karena mesin mati, melainkan karena di ujung sorot lampu depan lokomotif mereka melihat dengan sangat jelas sosok manusia luar biasa tinggi berdiri tegak dan diam persis di tengah-tengah rel. Klakson panjang dibunyikan berkali-kali, tetapi sosok itu sama sekali tidak menyingkir—justru menoleh perlahan ke arah kabin masinis dengan kepala miring. Begitu lokomotif berhenti sempurna dan lampu sorot berkedip sekali, sosok di tengah rel itu lenyap ditelan gelap.",
+	},
+	{
+		isi = "Dalam beberapa kasus yang lebih ganjil pada tahun 1994, 2001, dan 2007, kondektur melaporkan bahwa sambungan kopling gerbong paling belakang terlepas dengan sendirinya tepat saat kereta melambat di KM 20. Saat teknisi memeriksa di bengkel besar keesokan harinya, tidak ditemukan pin pengunci yang patah atau aus—seolah ada tangan yang membuka tuas pengait gerbong dari luar saat kereta masih melaju pelan. Gerbong yang terlepas itu tertinggal sendirian di tengah hutan KM 20 sementara bagian depan rangkaian terus melaju masuk ke kabut.",
+	},
+	{
+		isi = "Warga desa baru di seberang bukit yang jaraknya sekitar lima kilometer dari jalur rel juga menyimpan cerita rakyat yang tidak kalah ganjil. Mereka mengatakan bahwa pada malam-malam berkabut tertentu—ketika jadwal resmi stasiun jelas-jelas kosong dan tidak ada kereta yang melintas—suara gesekan roda besi yang melambat sering terdengar jelas dari arah lembah KM 20, diikuti bunyi peluit panjang yang terputus di tengah jalan. Konon, ada kereta yang memang suka berhenti sendiri di tengah rel KM 20 di malam hari, berdiri diam berjam-jam di tengah kabut sebelum akhirnya menghilang tanpa jejak begitu menjelang pagi.",
+	},
+	{
+		isi = "Dari catatan orang hilang yang pernah kucocokkan dengan kliping koran lama daerah, sedikitnya empat penumpang perjalanan malam dalam dua puluh tahun terakhir dilaporkan turun dari gerbong yang berhenti darurat di sekitar KM 20 karena mengira sudah dekat peron atau berniat mencari bantuan ke pos jaga. Mereka tidak pernah kembali ke stasiun tujuan. Menurut cerita dua saksi yang berhasil selamat pada tahun 2004, begitu seseorang berjalan melewati tiang lampu pertama di tikungan jalur rel, jalan di depan terasa berputar-putar kembali ke tiang yang sama berulang kali, seakan hutan itu sengaja menggiring mangsanya masuk ke Pos KM 20 atau mendekati Menara Sinyal.",
+	},
+	{
+		subjudul = "BAB V — RIWAYAT PENJAGA POS KM 20 & PENONAKTIFAN MENARA SINYAL (2011 – 2018)",
+		isi = "Untuk menjaga keamanan jalur rawan tersebut, pihak jawatan kereta sebenarnya masih menempatkan penjaga bergiliran di Pos KM 20 dan Menara Sinyal hingga tahun 2015. Namun dari buku mutasi pegawai, tidak ada satu pun penjaga yang bertahan lebih dari enam bulan di pos ini. Penjaga pertama pada 2011 mengajukan pengunduran diri mendadak setelah mengaku melihat seseorang mengintip diam-diam dari balik kaca jendela pos setiap kali ia hendak memejamkan mata di dipan lipat.",
+	},
+	{
+		isi = "Penjaga kedua pada 2013 melaporkan fenomena aneh pada jam dinding dan jadwal pengecekan pagi. Meski sudah diganti baterai baru berkali-kali, jarum jam di pos sering berhenti atau melompat mundur ke angka 05.30, sementara langit di luar jendela tetap gelap pekat meski arloji tangannya sudah menunjukkan pukul setengah enam sore. Ia juga mengaku berkali-kali terbangun dalam keadaan tubuh kaku seperti ditindih beban berat, sembari mendengar cahaya dan deru kereta melintas di depan pos padahal rel di luar kosong melompong.",
+	},
+	{
+		isi = "Penjaga ketiga yang bertugas di Menara Sinyal pada akhir 2015 suatu pagi ditemukan linglung duduk di sudut ruang kendali lantai dua dengan pintu terkunci dari dalam. Ia bersikeras bahwa semalam ia mendengar langkah kaki menyeret naik dari selokan bawah tanah, lalu ada dua petugas yang datang mengetuk pintu bawah—namun ketika ia mengintip dari jendela atas, sosok yang berdiri di belakang mereka bukan manusia. Setelah kejadian itu, pada awal 2016 Menara Sinyal KM 20 resmi dinonaktifkan secara diam-diam. Seluruh aliran listrik bawah tanah diputus, keenam generator dimatikan, dan menara dibiarkan kosong terkunci.",
+	},
+	{
+		subjudul = "BAB VI — CATATAN HARIAN PENYELIDIKANKU SEBELUM TERJEBAK (11 – 14 OKTOBER 2019)",
+		isi = "11 Oktober 2019 — Hari ketiga tugas inspeksiku di KM 20. Aku memeriksa papan jadwal lama di Pos KM 20 dan mengecek tiang-tiang kabel telepon menuju Stasiun Pematang Siantar. Kondisi kabel tampak utuh, tetapi setiap kali kuangkat gagang telepon pos selepas pukul sepuluh malam, hanya terdengar desis statis berat seperti napas panjang dari ujung sambungan.",
+	},
+	{
+		isi = "12 Oktober 2019 — Sekitar pukul 23.40 malam, aku melihat sorot cahaya samar melintas di luar jendela pos disertai suara gemuruh roda besi. Aku keluar membawa senter ke arah lintasan. Benar saja, ada satu gerbong penumpang tua berhenti diam di tengah rel depan pos tanpa lokomotif. Lampunya redup kekuningan, pintunya setengah terbuka, tetapi di dalamnya tidak ada satu pun penumpang. Hanya sebungkus biskuit setengah dimakan tergeletak di lantai dekat kursi. Aku tidak berani masuk terlalu lama dan segera kembali ke pos mengunci pintu.",
+	},
+	{
+		isi = "13 Oktober 2019 — Begitu fajar menyingsing dan aku keluar mengecek lintasan, gerbong itu sudah lenyap total dari atas rel. Rel benar-benar kosong, hanya tersisa bungkus biskuit yang terjatuh di atas batu balas. Aku langsung berjalan menyusuri jalur hingga mendapat sinyal lemah untuk menghubungi kantor pusat Pematang Siantar. Petugas jaga kantor pusat bersumpah bahwa semalam tidak ada satu pun jadwal rangkaian di lintas KM 20 dan tidak pernah ada lokomotif penarik yang dikirim ke sini. Saat itulah aku sadar catatan masinis tahun 1985–2010 bukan bualan.",
+	},
+	{
+		isi = "14 Oktober 2019 (Dini Hari) — Aku memutuskan mengecek Menara Sinyal KM 20 untuk mencari arsip teknis lama serta mengecek apakah telepon darurat cadangan di ruang kendali lantai dua masih bisa dipakai. Saat aku berdiri di dekat fondasi menara, terdengar jelas bunyi sambungan besi gerbong beradu bergema dari arah gorong-gorong bawah tanah—seolah sesuatu menyimpan atau menyeret sisa-sisa dari rel ke bawah sana. Tak lama kemudian, saluran telepon di pos benar-benar mati terputus. Aku mendaki ke lantai dua, mengunci pintu ruang kendali dengan PIN seragamku, dan menuliskan catatan panjang ini sambil menunggu kesempatan turun memperbaiki daya menara.",
+	},
+	{
+		subjudul = "BAB VII — POLA KEMUNCULAN SOSOK & PERINGATAN BERTAHAN HIDUP",
+		isi = "Dari seluruh kesaksian lama serta apa yang kulihat sendiri selama tiga malam terakhir di KM 20, ada beberapa pola yang harus diingat siapa pun yang terpaksa bertahan hidup di sini. Sosok Begu Ganjang sangat peka terhadap suara gaduh dan getaran langkah yang berlari kencang di lorong tertutup. Bila ia sedang berpatroli di koridor bawah tanah dan kau terlalu dekat di depan pandangannya, ia akan langsung menyadari keberadaanmu dan mengejar jauh lebih cepat daripada langkah jalannya yang biasa.",
+	},
+	{
+		isi = "Di dalam aula bawah tanah maupun lorong labirin generator terdapat beberapa lemari besi dan ceruk persembunyian sempit. Jika terdengar langkah berat, napas serak, atau detak jantungmu mulai terasa keras, segera masuk ke tempat persembunyian sebelum ia melihatmu masuk. Jangan pernah terpaku diam menatapnya di ruang terbuka, karena konon siapa pun yang terlalu lama menatap wajahnya akan kehilangan tenaga untuk berlari. Ingat juga bahwa setelah keenam generator menyala penuh dan arus listrik bawah tanah pulih, gangguan cahayanya cenderung memaksa sosok itu mundur sementara—tetapi jangan pernah lengah saat mengambil komponen terakhir di bengkel, karena lorong bisa runtuh dan ia akan mengejar hingga ujung saluran naik.",
+	},
+	{
+		subjudul = "BAB VIII — ARSITEKTUR BAWAH TANAH & CARA MEMPERBAIKI SINYAL TELEPON DARURAT",
+		isi = "Sekarang masuk ke bagian terpenting agar siapa pun yang terjebak di KM 20 bisa memanggil bantuan resmi. Karena kabel telepon darat di Pos KM 20 sudah terputus, satu-satunya alat komunikasi yang tersisa adalah telepon darurat cadangan yang berada di atas meja ruang kendali lantai dua ini. Telepon tersebut tidak memakai kabel tiang biasa, melainkan terhubung langsung ke antena pemancar radio di puncak menara sinyal.",
+	},
+	{
+		isi = "Saat ini telepon darurat di meja belum memiliki nada sambung karena dua kerusakan utama: pertama, seluruh aliran listrik bawah tanah menara mati karena keenam generator cadangan di sektor labirin sudah lama dimatikan; kedua, modul relai pada panel pemancar di puncak menara sudah hangus terbakar sehingga sinyal radio tidak bisa dipancarkan menuju pos pengatur Stasiun Pematang Siantar.",
+	},
+	{
+		isi = "Untuk memperbaiki semuanya, ikuti langkah berikut secara berurutan:\n1. Ambil kunci gembok besi yang sudah kusimpan di dalam kotak kayu ini bersama surat ini.\n2. Turun ke halaman samping Menara Sinyal, cari tutup saluran besi gorong-gorong yang tergembok, lalu buka gemboknya menggunakan kunci tersebut untuk turun masuk ke selokan ruang bawah tanah.",
+	},
+	{
+		isi = "3. Susuri terowongan selokan air (hati-hati dengan arus air deras di bagian ujung selokan; larilah melawan arus bila terseret) sampai menembus Aula Penyimpanan bawah tanah. Periksa laci-laci meja di aula untuk mencari kunci gudang alat bila jalur menuju pintu besi masih terkunci, lalu masuk ke Ruang Pengawas untuk mengambil Denah Labirin Bawah Tanah.\n4. Denah tersebut menandai posisi keenam generator (simbol petir) dan ruang Bengkel B-03 di dalam labirin bawah tanah. Hidupkan seluruh enam generator satu per satu agar pasokan listrik menara pulih.",
+	},
+	{
+		isi = "5. Begitu keenam generator aktif, kunci elektrik Bengkel B-03 akan terbuka otomatis. Masuk ke Bengkel B-03 dan ambil Modul Relai cadangan yang kusimpan di sana bersama catatan pemeriksaanku. Segera keluar kembali ke menara begitu modul sudah di tangan.\n6. Dari lantai dua menara, keluar lewat pintu tangga belakang dan panjat menuju Puncak Menara. Pasang Modul Relai pada panel pemancar, lalu aktifkan pemancarnya hingga lampu indikator berubah menyala hijau.",
+	},
+	{
+		isi = "7. Setelah sinyal pemancar puncak menara kembali hijau, turun kembali ke ruang kendali lantai dua. Angkat gagang telepon darurat di meja dan masukkan kode sambungan darurat kereta (0417) yang tercatat pada kertas kode darurat dari gerbong untuk menghubungi pos pengatur Stasiun Pematang Siantar.",
+	},
+	{
+		subjudul = "LAMPIRAN — RINGKASAN ARSIP SAKSI & PESAN TERAKHIR",
+		isi = "Daftar rujukan arsip lapangan yang sempat kusimpan sebelum listrik padam: (1) Buku Peta Topografi Lintas Cabang Pematang Siantar 1956, Lembar KM 18–KM 24; (2) Catatan Laporan Gangguan Lokomotif Malam 1985–2010, Kotak Arsip D-4; (3) Wawancara lisan Pak T. (79 th, mantan warga Kampung Dolok Sihol) dan Ibu R. (72 th, desa seberang lembah) pada September 2019; (4) Buku Mutasi Penjaga Pos KM 20 periode 2011–2016.",
+	},
+	{
+		isi = "Jika kau sudah membaca sampai baris terakhir ini, berarti kau benar-benar teliti—atau mungkin terlalu berani berlama-lama di ruangan gelap ini. Jangan tunda lagi. Suara di bawah tanah terdengar makin dekat setiap jam berganti. Ambil kuncinya, perbaiki sinyalnya, panggil bantuan, dan jangan pernah sekali pun keluar dari menara sebelum petugas resmi benar-benar tiba di depan pintu.\n\n— Hadi, Penjaga Jalur Cadangan KM 20\nTertulis di Ruang Kendali Lantai 2, 14 Oktober 2019, pukul 02.15 WIB.",
+	},
+}
 
-Untuk turun, ambil kunci gembok di dalam kotak ini lalu buka gembok tutup saluran besi di halaman samping menara.]]
+for idx, bag in ipairs(BAGIAN_SURAT_PENJAGA) do
+	if bag.subjudul then
+		local lblSub = Instance.new("TextLabel", scrollSD)
+		lblSub.Name = "Subjudul_" .. idx
+		lblSub.LayoutOrder = idx * 2 - 1
+		lblSub.Size = UDim2.new(1, 0, 0, 0)
+		lblSub.AutomaticSize = Enum.AutomaticSize.Y
+		lblSub.BackgroundTransparency = 1
+		lblSub.Font = GayaKertas.FONT_JADUL_TEBAL or Enum.Font.Antique
+		lblSub.TextSize = 15
+		lblSub.TextWrapped = true
+		lblSub.TextXAlignment = Enum.TextXAlignment.Left
+		lblSub.TextYAlignment = Enum.TextYAlignment.Top
+		lblSub.TextColor3 = Color3.fromRGB(102, 34, 24)
+		lblSub.Text = bag.subjudul
+		lblSub.ZIndex = 56
+	end
+	local lblPar = Instance.new("TextLabel", scrollSD)
+	lblPar.Name = "Paragraf_" .. idx
+	lblPar.LayoutOrder = idx * 2
+	lblPar.Size = UDim2.new(1, 0, 0, 0)
+	lblPar.AutomaticSize = Enum.AutomaticSize.Y
+	lblPar.BackgroundTransparency = 1
+	lblPar.Font = GayaKertas.FONT_JADUL
+	lblPar.TextSize = 16
+	lblPar.TextWrapped = true
+	lblPar.TextXAlignment = Enum.TextXAlignment.Left
+	lblPar.TextYAlignment = Enum.TextYAlignment.Top
+	lblPar.TextColor3 = GayaKertas.WARNA_TINTA_ISI
+	lblPar.Text = bag.isi
+	lblPar.ZIndex = 56
+end
 
-local sudahSampaiBarisTerakhir = false
+local sudahSampaiBarisTerakhir = true
 
 local btnTutupSD = Instance.new("TextButton", modalSuratDesa)
 btnTutupSD.Name = "TombolTutupSuratDesa"
 btnTutupSD.Modal = true; btnTutupSD.ZIndex = 57
-GayaKertas.gayaTombolTutup(btnTutupSD, "GULIR KE BAWAH v")
+GayaKertas.gayaTombolTutup(btnTutupSD, "TUTUP")
 btnTutupSD.Size = UDim2.fromOffset(158, 30)
 
 local function perbaruiStatusTutupSuratDesa()
-	local maxScroll = math.max(0, scrollSD.AbsoluteCanvasSize.Y - scrollSD.AbsoluteWindowSize.Y)
-	if maxScroll <= 12 or scrollSD.CanvasPosition.Y >= (maxScroll - 24) then
-		sudahSampaiBarisTerakhir = true
-	end
-	if sudahSampaiBarisTerakhir then
-		btnTutupSD.Text = "TUTUP"
-		btnTutupSD.BackgroundColor3 = Color3.fromRGB(54, 40, 28)
-	else
-		btnTutupSD.Text = "GULIR KE BAWAH v"
-		btnTutupSD.BackgroundColor3 = Color3.fromRGB(108, 86, 58)
-	end
+	btnTutupSD.Text = "TUTUP"
+	btnTutupSD.BackgroundColor3 = Color3.fromRGB(54, 40, 28)
 end
 
 local function hitungTinggiCanvasSuratDesa()
-	local w = math.max(220, scrollSD.AbsoluteSize.X - 18)
-	local sz = TextService:GetTextSize(isiSD.Text, isiSD.TextSize, isiSD.Font, Vector2.new(w, 10000))
-	local h = sz.Y + 20
-	isiSD.Size = UDim2.new(1, -14, 0, h)
-	scrollSD.CanvasSize = UDim2.new(0, 0, 0, h + 12)
 	perbaruiStatusTutupSuratDesa()
 end
 
@@ -348,12 +513,6 @@ scrollSD:GetPropertyChangedSignal("AbsoluteSize"):Connect(hitungTinggiCanvasSura
 scrollSD:GetPropertyChangedSignal("CanvasPosition"):Connect(perbaruiStatusTutupSuratDesa)
 
 btnTutupSD.Activated:Connect(function()
-	if not sudahSampaiBarisTerakhir then
-		local maxScroll = math.max(0, scrollSD.AbsoluteCanvasSize.Y - scrollSD.AbsoluteWindowSize.Y)
-		scrollSD.CanvasPosition = Vector2.new(0, math.min(maxScroll, scrollSD.CanvasPosition.Y + 135))
-		perbaruiStatusTutupSuratDesa()
-		return
-	end
 	modalSuratDesa.Visible = false
 	remoteCerita:FireServer("tutup_surat_desa")
 end)
@@ -891,12 +1050,14 @@ barAtas.ZIndex = 90
 local barBawah = Instance.new("Frame", gui)
 barBawah.Name = "LetterboxBawahLemari"
 barBawah.AnchorPoint = Vector2.new(0.5, 1)
-barBawah.Size = UDim2.new(0.84, 0, 0, 112)
+barBawah.Size = UDim2.new(0.66, 0, 0, 112)
 barBawah.Position = UDim2.new(0.5, 0, 1, -28)
 barBawah.BackgroundTransparency = 1
 barBawah.BorderSizePixel = 0
 barBawah.Visible = false
 barBawah.ZIndex = 90
+local batasLemariSub = Instance.new("UISizeConstraint", barBawah)
+batasLemariSub.MaxSize = Vector2.new(740, 160)
 
 local pembicaraCutscene = Instance.new("TextLabel", barBawah)
 pembicaraCutscene.Name = "JudulCutsceneLemari"
@@ -921,6 +1082,7 @@ teksCutscene.Position = UDim2.fromOffset(12, 28)
 teksCutscene.BackgroundTransparency = 1
 teksCutscene.Font = Enum.Font.GothamSemibold
 teksCutscene.TextSize = 18
+teksCutscene.LineHeight = 1.18
 teksCutscene.TextWrapped = true
 teksCutscene.TextColor3 = Color3.fromRGB(248, 246, 240)
 teksCutscene.TextStrokeColor3 = Color3.fromRGB(6, 8, 12)
@@ -1011,12 +1173,33 @@ local function bersihkanTanganCutscene()
 	kartuKodeCutscene.Visible = false
 end
 
+local function ambilSuaraKetikLemari()
+	local ss = game:GetService("SoundService")
+	local s = ss:FindFirstChild("SuaraKetikCutsceneLemari")
+	if not s then
+		s = Instance.new("Sound")
+		s.Name = "SuaraKetikCutsceneLemari"
+		s.SoundId = "rbxassetid://102395108287439"
+		s.Looped = true
+		s.Volume = 0.40
+		s.PlaybackSpeed = 1.04
+		s.Parent = ss
+	end
+	return s
+end
+
 local function ketikCutsceneLemari(myId, teksPenuh, jedaSetelahKetik)
 	teksCutscene.Text = teksPenuh
 	teksCutscene.MaxVisibleGraphemes = 0
+	local sKetik = ambilSuaraKetikLemari()
+	sKetik.TimePosition = 0
+	sKetik:Play()
 	local idx = 0
 	for first, last in utf8.graphemes(teksPenuh) do
-		if not sedangCutsceneSeragam or idCutsceneSeragam ~= myId then return false end
+		if not sedangCutsceneSeragam or idCutsceneSeragam ~= myId then
+			sKetik:Stop()
+			return false
+		end
 		idx += 1
 		teksCutscene.MaxVisibleGraphemes = idx
 		local ch = string.sub(teksPenuh, first, last)
@@ -1030,6 +1213,7 @@ local function ketikCutsceneLemari(myId, teksPenuh, jedaSetelahKetik)
 			task.wait(0.042)
 		end
 	end
+	sKetik:Stop()
 	if not sedangCutsceneSeragam or idCutsceneSeragam ~= myId then return false end
 	teksCutscene.MaxVisibleGraphemes = -1
 	local tHold = os.clock()
@@ -1045,6 +1229,8 @@ local function akhiriCutsceneSeragam(kirimKeServer)
 	if not sedangCutsceneSeragam then return end
 	sedangCutsceneSeragam = false
 	idCutsceneSeragam += 1
+	local sK = game:GetService("SoundService"):FindFirstChild("SuaraKetikCutsceneLemari")
+	if sK and sK:IsA("Sound") then sK:Stop() end
 	bersihkanTanganCutscene()
 	local cam = workspace.CurrentCamera
 	local kar = pemain.Character

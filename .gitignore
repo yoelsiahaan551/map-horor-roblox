@@ -1,4 +1,25 @@
+# Roblox binary/XML place & model files (cegah kebocoran map/aset 3D)
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
 *.rbxl.lock
 *.rbxlx.lock
+
+# Secrets, environment, credentials, & database dumps
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+secrets/
+backups/
+
+# OS & editor artifacts
 .DS_Store
 Thumbs.db
+desktop.ini

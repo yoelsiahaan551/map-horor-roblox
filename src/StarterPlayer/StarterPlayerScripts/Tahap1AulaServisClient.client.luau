@@ -2799,10 +2799,10 @@ local connTontonCam = nil
 local panelTonton = Instance.new("Frame", gui)
 panelTonton.Name = "PanelMenontonTeman"
 panelTonton.AnchorPoint = Vector2.new(0.5, 1)
-panelTonton.Position = UDim2.new(0.5, 0, 1, -24)
-panelTonton.Size = UDim2.fromOffset(330, 74)
+panelTonton.Position = UDim2.new(0.5, 0, 1, -20)
+panelTonton.Size = UDim2.fromOffset(340, 118)
 panelTonton.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
-panelTonton.BackgroundTransparency = 0.16
+panelTonton.BackgroundTransparency = 0.14
 panelTonton.BorderSizePixel = 0
 panelTonton.Visible = false
 panelTonton.ZIndex = 85
@@ -2858,14 +2858,98 @@ lblNamaTeman.Text = "Menonton..."
 lblNamaTeman.ZIndex = 86
 
 local lblHintTonton = Instance.new("TextLabel", panelTonton)
-lblHintTonton.Size = UDim2.new(1, -16, 0, 15)
-lblHintTonton.Position = UDim2.new(0, 8, 1, -18)
+lblHintTonton.Size = UDim2.new(1, -16, 0, 14)
+lblHintTonton.Position = UDim2.fromOffset(8, 54)
 lblHintTonton.BackgroundTransparency = 1
 lblHintTonton.Font = Enum.Font.Gotham
 lblHintTonton.TextSize = 10
 lblHintTonton.TextColor3 = Color3.fromRGB(178, 182, 192)
 lblHintTonton.Text = "Klik < / > atau tekan [Q] / [E] untuk ganti teman"
 lblHintTonton.ZIndex = 86
+
+-- Tombol Hidup Lagi (15 Robux) langsung di panel menonton Mabar (spawn paling depan sedikit dari teman saat kejar-kejaran!)
+local btnTontonHidup = Instance.new("TextButton", panelTonton)
+btnTontonHidup.Name = "BtnTontonHidupLagi"
+btnTontonHidup.AnchorPoint = Vector2.new(0.5, 1)
+btnTontonHidup.Position = UDim2.new(0.5, 0, 1, -9)
+btnTontonHidup.Size = UDim2.new(1, -24, 0, 34)
+btnTontonHidup.BackgroundColor3 = Color3.fromRGB(32, 162, 80)
+btnTontonHidup.AutoButtonColor = false
+btnTontonHidup.Text = ""
+btnTontonHidup.ZIndex = 87
+Instance.new("UICorner", btnTontonHidup).CornerRadius = UDim.new(0, 8)
+local gradTontonHidup = Instance.new("UIGradient", btnTontonHidup)
+gradTontonHidup.Rotation = 90
+gradTontonHidup.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(52, 202, 100)),
+	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(28, 148, 72)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 106, 50)),
+})
+local stBtnTontonHidup = Instance.new("UIStroke", btnTontonHidup)
+stBtnTontonHidup.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stBtnTontonHidup.Color = Color3.fromRGB(255, 222, 82)
+stBtnTontonHidup.Thickness = 1.6
+
+local lblTontonHidup = Instance.new("TextLabel", btnTontonHidup)
+lblTontonHidup.AnchorPoint = Vector2.new(0, 0.5)
+lblTontonHidup.Position = UDim2.new(0, 14, 0.5, 0)
+lblTontonHidup.Size = UDim2.new(1, -92, 0, 22)
+lblTontonHidup.BackgroundTransparency = 1
+lblTontonHidup.Font = Enum.Font.GothamBlack
+lblTontonHidup.TextSize = 13
+lblTontonHidup.TextXAlignment = Enum.TextXAlignment.Left
+lblTontonHidup.TextColor3 = Color3.fromRGB(255, 255, 255)
+lblTontonHidup.Text = "HIDUP LAGI SEKARANG"
+lblTontonHidup.ZIndex = 88
+
+local kapsulTontonRobux = Instance.new("Frame", btnTontonHidup)
+kapsulTontonRobux.AnchorPoint = Vector2.new(1, 0.5)
+kapsulTontonRobux.Position = UDim2.new(1, -8, 0.5, 0)
+kapsulTontonRobux.Size = UDim2.fromOffset(58, 24)
+kapsulTontonRobux.BackgroundColor3 = Color3.fromRGB(14, 48, 26)
+kapsulTontonRobux.BorderSizePixel = 0
+kapsulTontonRobux.ZIndex = 88
+Instance.new("UICorner", kapsulTontonRobux).CornerRadius = UDim.new(0, 6)
+local stKapTonton = Instance.new("UIStroke", kapsulTontonRobux)
+stKapTonton.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stKapTonton.Color = Color3.fromRGB(255, 224, 86)
+stKapTonton.Thickness = 1.2
+
+local ikonRobuxTonton = Instance.new("ImageLabel", kapsulTontonRobux)
+ikonRobuxTonton.AnchorPoint = Vector2.new(0, 0.5)
+ikonRobuxTonton.Position = UDim2.new(0, 7, 0.5, 0)
+ikonRobuxTonton.Size = UDim2.fromOffset(15, 15)
+ikonRobuxTonton.BackgroundTransparency = 1
+ikonRobuxTonton.Image = "rbxasset://textures/ui/common/robux@3x.png"
+ikonRobuxTonton.ImageColor3 = Color3.fromRGB(255, 226, 76)
+ikonRobuxTonton.ScaleType = Enum.ScaleType.Fit
+ikonRobuxTonton.ZIndex = 89
+
+local lblHargaTonton = Instance.new("TextLabel", kapsulTontonRobux)
+lblHargaTonton.AnchorPoint = Vector2.new(0, 0.5)
+lblHargaTonton.Position = UDim2.new(0, 26, 0.5, 0)
+lblHargaTonton.Size = UDim2.new(1, -28, 0, 18)
+lblHargaTonton.BackgroundTransparency = 1
+lblHargaTonton.Font = Enum.Font.GothamBlack
+lblHargaTonton.TextSize = 13
+lblHargaTonton.TextXAlignment = Enum.TextXAlignment.Left
+lblHargaTonton.TextColor3 = Color3.fromRGB(255, 232, 96)
+lblHargaTonton.Text = "15"
+lblHargaTonton.ZIndex = 89
+
+local kunciKlikTontonHidup = false
+btnTontonHidup.Activated:Connect(function()
+	if not sedangMenonton or kunciKlikTontonHidup then return end
+	kunciKlikTontonHidup = true
+	lblTontonHidup.Text = "MEMPROSES..."
+	remoteCerita:FireServer("mati_beli_hidup_lagi")
+	task.delay(2.0, function()
+		kunciKlikTontonHidup = false
+		if sedangMenonton then
+			lblTontonHidup.Text = "HIDUP LAGI SEKARANG"
+		end
+	end)
+end)
 
 local function saringTargetHidup(listMasuk)
 	local bersih = {}
@@ -2922,6 +3006,11 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			return
 		end
 		sedangMenonton = true
+		kunciKlikTontonHidup = false
+		lblTontonHidup.Text = "HIDUP LAGI SEKARANG"
+		if tonumber(arg.hargaRobux) then
+			lblHargaTonton.Text = tostring(tonumber(arg.hargaRobux))
+		end
 		idxTargetTonton = math.clamp(idxTargetTonton, 1, #daftarTargetTonton)
 		lblNamaTeman.Text = daftarTargetTonton[idxTargetTonton].DisplayName
 		panelTonton.Visible = true
