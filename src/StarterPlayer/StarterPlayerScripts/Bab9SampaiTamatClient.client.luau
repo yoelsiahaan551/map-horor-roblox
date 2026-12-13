@@ -70,6 +70,8 @@ local tahanDeteksiPuncakSampai = 0
 local folderBlokPuncakLokal = nil
 local partBlokPintuPuncak = nil
 local partBlokTutupPuncak = nil
+local partBlokBawahPuncakLokal = nil
+local kunciTanggaBawahClient = false
 
 local function bersihkanBlokPuncakLokal()
 	blokPuncakAktifClient = false
@@ -79,6 +81,55 @@ local function bersihkanBlokPuncakLokal()
 	if partBlokTutupPuncak then
 		partBlokTutupPuncak.CanCollide = false
 	end
+end
+
+local function aturKunciTanggaBawahLokal(terkunci, blokBawahRef)
+	kunciTanggaBawahClient = (terkunci == true)
+	if not terkunci then
+		if partBlokBawahPuncakLokal then
+			partBlokBawahPuncakLokal.CanCollide = false
+		end
+		return
+	end
+	local ref = (blokBawahRef and blokBawahRef:IsA("BasePart") and blokBawahRef.Parent) and blokBawahRef or nil
+	if not ref then
+		local kar = pemain.Character
+		local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			local terbaik, jarakTerbaik = nil, 400
+			for _, d in ipairs(workspace:GetDescendants()) do
+				if d.Name == "BlokAksesTanggaPuncakBawah" and d:IsA("BasePart") then
+					local j = (d.Position - hrp.Position).Magnitude
+					if j < jarakTerbaik then
+						jarakTerbaik = j
+						terbaik = d
+					end
+				end
+			end
+			ref = terbaik
+		end
+	end
+	if not ref then return end
+	if not (folderBlokPuncakLokal and folderBlokPuncakLokal.Parent) then
+		folderBlokPuncakLokal = Instance.new("Folder")
+		folderBlokPuncakLokal.Name = "BlokZonaPuncakLokal"
+		folderBlokPuncakLokal.Parent = workspace
+	end
+	if not (partBlokBawahPuncakLokal and partBlokBawahPuncakLokal.Parent) then
+		local pb = Instance.new("Part")
+		pb.Name = "BlokTanggaPuncakBawahLokal"
+		pb.Anchored = true
+		pb.CanCollide = false
+		pb.CanTouch = false
+		pb.CanQuery = false
+		pb.CastShadow = false
+		pb.Transparency = 1
+		pb.Parent = folderBlokPuncakLokal
+		partBlokBawahPuncakLokal = pb
+	end
+	partBlokBawahPuncakLokal.Size = ref.Size
+	partBlokBawahPuncakLokal.CFrame = ref.CFrame
+	partBlokBawahPuncakLokal.CanCollide = true
 end
 
 local function pastikanBlokPuncakLokal(lp)
@@ -1801,11 +1852,14 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		end
 	elseif aksi == "bab9_atur_blok_puncak" and type(arg) == "table" then
 		aturBlokPuncakLokal(arg.aktif == true, arg.lantaiPuncak)
+	elseif aksi == "bab9_kunci_tangga_bawah" and type(arg) == "table" then
+		aturKunciTanggaBawahLokal(arg.terkunci == true, arg.blokBawah)
 	elseif aksi == "bab9_kembali_lobi" then
 		akhiriCutsceneSeragam(false)
 		statusKunciSumurClient = nil
 		lantaiPuncakClientRef = nil
 		aturBlokPuncakLokal(false)
+		aturKunciTanggaBawahLokal(false)
 		sudahPunyaPin = false; sedangCekPin = false; pinMasuk = ""
 		sedangPanggilTelM = false; nomorTelMasuk = ""
 		modalKeypad.Visible = false; modalKertasPin.Visible = false; modalSuratDesa.Visible = false; modalBukuJaga.Visible = false; modalSuratIdentitas.Visible = false; modalTeleponMenara.Visible = false

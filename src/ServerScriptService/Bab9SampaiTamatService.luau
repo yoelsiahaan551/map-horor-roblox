@@ -175,6 +175,17 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	local teksLayarPemancar = layarPemancar and layarPemancar:FindFirstChild("TeksStatusPemancar", true)
 	sesi.sedangTransisiPuncak = sesi.sedangTransisiPuncak or {}
 	sesi.pemainDiPuncak = sesi.pemainDiPuncak or {}
+	sesi.pemainSudahTurunSetelahPemancar = sesi.pemainSudahTurunSetelahPemancar or {}
+	local remStatusBab9 = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorRemotes")
+		and game:GetService("ReplicatedStorage").HorrorRemotes:FindFirstChild("StatusKeberangkatan")
+
+	local function kirimMonologPemainBab9(pemain, teks)
+		if pemain and pemain.Parent == Players and remStatusBab9 then
+			remStatusBab9:FireClient(pemain, { jenis = "pengumuman", teks = teks, gaya = "normal" })
+		elseif kirimMonologSemua then
+			kirimMonologSemua(teks)
+		end
+	end
 
 	if prTurunLantai2 and prTurunLantai2:IsA("ProximityPrompt") then
 		prTurunLantai2.Enabled = true
@@ -185,12 +196,25 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		prTurunLantai2.RequiresLineOfSight = false
 	end
 
-	local function aturBlokTanggaPuncakBawah(terkunci)
+	-- Penghalang server bawah hanya mengunci sebelum pintu belakang/akses puncak dibuka.
+	-- Setelah akses terbuka & pemancar aktif, kunci naik ulang berlaku PER-PEMAIN (khusus yang sudah turun lewat E),
+	-- sehingga rekan tim yang belum naik tetap bisa menyusul ke puncak!
+	local function aturBlokTanggaPuncakBawahServer(terkunci)
 		if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
 			blokTanggaPuncakBawah.CanCollide = (terkunci == true)
 		end
 	end
-	aturBlokTanggaPuncakBawah(true)
+	local function aturKunciTanggaBawahPemain(pemain, terkunci)
+		if not pemain then return end
+		sesi.pemainSudahTurunSetelahPemancar[pemain] = terkunci and true or nil
+		if pemain.Parent == Players then
+			remoteCerita:FireClient(pemain, "bab9_kunci_tangga_bawah", {
+				terkunci = (terkunci == true),
+				blokBawah = blokTanggaPuncakBawah,
+			})
+		end
+	end
+	aturBlokTanggaPuncakBawahServer(true)
 
 	local function aturVisualPemancar(tahap)
 		local colInd, colCah, brtCah, rngCah, colBg, colSt, colTxt, txtStatus
@@ -491,6 +515,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		if sesi.pembacaAktif then sesi.pembacaAktif[pemainKeluar] = nil end
 		if sesi.sedangTransisiPuncak then sesi.sedangTransisiPuncak[pemainKeluar] = nil end
 		if sesi.pemainDiPuncak then sesi.pemainDiPuncak[pemainKeluar] = nil end
+		if sesi.pemainSudahTurunSetelahPemancar then sesi.pemainSudahTurunSetelahPemancar[pemainKeluar] = nil end
 		if sesi.pemainTurunSelokan then sesi.pemainTurunSelokan[pemainKeluar] = nil end
 		if sesi.telMenaraDipakaiOleh == pemainKeluar and not sesi.sedangPanggilTelMenara then
 			sesi.telMenaraDipakaiOleh = nil
@@ -823,13 +848,17 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	function sesi.resetStatusDiPuncak(pemainTarget)
 		if pemainTarget then
 			sesi.pemainDiPuncak[pemainTarget] = nil
+			sesi.pemainSudahTurunSetelahPemancar[pemainTarget] = nil
 			if pemainTarget.Parent == Players then
 				remoteCerita:FireClient(pemainTarget, "bab9_atur_blok_puncak", { aktif = false })
+				remoteCerita:FireClient(pemainTarget, "bab9_kunci_tangga_bawah", { terkunci = false, blokBawah = blokTanggaPuncakBawah })
 			end
 		else
 			sesi.pemainDiPuncak = {}
+			sesi.pemainSudahTurunSetelahPemancar = {}
 			for _, p in ipairs(daftarAktif()) do
 				remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = false })
+				remoteCerita:FireClient(p, "bab9_kunci_tangga_bawah", { terkunci = false, blokBawah = blokTanggaPuncakBawah })
 			end
 		end
 	end
@@ -844,11 +873,12 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				gerakkanPintuEngsel(pintuBelakang, gagangBelakang, CFrame.new(-pintuBelakang.Size.X / 2, 0, 0), -100, 0.85, true)
 			end
 		end
-		-- Naik ke puncak sekarang manual lewat tangga panjat; prompt naik tetap dimatikan
+		-- Naik ke puncak sekarang manual lewat tangga panjat; prompt naik tetap dimatikan.
+		-- Penghalang bawah server dibuka agar seluruh anggota yang belum naik tetap bisa menyusul ke puncak!
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 			prNaikPuncak.Enabled = false
 		end
-		aturBlokTanggaPuncakBawah(sesi.pemancarMenaraAktif == true)
+		aturBlokTanggaPuncakBawahServer(false)
 		if prPemancar and prPemancar:IsA("ProximityPrompt") and not sesi.pemancarMenaraAktif then
 			prPemancar.ActionText = sesi.modulRelaiTerpasang and "Aktifkan Pemancar" or "Pasang Modul Relai"
 			prPemancar.Enabled = true
@@ -874,7 +904,9 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		sesi.pemancarMenaraAktif = true
 		sesi.resetStatusDiPuncak(nil)
 		sesi.bukaAksesPuncakMenara()
-		aturBlokTanggaPuncakBawah(true)
+		for _, p in ipairs(daftarAktif()) do
+			aturKunciTanggaBawahPemain(p, true)
+		end
 		aturVisualPemancar("aktif")
 		if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 			prNaikPuncak.Enabled = false
@@ -902,7 +934,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 		sesi.sedangPanggilTelMenara = false
 		sesi.sedangCekTelMenara = false
 		sesi.resetStatusDiPuncak(nil)
-		aturBlokTanggaPuncakBawah(not sesi.pintuBelakangTerbuka)
+		aturBlokTanggaPuncakBawahServer(not sesi.pintuBelakangTerbuka)
 		if suaraNadaSambungTel and suaraNadaSambungTel:IsA("Sound") then
 			suaraNadaSambungTel:Stop()
 			suaraNadaSambungTel.Looped = false
@@ -975,55 +1007,72 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	end
 
 	-- Naik ke puncak dilakukan manual lewat tangga panjat (PromptNaikPuncakMenara selalu mati).
-	-- Saat pemancar sudah aktif, BlokAksesTanggaPuncakBawah menahan pemain agar tidak naik lagi.
+	-- Kunci tangga bawah setelah pemancar aktif berlaku PER-PEMAIN (hanya untuk yang sudah turun lewat E),
+	-- sehingga rekan tim yang belum naik tetap bisa menyusul ke puncak!
 	if blokTanggaPuncakBawah and blokTanggaPuncakBawah:IsA("BasePart") then
 		local cooldownBlokBawah = {}
 		blokTanggaPuncakBawah.Touched:Connect(function(hit)
-			if not blokTanggaPuncakBawah.CanCollide or not sesi.pemancarMenaraAktif then return end
+			if not sesi.pemancarMenaraAktif then return end
 			local plr = Players:GetPlayerFromCharacter(hit and hit.Parent)
-			if not plr or not adalahAnggotaSesi(plr) then return end
+			if not plr or not adalahAnggotaSesi(plr) or not sesi.pemainSudahTurunSetelahPemancar[plr] then return end
 			local now = os.clock()
-			if (cooldownBlokBawah[plr.UserId] or 0) + 6.0 > now then return end
+			if (cooldownBlokBawah[plr.UserId] or 0) + 5.5 > now then return end
 			cooldownBlokBawah[plr.UserId] = now
-			if kirimMonologSemua then
-				kirimMonologSemua("Pemancar di puncak sudah aktif. Tidak perlu naik lagi — langsung gunakan telepon darurat di lantai 2.")
-			end
+			kirimMonologPemainBab9(plr, "Pemancar di puncak sudah aktif. Tidak perlu naik lagi — langsung gunakan telepon darurat di lantai 2.")
 		end)
 	end
 
-	-- Pengaman anti-shortcut server: jika pemain sudah mencapai PelataranPuncakMenara lalu mencoba melompat/jatuh ke bawah tanpa tekan [E], tarik kembali ke puncak!
+	-- Pengaman anti-shortcut server:
+	-- 1) Jika pemain sudah mencapai PelataranPuncakMenara lalu mencoba melompat/jatuh ke bawah tanpa tekan [E], tarik kembali ke puncak!
+	-- 2) Jika pemain sudah turun lewat [E] setelah pemancar aktif (pemainSudahTurunSetelahPemancar[p]) lalu tetap lolos memanjat, turunkan kembali ke Bordes_0!
 	if lantaiPuncak and lantaiPuncak:IsA("BasePart") then
 		task.spawn(function()
 			local cooldownLompat = {}
+			local cooldownNaikUlang = {}
 			while klon and klon.Parent and lantaiPuncak and lantaiPuncak.Parent do
 				task.wait(0.25)
 				if sesi.pintuBelakangTerbuka and not sesi.endingChapter1Berjalan then
 					local lpPos = lantaiPuncak.Position
+					local b0Pos = bordes0 and bordes0.Position
 					for _, p in ipairs(daftarAktif()) do
 						if not sesi.sedangTransisiPuncak[p] and p:GetAttribute("SedangMenonton") ~= true then
 							local kar = p.Character
 							local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 							local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 							if hum and hum.Health > 0 and hrp then
-								local rel = hrp.Position - lpPos
-								local diAtasPelataran = (rel.Y >= 0.4 and rel.Y <= 25.0 and math.abs(rel.X) <= 4.6 and rel.Z >= -6.4 and rel.Z <= 7.8)
-								if diAtasPelataran then
-									if not sesi.pemainDiPuncak[p] then
-										sesi.pemainDiPuncak[p] = true
-										remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
-									end
-								elseif sesi.pemainDiPuncak[p] == true then
-									if rel.Y < -2.2 or math.abs(rel.X) > 6.5 or rel.Z < -12.0 or rel.Z > 9.5 then
-										local destPos = lpPos + Vector3.new(0, 3.2, -3.0)
-										local lookPos = kabinetPemancar and Vector3.new(kabinetPemancar.Position.X, destPos.Y, kabinetPemancar.Position.Z) or (destPos + Vector3.new(0, 0, 6))
+								if sesi.pemainSudahTurunSetelahPemancar[p] == true and b0Pos then
+									local relB0X = math.abs(hrp.Position.X - lpPos.X)
+									if hrp.Position.Y > b0Pos.Y + 8.5 and relB0X <= 8.5 and hrp.Position.Z <= b0Pos.Z + 5.0 then
+										local destB0 = b0Pos + Vector3.new(-2.8, 3.2, 0.2)
+										local lookB0 = pintuBelakang and Vector3.new(pintuBelakang.Position.X, destB0.Y, pintuBelakang.Position.Z) or (destB0 + Vector3.new(0, 0, 5))
 										hrp.AssemblyLinearVelocity = Vector3.zero
-										hrp.CFrame = CFrame.lookAt(destPos, lookPos)
-										remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
+										hrp.CFrame = CFrame.lookAt(destB0, lookB0)
+										remoteCerita:FireClient(p, "bab9_kunci_tangga_bawah", { terkunci = true, blokBawah = blokTanggaPuncakBawah })
 										local now = os.clock()
-										if (cooldownLompat[p.UserId] or 0) + 4.5 <= now then
-											cooldownLompat[p.UserId] = now
-											if kirimMonologSemua then
-												kirimMonologSemua("Tidak bisa langsung melompat ke bawah! Tekan [E] di dekat tangga untuk turun ke Lantai 2.")
+										if (cooldownNaikUlang[p.UserId] or 0) + 4.5 <= now then
+											cooldownNaikUlang[p.UserId] = now
+											kirimMonologPemainBab9(p, "Pemancar di puncak sudah aktif. Tidak perlu naik lagi — langsung gunakan telepon darurat di lantai 2.")
+										end
+									end
+								else
+									local rel = hrp.Position - lpPos
+									local diAtasPelataran = (rel.Y >= 0.4 and rel.Y <= 25.0 and math.abs(rel.X) <= 4.6 and rel.Z >= -6.4 and rel.Z <= 7.8)
+									if diAtasPelataran then
+										if not sesi.pemainDiPuncak[p] then
+											sesi.pemainDiPuncak[p] = true
+											remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
+										end
+									elseif sesi.pemainDiPuncak[p] == true then
+										if rel.Y < -2.2 or math.abs(rel.X) > 6.5 or rel.Z < -12.0 or rel.Z > 9.5 then
+											local destPos = lpPos + Vector3.new(0, 3.2, -3.0)
+											local lookPos = kabinetPemancar and Vector3.new(kabinetPemancar.Position.X, destPos.Y, kabinetPemancar.Position.Z) or (destPos + Vector3.new(0, 0, 6))
+											hrp.AssemblyLinearVelocity = Vector3.zero
+											hrp.CFrame = CFrame.lookAt(destPos, lookPos)
+											remoteCerita:FireClient(p, "bab9_atur_blok_puncak", { aktif = true, lantaiPuncak = lantaiPuncak })
+											local now = os.clock()
+											if (cooldownLompat[p.UserId] or 0) + 4.5 <= now then
+												cooldownLompat[p.UserId] = now
+												kirimMonologPemainBab9(p, "Tidak bisa langsung melompat ke bawah! Tekan [E] di dekat tangga untuk turun ke Lantai 2.")
 											end
 										end
 									end
@@ -1048,6 +1097,11 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 			sesi.pemainDiPuncak[pemain] = nil
 			sesi.sedangTransisiPuncak[pemain] = true
 			remoteCerita:FireClient(pemain, "bab9_atur_blok_puncak", { aktif = false })
+			-- Jika pemancar sudah aktif saat pemain INI turun lewat E, kunci tangga bawah KHUSUS pemain ini agar tidak naik ulang!
+			-- Rekan tim yang belum naik tetap bebas menyusul ke puncak sampai mereka turun sendiri lewat E.
+			if sesi.pemancarMenaraAktif == true then
+				aturKunciTanggaBawahPemain(pemain, true)
+			end
 			hum.WalkSpeed = 0; hum.JumpPower = 0; hum.JumpHeight = 0
 			remoteCerita:FireClient(pemain, "bab9_transisi_fade", { label = "Turun ke Lantai 2..." })
 			task.delay(0.42, function()
@@ -1108,7 +1162,9 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				if prNaikPuncak and prNaikPuncak:IsA("ProximityPrompt") then
 					prNaikPuncak.Enabled = false
 				end
-				aturBlokTanggaPuncakBawah(true)
+				-- Penghalang bawah server TETAP terbuka agar rekan tim yang belum naik bisa menyusul;
+				-- kunci naik ulang diterapkan per-pemain begitu masing-masing turun lewat [E]!
+				aturBlokTanggaPuncakBawahServer(false)
 				aturVisualPemancar("aktif")
 				if prTelMenara and prTelMenara:IsA("ProximityPrompt") then
 					prTelMenara.ObjectText = "Telepon Darurat Menara"
