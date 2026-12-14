@@ -1905,12 +1905,24 @@ end)
 -- Gangguan senter berkedip horor saat menyorot Begu Ganjang dari dekat
 local senterLightOrigBri = {}
 local senterSedangGanggu = false
+local KonfigTokoSenter = nil
+pcall(function()
+	KonfigTokoSenter = require(game:GetService("ReplicatedStorage"):WaitForChild("KonfigurasiToko", 5)).SENTER_DEWA
+end)
+local PETA_SENTER_DEWA = { SorotUtama = "sorotUtama", SorotLebar = "sorotLebar", CahayaDekat = "cahayaDekat" }
 local function pulihkanSenterJikaPerlu()
 	if not senterSedangGanggu then return end
 	senterSedangGanggu = false
 	for lgt, origB in pairs(senterLightOrigBri) do
 		if lgt and lgt.Parent then
-			lgt.Brightness = origB
+			local tool = lgt.Parent.Parent
+			local kunci = PETA_SENTER_DEWA[lgt.Name]
+			-- Jika Senter Dewa aktif saat sedang berkedip, pulihkan ke kecerahan Senter Dewa (bukan nilai lama)
+			if KonfigTokoSenter and kunci and tool and tool:GetAttribute("SenterDewa") == true and KonfigTokoSenter[kunci] then
+				lgt.Brightness = KonfigTokoSenter[kunci].Brightness
+			else
+				lgt.Brightness = origB
+			end
 		end
 	end
 	table.clear(senterLightOrigBri)
@@ -3434,3 +3446,4 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		tutupLayarKamuMati()
 	end
 end)
+

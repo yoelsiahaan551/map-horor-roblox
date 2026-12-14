@@ -369,7 +369,9 @@ RunService.RenderStepped:Connect(function(dt)
 		and (tahanLariKeyboard or UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
 	local inginLari = shiftAktif or (UserInputService.TouchEnabled and modeLariMobile)
 
-	if sprintUnlimited then
+	-- Game Pass "Stamina Tanpa Batas" (diverifikasi server lewat atribut pemain): stamina tidak berkurang, kecepatan sprint tetap sama
+	local staminaPass = (pemain:GetAttribute("PunyaStaminaTanpaBatas") == true)
+	if sprintUnlimited or staminaPass then
 		stamina = STAMINA_MAKS
 		kelelahan = false
 		sedangLari = (bolehGerak and inginLari and bergerak)
@@ -509,3 +511,4 @@ RunService.RenderStepped:Connect(function(dt)
 		cam.FieldOfView = cam.FieldOfView + (targetFov - cam.FieldOfView) * math.min(1, dt * 8)
 	end
 end)
+

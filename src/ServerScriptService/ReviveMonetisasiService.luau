@@ -10,6 +10,12 @@ local ReviveMonetisasiService = {}
 ReviveMonetisasiService.DEV_PRODUCT_HIDUP_LAGI_ID = 0
 
 local pendingCallback = {} -- [userId] = fn()
+local handlerProdukTambahan = {} -- { { cek = fn(productId), proses = fn(plr, receiptInfo) } }
+
+function ReviveMonetisasiService.daftarHandlerProduk(cekIdFn, prosesFn)
+	if type(cekIdFn) ~= "function" or type(prosesFn) ~= "function" then return end
+	table.insert(handlerProdukTambahan, { cek = cekIdFn, proses = prosesFn })
+end
 
 function ReviveMonetisasiService.daftarCallbackHidupLagi(pemain, cb)
 	if not pemain then return end
@@ -72,6 +78,24 @@ MarketplaceService.ProcessReceipt = function(receiptInfo)
 			end
 		end
 		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	for _, h in ipairs(handlerProdukTambahan) do
+		local cocok = false
+		pcall(function() cocok = h.cek(receiptInfo.ProductId) == true end)
+		if cocok then
+			local plr = Players:GetPlayerByUserId(receiptInfo.PlayerId)
+			if not plr then
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
+			local ok, hasil = pcall(h.proses, plr, receiptInfo)
+			if ok and hasil == true then
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+			if not ok then
+				warn("[ReviveMonetisasi] Handler produk tambahan error:", hasil)
+			end
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
 	end
 	return Enum.ProductPurchaseDecision.NotProcessedYet
 end

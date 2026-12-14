@@ -186,6 +186,7 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 	sesi.sedangCekTelMenaraPemain = sesi.sedangCekTelMenaraPemain or {}
 	sesi.sedangPanggilTelMenaraPemain = sesi.sedangPanggilTelMenaraPemain or {}
 	sesi.telMenaraDipakaiOlehPemain = sesi.telMenaraDipakaiOlehPemain or {}
+	sesi.adalahMabar = sesi.adalahMabar or (#daftarAktif() > 1) or ((tonumber(sesi.kapasitas) or 1) > 1) or (sesi.mode ~= nil and sesi.mode ~= "SOLO")
 	local remStatusBab9 = game:GetService("ReplicatedStorage"):FindFirstChild("HorrorRemotes")
 		and game:GetService("ReplicatedStorage").HorrorRemotes:FindFirstChild("StatusKeberangkatan")
 
@@ -981,6 +982,10 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 				local uid = p.UserId
 				sesi.modulRelaiTerpasangPemain[uid] = true
 				sesi.pemancarAktifPemain[uid] = true
+				local evQ = game:GetService("ServerStorage"):FindFirstChild("_EventQuestProgres")
+				if evQ and evQ:IsA("BindableEvent") then
+					evQ:Fire(pemain, "pemancar", 1)
+				end
 				sesi.teleponMenaraSelesaiPemain[uid] = nil
 				sesi.endingPemainBerjalan[uid] = nil
 				aturKunciTanggaBawahPemain(p, true)
@@ -1454,6 +1459,13 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 						warn("[Bab9Tamat] Gagal catat kemenangan: " .. tostring(resBeri))
 					end
 				end
+				local evQWin = game:GetService("ServerStorage"):FindFirstChild("_EventQuestProgres")
+				if evQWin and evQWin:IsA("BindableEvent") then
+					evQWin:Fire(pemain, "tamat", 1)
+					if sesi.adalahMabar or (#daftarAktif() > 1) then
+						evQWin:Fire(pemain, "tamat_mabar", 1)
+					end
+				end
 
 				-- Bekukan HANYA pemain ini & kirim payload cutscene ending lokal
 				pemain:SetAttribute("SprintTakTerbatas", false)
@@ -1633,3 +1645,4 @@ function Bab9SampaiTamatService.PasangBab9Sampai16(ctx)
 end
 
 return Bab9SampaiTamatService
+

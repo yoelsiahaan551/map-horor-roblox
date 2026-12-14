@@ -2290,8 +2290,12 @@ function Tahap1AulaServisService.pasang(ctx)
 		if prGen and prGen:IsA("ProximityPrompt") then prGen.Enabled = false end
 		tandaiGeneratorVisual(genMdl, idx)
 
+		local evQuest = game:GetService("ServerStorage"):FindFirstChild("_EventQuestProgres")
 		for _, anggota in ipairs(daftarAktif()) do
 			remoteCerita:FireClient(anggota, "tahap1_sfx", "gen_nyala")
+			if evQuest and evQuest:IsA("BindableEvent") then
+				evQuest:Fire(anggota, "generator", 1)
+			end
 		end
 
 		-- Nyalakan lampu sektor secara bertahap seiring generator yang aktif (1..6)
@@ -4673,3 +4677,4 @@ function Tahap1AulaServisService.pasang(ctx)
 end
 
 return Tahap1AulaServisService
+
