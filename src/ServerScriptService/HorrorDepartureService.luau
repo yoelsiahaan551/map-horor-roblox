@@ -968,15 +968,15 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 	local waktuSimpanBiskuit = 42.10
 	local waktuSantaiJendela = 44.30
 	local waktuMonologHutan1 = 45.50
-	local waktuCutsceneHutanNgeri = 51.80
-	local waktuMonologHutan2 = 52.30
-	local waktuMonologHutan3 = 57.60
-	local waktuFade15Menit = 64.80
-	local waktuBukaSetelah15Menit = 67.90
-	local waktuGerbongLepas = 69.70
-	local waktuLihatSambungan = 71.00
-	local waktuBerhentiHutan = 75.90
-	local waktuBukaPintu = 79.50
+	local waktuCutsceneHutanNgeri = 55.80
+	local waktuMonologHutan2 = 56.50
+	local waktuMonologHutan3 = 65.00
+	local waktuFade15Menit = 76.00
+	local waktuBukaSetelah15Menit = 79.10
+	local waktuGerbongLepas = 80.90
+	local waktuLihatSambungan = 82.20
+	local waktuBerhentiHutan = 87.10
+	local waktuBukaPintu = 90.70
 
 	local flagLampuPlafon = { jalan = false }
 	local data = {
@@ -1078,10 +1078,16 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 			-- 0.75s: Dudukkan rombongan 1-4 pemain di Kursi1..4
 			if not sudahTeleport and t >= waktuTeleport then
 				sudahTeleport = true
+				local posTargetStream = gerbong:GetPivot().Position
 				for indeks, p in ipairs(daftarPemain) do
 					if p.Parent == Players then
 						hapusSodaPemain(p)
 						dudukkanDiKursi(p, gerbong, indeks)
+						task.spawn(function()
+							pcall(function()
+								p:RequestStreamAroundAsync(posTargetStream, 3)
+							end)
+						end)
 					end
 				end
 				aturIndikatorPintu(indikatorParts, indikatorLights, Color3.fromRGB(220, 58, 42), 0.25)
@@ -1177,7 +1183,7 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 				sudahMonologTiket = true
 				kirimKeDaftar(daftarPemain, {
 					jenis = "pengumuman",
-					teks = "Masih lama sampai Pematang Siantar. Hari ini entah kenapa firasatku buruk banget… tidur dulu aja, deh.",
+					teks = "Masih lama sampai Pematang Siantar. Hari ini entah kenapa firasatku buruk banget…",
 					gaya = "normal",
 				})
 			end
@@ -1562,18 +1568,47 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 					end
 				end
 
-				-- Perlambat suara roda secara bertahap selama gerbong meluncur melambat (25.40s -> 31.60s)
+				-- Perlambat suara roda & ketukan rel secara bertahap seolah gerbong masih meluncur lalu makin pelan hingga berhenti di hutan
+				local durasiMelambat = math.max(4.5, (waktuBerhentiHutan - waktuGerbongLepas) - 0.15)
 				if suara.rel then
-					TweenService:Create(suara.rel, TweenInfo.new(6.0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						Volume = 0.02,
-						PlaybackSpeed = 0.25,
+					TweenService:Create(suara.rel, TweenInfo.new(durasiMelambat, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Volume = 0,
+						PlaybackSpeed = 0.16,
 					}):Play()
 				end
 				if suara.relKetuk then
-					TweenService:Create(suara.relKetuk, TweenInfo.new(6.0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-						Volume = 0.01,
-						PlaybackSpeed = 0.22,
+					TweenService:Create(suara.relKetuk, TweenInfo.new(durasiMelambat, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Volume = 0,
+						PlaybackSpeed = 0.15,
 					}):Play()
+				end
+
+				-- Padamkan lampu utama depan-belakang, nyalakan lampu darurat merah, & picu kedipan + percikan sambungan seketika saat gerbong terlepas
+				local tb1 = gerbong:FindFirstChild("LampuGerbong1Tabung")
+				local tb2 = gerbong:FindFirstChild("LampuGerbong2Tabung")
+				local tb3 = gerbong:FindFirstChild("LampuGerbong3Tabung")
+				local tb4 = gerbong:FindFirstChild("LampuGerbong4Tabung")
+				aturSatuLampuTabung(tb1, false)
+				aturSatuLampuTabung(tb4, false)
+				aturLampuDaruratRedup(lampuDarurat, tabungDarurat, true)
+				if not flagLampuPlafon.jalan then
+					flagLampuPlafon.jalan = true
+					mulaiKedipDuaLampuPlafon(tb2, tb3, flagLampuPlafon)
+					local dsDepan = gerbong:FindFirstChild("DaruratSambunganDepan")
+					if dsDepan and dsDepan:IsA("BasePart") then
+						local peDs, sndDs = pastikanPercikanListrik(dsDepan)
+						if peDs then peDs:Emit(28) end
+						if sndDs then sndDs.PlaybackSpeed = 1.95; sndDs:Play() end
+						task.spawn(function()
+							local rngDs = Random.new(4099)
+							while flagLampuPlafon.jalan and dsDepan.Parent do
+								task.wait(rngDs:NextNumber(1.4, 2.8))
+								if not (flagLampuPlafon.jalan and dsDepan.Parent) then break end
+								if peDs then peDs:Emit(rngDs:NextInteger(14, 24)) end
+								if sndDs then sndDs.PlaybackSpeed = rngDs:NextNumber(1.9, 2.5); sndDs:Play() end
+							end
+						end)
+					end
 				end
 
 				kirimKeDaftar(daftarPemain, {
@@ -1582,6 +1617,12 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 					gerbong = gerbong,
 					paket = klon,
 					pusatX = pusatX,
+					durasiMelambat = durasiMelambat,
+				})
+				kirimKeDaftar(daftarPemain, {
+					jenis = "pengumuman",
+					teks = "Astaga—! Suara apa itu?! Kenapa gerbongnya goyang keras banget?!",
+					gaya = "kaget",
 				})
 			end
 
@@ -1596,6 +1637,11 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 					kacaDepan = kacaDepan,
 					paket = klon,
 					durasi = durasiSambungan,
+				})
+				kirimKeDaftar(daftarPemain, {
+					jenis = "pengumuman",
+					teks = "Gawat… sambungannya PUTUS! Rangkaian depannya melaju ninggalin kita!",
+					gaya = "kaget",
 				})
 			end
 
@@ -1746,29 +1792,31 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 					cahayaRelDekat.Brightness = 0.65
 				end
 
-				local tb1 = gerbong:FindFirstChild("LampuGerbong1Tabung")
-				local tb2 = gerbong:FindFirstChild("LampuGerbong2Tabung")
-				local tb3 = gerbong:FindFirstChild("LampuGerbong3Tabung")
-				local tb4 = gerbong:FindFirstChild("LampuGerbong4Tabung")
-				aturSatuLampuTabung(tb1, false)
-				aturSatuLampuTabung(tb4, false)
+				if not flagLampuPlafon.jalan then
+					local tb1 = gerbong:FindFirstChild("LampuGerbong1Tabung")
+					local tb2 = gerbong:FindFirstChild("LampuGerbong2Tabung")
+					local tb3 = gerbong:FindFirstChild("LampuGerbong3Tabung")
+					local tb4 = gerbong:FindFirstChild("LampuGerbong4Tabung")
+					aturSatuLampuTabung(tb1, false)
+					aturSatuLampuTabung(tb4, false)
 
-				aturLampuDaruratRedup(lampuDarurat, tabungDarurat, true)
+					aturLampuDaruratRedup(lampuDarurat, tabungDarurat, true)
 
-				flagLampuPlafon.jalan = true
-				mulaiKedipDuaLampuPlafon(tb2, tb3, flagLampuPlafon)
-				local dsDepan = gerbong:FindFirstChild("DaruratSambunganDepan")
-				if dsDepan and dsDepan:IsA("BasePart") then
-					local peDs, sndDs = pastikanPercikanListrik(dsDepan)
-					task.spawn(function()
-						local rngDs = Random.new(4099)
-						while flagLampuPlafon.jalan and dsDepan.Parent do
-							task.wait(rngDs:NextNumber(2.2, 4.4))
-							if not (flagLampuPlafon.jalan and dsDepan.Parent) then break end
-							if peDs then peDs:Emit(rngDs:NextInteger(12, 22)) end
-							if sndDs then sndDs.PlaybackSpeed = rngDs:NextNumber(1.9, 2.5); sndDs:Play() end
-						end
-					end)
+					flagLampuPlafon.jalan = true
+					mulaiKedipDuaLampuPlafon(tb2, tb3, flagLampuPlafon)
+					local dsDepan = gerbong:FindFirstChild("DaruratSambunganDepan")
+					if dsDepan and dsDepan:IsA("BasePart") then
+						local peDs, sndDs = pastikanPercikanListrik(dsDepan)
+						task.spawn(function()
+							local rngDs = Random.new(4099)
+							while flagLampuPlafon.jalan and dsDepan.Parent do
+								task.wait(rngDs:NextNumber(2.2, 4.4))
+								if not (flagLampuPlafon.jalan and dsDepan.Parent) then break end
+								if peDs then peDs:Emit(rngDs:NextInteger(12, 22)) end
+								if sndDs then sndDs.PlaybackSpeed = rngDs:NextNumber(1.9, 2.5); sndDs:Play() end
+							end
+						end)
+					end
 				end
 
 				local lampuTiang = hutanAwal and hutanAwal:FindFirstChild("LampuTiangBelokan", true)
@@ -1823,7 +1871,8 @@ local function mulaiRombongan(pemainAtauDaftar, idRombongan, onSelesaiMasukCh1)
 				kirimKeDaftar(daftarPemain, {
 					jenis = "fase",
 					nama = "berhenti_hutan",
-					subtitel = "Lho… gerbong depan masih jalan.",
+					subtitel = "Sial… kita tertinggal sendirian di tengah hutan! Aku harus cepat cari jalan keluar!",
+					gaya = "kaget",
 					paket = klon,
 					gerbong = gerbong,
 				})
@@ -2002,6 +2051,28 @@ _G.BebaskanPemainDariKeberangkatan = function(pemain)
 	ChatSesiService.kembalikanKeLobi(pemain)
 end
 
+function _G.TeleportKembaliKeLobi(pemain)
+	if not pemain or pemain.Parent ~= Players then return false end
+	local RunService = game:GetService("RunService")
+	if (not RunService:IsStudio()) and (game.PrivateServerId ~= "") and (game.PrivateServerOwnerId == 0) then
+		local TeleportService = game:GetService("TeleportService")
+		local opts = Instance.new("TeleportOptions")
+		opts:SetTeleportData({ kembaliDariChapter1 = true })
+		for attempt = 1, 3 do
+			if pemain.Parent ~= Players then return true end
+			local ok, err = pcall(function()
+				TeleportService:TeleportAsync(game.PlaceId, { pemain }, opts)
+			end)
+			if ok then
+				return true
+			end
+			warn("[HorrorDeparture] TeleportAsync kembali ke lobi gagal (percobaan " .. attempt .. "): " .. tostring(err))
+			task.wait(0.5 * attempt)
+		end
+	end
+	return false
+end
+
 local lastRespawnAt = {}
 remoteStatus.OnServerEvent:Connect(function(pemain, aksi)
 	if not pemain or pemain.Parent ~= Players or aksi ~= "respawn_kembali_lobi" then
@@ -2022,6 +2093,10 @@ remoteStatus.OnServerEvent:Connect(function(pemain, aksi)
 	_G.BebaskanPemainDariKeberangkatan(pemain)
 	if PosKM20StoryService and PosKM20StoryService.keluarkanPemainDariSesi then
 		pcall(PosKM20StoryService.keluarkanPemainDariSesi, pemain)
+	end
+
+	if _G.TeleportKembaliKeLobi(pemain) then
+		return
 	end
 
 	remoteStatus:FireClient(pemain, { jenis = "reset_lobi_penuh" })

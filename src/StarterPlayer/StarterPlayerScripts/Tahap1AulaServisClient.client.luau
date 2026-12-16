@@ -78,9 +78,31 @@ btnTutupCat.Activated:Connect(function() modalCatatan.Visible = false end)
 -- 2. MODAL GEMBOK ANGKA 3-DIGIT RUANG PENGAWAS
 local modalGembok = Instance.new("Frame", gui)
 modalGembok.Name = "ModalGembokPengawas"
-modalGembok.AnchorPoint = Vector2.new(0.5, 0.5); modalGembok.Position = UDim2.fromScale(0.5, 0.44)
+modalGembok.AnchorPoint = Vector2.new(0.5, 0.5); modalGembok.Position = UDim2.fromScale(0.5, 0.50)
 modalGembok.Size = UDim2.fromOffset(284, 312); modalGembok.BackgroundColor3 = Color3.fromRGB(26, 30, 34)
 modalGembok.BorderSizePixel = 0; modalGembok.Visible = false; modalGembok.ZIndex = 65
+local scaleGembok = Instance.new("UIScale", modalGembok)
+scaleGembok.Scale = 1
+local function perbaruiSkalaModalGembok()
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local sH = (vp.Y - 28) / 316
+	local sW = (vp.X - 28) / 292
+	scaleGembok.Scale = math.clamp(math.min(1, sH, sW), 0.58, 1)
+end
+do
+	local connVpGembok = nil
+	local function ikatCamGembok()
+		if connVpGembok then connVpGembok:Disconnect(); connVpGembok = nil end
+		local cam = workspace.CurrentCamera
+		if cam then
+			connVpGembok = cam:GetPropertyChangedSignal("ViewportSize"):Connect(perbaruiSkalaModalGembok)
+		end
+		perbaruiSkalaModalGembok()
+	end
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(ikatCamGembok)
+	ikatCamGembok()
+end
 Instance.new("UICorner", modalGembok).CornerRadius = UDim.new(0, 12)
 local stG = Instance.new("UIStroke", modalGembok); stG.Color = Color3.fromRGB(168, 142, 74); stG.Thickness = 2
 
@@ -456,8 +478,206 @@ local function tampilkanToast(msg)
 	end)
 end
 
+local IKON_TOKEN_HUD = "rbxassetid://121115902218166"
+local function mainkanAnimasiTokenPojokKanan(nominal, worldPos)
+	local nilai = math.max(1, math.floor(tonumber(nominal) or 0))
+	task.spawn(function()
+		local cam = workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		local startX, startY = vp.X * 0.5, vp.Y * 0.54
+		if cam and typeof(worldPos) == "Vector3" then
+			local screenPos, onScreen = cam:WorldToViewportPoint(worldPos)
+			if onScreen and screenPos.Z > 0 then
+				startX = math.clamp(screenPos.X, 40, vp.X - 40)
+				startY = math.clamp(screenPos.Y, 40, vp.Y - 40)
+			end
+		end
+
+		local layer = Instance.new("Frame", gui)
+		layer.Name = "AnimasiTokenPojokKanan"
+		layer.Size = UDim2.fromScale(1, 1)
+		layer.BackgroundTransparency = 1
+		layer.ZIndex = 92
+
+		-- Target badge di pojok kanan atas sebagai bukti token masuk ke saldo
+		local targetBadge = Instance.new("Frame", layer)
+		targetBadge.Name = "TargetSaldoPojokKanan"
+		targetBadge.AnchorPoint = Vector2.new(1, 0)
+		targetBadge.Position = UDim2.new(1, -20, 0, 68)
+		targetBadge.Size = UDim2.fromOffset(104, 38)
+		targetBadge.BackgroundColor3 = Color3.fromRGB(22, 19, 14)
+		targetBadge.BackgroundTransparency = 0.14
+		targetBadge.ZIndex = 93
+		Instance.new("UICorner", targetBadge).CornerRadius = UDim.new(1, 0)
+		local stBadge = Instance.new("UIStroke", targetBadge)
+		stBadge.Color = Color3.fromRGB(252, 206, 78)
+		stBadge.Thickness = 1.8
+		local skBadge = Instance.new("UIScale", targetBadge)
+		skBadge.Scale = 0.85
+
+		local ikonTarget = Instance.new("ImageLabel", targetBadge)
+		ikonTarget.AnchorPoint = Vector2.new(0, 0.5)
+		ikonTarget.Position = UDim2.new(0, 10, 0.5, 0)
+		ikonTarget.Size = UDim2.fromOffset(24, 24)
+		ikonTarget.BackgroundTransparency = 1
+		ikonTarget.ScaleType = Enum.ScaleType.Fit
+		ikonTarget.Image = IKON_TOKEN_HUD
+		ikonTarget.ZIndex = 94
+
+		local lblPlus = Instance.new("TextLabel", targetBadge)
+		lblPlus.AnchorPoint = Vector2.new(0, 0.5)
+		lblPlus.Position = UDim2.new(0, 38, 0.5, 0)
+		lblPlus.Size = UDim2.new(1, -46, 1, 0)
+		lblPlus.BackgroundTransparency = 1
+		lblPlus.Font = Enum.Font.GothamBlack
+		lblPlus.TextSize = 16
+		lblPlus.TextXAlignment = Enum.TextXAlignment.Left
+		lblPlus.TextColor3 = Color3.fromRGB(255, 224, 102)
+		lblPlus.Text = "+" .. tostring(nilai)
+		lblPlus.ZIndex = 94
+
+		TweenService:Create(skBadge, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		local targetPos = targetBadge.AbsolutePosition + Vector2.new(22, targetBadge.AbsoluteSize.Y * 0.5)
+
+		local jumlahKoin = math.clamp(math.floor(nilai / 25) + 4, 5, 9)
+		for i = 1, jumlahKoin do
+			task.spawn(function()
+				local koin = Instance.new("ImageLabel", layer)
+				koin.AnchorPoint = Vector2.new(0.5, 0.5)
+				koin.Size = UDim2.fromOffset(28, 28)
+				koin.BackgroundTransparency = 1
+				koin.ScaleType = Enum.ScaleType.Fit
+				koin.Image = IKON_TOKEN_HUD
+				koin.ZIndex = 95
+				local sx = startX + math.random(-26, 26)
+				local sy = startY + math.random(-20, 20)
+				koin.Position = UDim2.fromOffset(sx, sy)
+
+				local midX = sx + math.random(-40, 40)
+				local midY = sy + math.random(-36, 16)
+				TweenService:Create(koin, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Position = UDim2.fromOffset(midX, midY),
+				}):Play()
+				task.wait(0.15)
+
+				local twTerbang = TweenService:Create(koin, TweenInfo.new(0.45, Enum.EasingStyle.Cubic, Enum.EasingDirection.In), {
+					Position = UDim2.fromOffset(targetPos.X, targetPos.Y),
+					Size = UDim2.fromOffset(18, 18),
+					Rotation = math.random(-140, 140),
+				})
+				twTerbang:Play()
+				twTerbang.Completed:Wait()
+
+				if targetBadge and targetBadge.Parent then
+					TweenService:Create(skBadge, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1.15 }):Play()
+					task.delay(0.07, function()
+						if skBadge and skBadge.Parent then
+							TweenService:Create(skBadge, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.0 }):Play()
+						end
+					end)
+				end
+				koin:Destroy()
+			end)
+			task.wait(0.045)
+		end
+
+		task.wait(1.05)
+		TweenService:Create(targetBadge, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			BackgroundTransparency = 1,
+			Position = UDim2.new(1, -20, 0, 56),
+		}):Play()
+		TweenService:Create(stBadge, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+		TweenService:Create(ikonTarget, TweenInfo.new(0.25), { ImageTransparency = 1 }):Play()
+		TweenService:Create(lblPlus, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
+		task.wait(0.3)
+		if layer and layer.Parent then layer:Destroy() end
+	end)
+end
+
+local itemTersembunyiLokal = {}
+
+local function pulihkanItemLokal(mdlTarget)
+	if mdlTarget then
+		local data = itemTersembunyiLokal[mdlTarget]
+		itemTersembunyiLokal[mdlTarget] = nil
+		if data then
+			for _, cn in ipairs(data.conns) do
+				if cn then cn:Disconnect() end
+			end
+			if mdlTarget.Parent then
+				for obj, val in pairs(data.props) do
+					if obj and obj.Parent then
+						if obj:IsA("BasePart") then
+							obj.Transparency = val.tr
+							obj.CanCollide = val.cc
+						elseif obj:IsA("Decal") or obj:IsA("Texture") then
+							obj.Transparency = val
+						elseif obj:IsA("PointLight") or obj:IsA("SurfaceGui") or obj:IsA("ParticleEmitter") or obj:IsA("Sparkles") or obj:IsA("Highlight") then
+							obj.Enabled = val
+						elseif obj:IsA("ClickDetector") then
+							obj.MaxActivationDistance = val
+						end
+					end
+				end
+			end
+			if data.pr and data.pr.Parent then
+				data.pr.Enabled = data.prEnabled
+			end
+		end
+		return
+	end
+	local semua = {}
+	for mdl, _ in pairs(itemTersembunyiLokal) do
+		table.insert(semua, mdl)
+	end
+	for _, mdl in ipairs(semua) do
+		pulihkanItemLokal(mdl)
+	end
+end
+
+local function sembunyikanItemLokal(mdl, pr)
+	if not mdl or itemTersembunyiLokal[mdl] then
+		if pr and pr:IsA("ProximityPrompt") then
+			pr.Enabled = false
+		end
+		return
+	end
+	local data = {
+		pr = pr,
+		prEnabled = (pr and pr:IsA("ProximityPrompt")) and pr.Enabled or true,
+		props = {},
+		conns = {},
+	}
+	for _, d in ipairs(mdl:GetDescendants()) do
+		if d:IsA("BasePart") then
+			data.props[d] = { tr = d.Transparency, cc = d.CanCollide }
+			d.Transparency = 1
+			d.CanCollide = false
+		elseif d:IsA("Decal") or d:IsA("Texture") then
+			data.props[d] = d.Transparency
+			d.Transparency = 1
+		elseif d:IsA("PointLight") or d:IsA("SurfaceGui") or d:IsA("ParticleEmitter") or d:IsA("Sparkles") or d:IsA("Highlight") then
+			data.props[d] = d.Enabled
+			d.Enabled = false
+		elseif d:IsA("ClickDetector") then
+			data.props[d] = d.MaxActivationDistance
+			d.MaxActivationDistance = 0
+		end
+	end
+	if pr and pr:IsA("ProximityPrompt") then
+		pr.Enabled = false
+		table.insert(data.conns, pr:GetPropertyChangedSignal("Enabled"):Connect(function()
+			if itemTersembunyiLokal[mdl] and pr.Enabled then
+				pr.Enabled = false
+			end
+		end))
+	end
+	itemTersembunyiLokal[mdl] = data
+end
+
 remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 	if aksi == "reset_state_bab_admin" or aksi == "bab9_kembali_lobi" then
+		pulihkanItemLokal(nil)
 		toastFrame.Visible = false
 		modalCatatan.Visible = false
 		modalGembok.Visible = false
@@ -469,19 +689,36 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			local lblB = nB03:FindFirstChildOfClass("TextLabel")
 			if lblB then lblB.Text = "🔒🔧\nB-03" end
 		end
+		for iG = 1, 6 do
+			local nG = peta:FindFirstChild("NodeGen" .. iG)
+			if nG then
+				nG.BackgroundColor3 = Color3.fromRGB(178, 126, 44)
+				local lblG = nG:FindFirstChildOfClass("TextLabel")
+				if lblG then lblG.Text = "⚡" .. tostring(iG) end
+			end
+		end
 		sedangCek = false; kodeMasuk = ""; perbaruiLayarG()
 	elseif aksi == "tahap1_tutup_labirin_pulang" then
 		if arg == true then
 			infoMisiD.Text = "Modul Relai diambil! Ikuti lorong pulang ke ★ Masuk/Keluar → Naik sumur & pasang di ujung menara atas."
 		end
 	elseif aksi == "tahap1_buka_catatan" and type(arg) == "table" then
+		modalGembok.Visible = false; sedangCek = false
+		modalDenah.Visible = false
+		local mpd = gui:FindFirstChild("ModalPetaSektorDalam")
+		if mpd then mpd.Visible = false end
 		judulCat.Text = arg.judul or "Catatan"
 		isiCat.Text = arg.isi or ""
 		modalCatatan.Visible = true
 	elseif aksi == "tahap1_buka_gembok_pengawas" then
+		modalCatatan.Visible = false
+		modalDenah.Visible = false
+		local mpd = gui:FindFirstChild("ModalPetaSektorDalam")
+		if mpd then mpd.Visible = false end
 		kodeMasuk = ""; sedangCek = false
 		statusG.Text = "Masukkan 3 angka sesuai urutan pipa"; statusG.TextColor3 = Color3.fromRGB(186, 194, 202)
 		perbaruiLayarG()
+		perbaruiSkalaModalGembok()
 		modalGembok.Visible = true
 	elseif aksi == "tahap1_gembok_pengawas_salah" then
 		sedangCek = false; kodeMasuk = ""; perbaruiLayarG()
@@ -492,11 +729,25 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		mainkanSfx("rbxassetid://9119992790", 0.5, 1.15, false)
 	elseif aksi == "tahap1_info_geledah" and type(arg) == "string" then
 		tampilkanToast(arg)
+	elseif aksi == "tahap1_anim_token_laci" then
+		if type(arg) == "table" then
+			mainkanAnimasiTokenPojokKanan(arg.nominal, arg.pos)
+		else
+			mainkanAnimasiTokenPojokKanan(arg, nil)
+		end
 	elseif aksi == "tahap1_buka_denah" then
+		modalCatatan.Visible = false
+		modalGembok.Visible = false; sedangCek = false
+		local mpd = gui:FindFirstChild("ModalPetaSektorDalam")
+		if mpd then mpd.Visible = false end
 		modalDenah.Visible = true
 	elseif aksi == "tahap1_benturan_denah" then
 		-- Satu benturan logam berat jauh di belakang dinding (seperti sambungan gerbong di pos)
 		mainkanSfx("rbxassetid://9119992790", 0.68, 0.58, true)
+	elseif aksi == "tahap1_sembunyi_item_lokal" and type(arg) == "table" then
+		sembunyikanItemLokal(arg.model, arg.prompt)
+	elseif aksi == "tahap1_reset_item_lokal" then
+		pulihkanItemLokal((type(arg) == "table") and arg.model or nil)
 	elseif aksi == "tahap1_sfx" then
 		if arg == "ambil_item" then
 			mainkanSfx("rbxassetid://9119713951", 0.45, 1.25, false)
@@ -515,6 +766,9 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		elseif arg == "gen_nyala" then
 			mainkanSfx("rbxassetid://9119992790", 0.55, 0.72, false)
 			mainkanSfx("rbxassetid://9116604303", 0.45, 0.85, false)
+		elseif arg == "ledakan_gen" then
+			mainkanSfx("rbxassetid://9125404769", 0.78, 0.72, false)
+			mainkanSfx("rbxassetid://9116604303", 0.65, 1.48, false)
 		end
 	end
 end)
@@ -621,6 +875,8 @@ btnTutupSK.Activated:Connect(function() modalSoket.Visible = false end)
 
 -- 6. KONTROL KELUAR TEMPAT PERSEMBUNYIAN
 local sedangSembunyi = false
+local sembunyiBaseCF = nil
+local sembunyiTweenAktif = false
 local btnKeluarSembunyi = Instance.new("TextButton", gui)
 btnKeluarSembunyi.Name = "TombolKeluarSembunyi"
 btnKeluarSembunyi.AnchorPoint = Vector2.new(0.5, 1); btnKeluarSembunyi.Position = UDim2.new(0.5, 0, 1, -80)
@@ -762,6 +1018,19 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		local aktif = tonumber(arg.aktif) or 0
 		local relaiTerbuka = arg.relaiTerbuka == true
 		local relaiDiambil = arg.relaiDiambil == true
+		if type(arg.nyala) == "table" then
+			for iG = 1, 6 do
+				local nG = peta:FindFirstChild("NodeGen" .. iG)
+				if nG then
+					local sudah = (arg.nyala[iG] == true)
+					nG.BackgroundColor3 = sudah and Color3.fromRGB(58, 154, 82) or Color3.fromRGB(178, 126, 44)
+					local lblG = nG:FindFirstChildOfClass("TextLabel")
+					if lblG then
+						lblG.Text = sudah and ("✓" .. tostring(iG)) or ("⚡" .. tostring(iG))
+					end
+				end
+			end
+		end
 		local nB03 = peta:FindFirstChild("NodeBengkelB03")
 		local nB03D = petaD:FindFirstChild("NodeB03D")
 		if relaiDiambil then
@@ -781,27 +1050,61 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			if nB03D then nB03D.BackgroundColor3 = Color3.fromRGB(148, 56, 46); local l = nB03D:FindFirstChildOfClass("TextLabel"); if l then l.Text = "🔒🔧 B-03" end end
 		end
 	elseif aksi == "tahap1_buka_peta_sektor_dalam" then
+		modalCatatan.Visible = false
+		modalGembok.Visible = false; sedangCek = false
+		modalDenah.Visible = false
 		modalPetaDalam.Visible = true
 	elseif aksi == "tahap1_soket_kabel_selesai" then
 		modalSoket.Visible = false
 	elseif aksi == "tahap1_sembunyi_masuk" and type(arg) == "table" then
+		modalCatatan.Visible = false
+		modalGembok.Visible = false; sedangCek = false
+		modalDenah.Visible = false
+		modalPetaDalam.Visible = false
 		sedangSembunyi = true
-		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) end)
+		sembunyiBaseCF = (typeof(arg.lookCF) == "CFrame") and arg.lookCF or nil
+		sembunyiTweenAktif = false
+		if _G._AturSembunyiTasUI then _G._AturSembunyiTasUI("sembunyi_lemari", true) end
+		if _G._ConnSembunyiDesc then _G._ConnSembunyiDesc:Disconnect(); _G._ConnSembunyiDesc = nil end
+		_G._EfekSembunyiDisimpan = _G._EfekSembunyiDisimpan or {}
+		local function sembunyikanSatuDesc(bp)
+			if bp:IsA("BasePart") then
+				bp.LocalTransparencyModifier = 1
+			elseif bp:IsA("ParticleEmitter") or bp:IsA("Sparkles") or bp:IsA("Fire") or bp:IsA("Smoke") or bp:IsA("Beam") or bp:IsA("Trail") or bp:IsA("Light") then
+				if _G._EfekSembunyiDisimpan[bp] == nil then
+					_G._EfekSembunyiDisimpan[bp] = bp.Enabled
+				end
+				bp.Enabled = false
+				if bp:IsA("ParticleEmitter") then
+					pcall(function() bp:Clear() end)
+				end
+			end
+		end
 		local kar = Players.LocalPlayer.Character
 		if kar then
 			for _, bp in ipairs(kar:GetDescendants()) do
-				if bp:IsA("BasePart") then bp.LocalTransparencyModifier = 1 end
+				sembunyikanSatuDesc(bp)
 			end
+			_G._ConnSembunyiDesc = kar.DescendantAdded:Connect(function(bp)
+				if sedangSembunyi then
+					sembunyikanSatuDesc(bp)
+				end
+			end)
 		end
 		local cam = workspace.CurrentCamera
 		if cam and typeof(arg.lookCF) == "CFrame" then
 			cam.CameraType = Enum.CameraType.Scriptable
 			if typeof(arg.entryCF) == "CFrame" then
 				cam.CFrame = arg.entryCF
-				TweenService:Create(cam, TweenInfo.new(0.46, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				sembunyiTweenAktif = true
+				local twMasuk = TweenService:Create(cam, TweenInfo.new(0.46, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
 					CFrame = arg.lookCF,
 					FieldOfView = 64,
-				}):Play()
+				})
+				twMasuk.Completed:Connect(function()
+					sembunyiTweenAktif = false
+				end)
+				twMasuk:Play()
 			else
 				cam.CFrame = arg.lookCF
 				cam.FieldOfView = 64
@@ -819,11 +1122,22 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		btnKeluarSembunyi.Visible = false
 		if sedangSembunyi then
 			sedangSembunyi = false
+			sembunyiBaseCF = nil
+			sembunyiTweenAktif = false
 			local kar = Players.LocalPlayer.Character
 			local hum = kar and kar:FindFirstChildOfClass("Humanoid")
 			local cam = workspace.CurrentCamera
 			local selesaiKeluar = function()
-				pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, true) end)
+				if _G._AturSembunyiTasUI then _G._AturSembunyiTasUI("sembunyi_lemari", false) end
+				if _G._ConnSembunyiDesc then _G._ConnSembunyiDesc:Disconnect(); _G._ConnSembunyiDesc = nil end
+				if type(_G._EfekSembunyiDisimpan) == "table" then
+					for ef, wasOn in pairs(_G._EfekSembunyiDisimpan) do
+						if ef and ef.Parent then
+							pcall(function() ef.Enabled = wasOn end)
+						end
+					end
+					table.clear(_G._EfekSembunyiDisimpan)
+				end
 				if kar then
 					for _, bp in ipairs(kar:GetDescendants()) do
 						if bp:IsA("BasePart") then bp.LocalTransparencyModifier = 0 end
@@ -866,13 +1180,13 @@ local skillCheckMulai = 0
 local skillZoneStart = 180 -- derajat (awal zona Putih)
 local skillGreatEnd = 196  -- derajat (akhir zona Putih / awal zona Kuning)
 local skillZoneEnd = 242   -- derajat (akhir zona Kuning)
-local DURASI_PUTARAN_SC = 2.05 -- detik per 360 derajat (nyaman, tidak terlalu cepat)
+local DURASI_PUTARAN_SC = 1.38 -- detik per 360 derajat (lebih cepat dan menantang)
 local connSkill = nil
 
 local framePerbaikan = Instance.new("Frame", gui)
 framePerbaikan.Name = "BarPerbaikanGenerator"
-framePerbaikan.AnchorPoint = Vector2.new(0.5, 1); framePerbaikan.Position = UDim2.new(0.5, 0, 1, -138)
-framePerbaikan.Size = UDim2.fromOffset(330, 34); framePerbaikan.BackgroundColor3 = Color3.fromRGB(20, 22, 26)
+framePerbaikan.AnchorPoint = Vector2.new(0.5, 1); framePerbaikan.Position = UDim2.new(0.5, 0, 1, -104)
+framePerbaikan.Size = UDim2.fromOffset(320, 32); framePerbaikan.BackgroundColor3 = Color3.fromRGB(20, 22, 26)
 framePerbaikan.BorderSizePixel = 0; framePerbaikan.Visible = false; framePerbaikan.ZIndex = 74
 Instance.new("UICorner", framePerbaikan).CornerRadius = UDim.new(0, 8)
 local stPB = Instance.new("UIStroke", framePerbaikan); stPB.Color = Color3.fromRGB(205, 76, 32); stPB.Thickness = 1.8
@@ -890,28 +1204,36 @@ lblPerbaikan.Text = "PERBAIKAN · 0%"; lblPerbaikan.ZIndex = 76
 
 local btnBerhentiGen = Instance.new("TextButton", gui)
 btnBerhentiGen.Name = "TombolBerhentiGen"
-btnBerhentiGen.AnchorPoint = Vector2.new(0.5, 1); btnBerhentiGen.Position = UDim2.new(0.5, 0, 1, -98)
-btnBerhentiGen.Size = UDim2.fromOffset(170, 30); btnBerhentiGen.BackgroundColor3 = Color3.fromRGB(36, 40, 48)
+btnBerhentiGen.AnchorPoint = Vector2.new(0.5, 1); btnBerhentiGen.Position = UDim2.new(0.5, 0, 1, -68)
+btnBerhentiGen.Size = UDim2.fromOffset(164, 28); btnBerhentiGen.BackgroundColor3 = Color3.fromRGB(36, 40, 48)
 btnBerhentiGen.Font = Enum.Font.GothamBold; btnBerhentiGen.TextSize = 12; btnBerhentiGen.TextColor3 = Color3.fromRGB(240, 240, 240)
 btnBerhentiGen.Text = "Berhenti [F]"; btnBerhentiGen.Visible = false; btnBerhentiGen.ZIndex = 76
 Instance.new("UICorner", btnBerhentiGen).CornerRadius = UDim.new(0, 7)
 local stBtnStop = Instance.new("UIStroke", btnBerhentiGen); stBtnStop.Color = Color3.fromRGB(110, 118, 130); stBtnStop.Thickness = 1
 
--- Lingkaran Skill Check Bulat Sempurna (Cincin + Busur Kuning/Putih Melengkung Mengikuti Lingkaran!)
-local DIAL_SIZE = 168
-local RING_RADIUS = 72
-local RING_THICK = 12
+-- Lingkaran Skill Check Bulat Minimalis (Cincin Abu Bersih + Busur Kuning/Putih + Jarum Merah + Tombol KLIK & Spasi)
+local DIAL_SIZE = 176
+local RING_RADIUS = 74
+local RING_THICK = 10
+
+local btnTapLayarSC = Instance.new("TextButton", gui)
+btnTapLayarSC.Name = "TapLayarSkillCheck"
+btnTapLayarSC.Size = UDim2.fromScale(1, 1)
+btnTapLayarSC.Position = UDim2.fromScale(0, 0)
+btnTapLayarSC.BackgroundTransparency = 1
+btnTapLayarSC.Text = ""
+btnTapLayarSC.AutoButtonColor = false
+btnTapLayarSC.Visible = false
+btnTapLayarSC.ZIndex = 72
 
 local skillFrame = Instance.new("TextButton", gui)
 skillFrame.Name = "SkillCheckDial"
-skillFrame.AnchorPoint = Vector2.new(0.5, 0.5); skillFrame.Position = UDim2.fromScale(0.5, 0.44)
-skillFrame.Size = UDim2.fromOffset(DIAL_SIZE, DIAL_SIZE); skillFrame.BackgroundColor3 = Color3.fromRGB(14, 16, 20)
-skillFrame.BackgroundTransparency = 0.22; skillFrame.Text = ""; skillFrame.AutoButtonColor = false
+skillFrame.AnchorPoint = Vector2.new(0.5, 0.5); skillFrame.Position = UDim2.fromScale(0.5, 0.34)
+skillFrame.Size = UDim2.fromOffset(DIAL_SIZE, DIAL_SIZE)
+skillFrame.BackgroundTransparency = 1; skillFrame.Text = ""; skillFrame.AutoButtonColor = false
 skillFrame.Visible = false; skillFrame.ZIndex = 78
-Instance.new("UICorner", skillFrame).CornerRadius = UDim.new(1, 0)
-local stSCOuter = Instance.new("UIStroke", skillFrame); stSCOuter.Color = Color3.fromRGB(186, 194, 206); stSCOuter.Thickness = 2
 
--- Jalur cincin gelap tempat busur Putih & Kuning menempel sempurna
+-- Jalur cincin gelap bersih tanpa kotak/lingkaran luar tambahan
 local ringTrack = Instance.new("Frame", skillFrame)
 ringTrack.Name = "RingTrack"
 ringTrack.AnchorPoint = Vector2.new(0.5, 0.5); ringTrack.Position = UDim2.fromScale(0.5, 0.5)
@@ -919,9 +1241,9 @@ ringTrack.Size = UDim2.fromOffset(RING_RADIUS * 2, RING_RADIUS * 2)
 ringTrack.BackgroundTransparency = 1; ringTrack.ZIndex = 79
 Instance.new("UICorner", ringTrack).CornerRadius = UDim.new(1, 0)
 local stTrack = Instance.new("UIStroke", ringTrack)
-stTrack.Color = Color3.fromRGB(44, 48, 56); stTrack.Thickness = RING_THICK
+stTrack.Color = Color3.fromRGB(62, 64, 70); stTrack.Thickness = RING_THICK
 
--- Wadah busur melengkung (dibangun dari segmen rapat setiap 1.5° agar 100% bulat mulus mengikuti cincin!)
+-- Wadah busur melengkung (segmen rapat setiap 0.8° agar benar-benar mulus mengikuti cincin)
 local zonaMarker = Instance.new("Frame", skillFrame)
 zonaMarker.Name = "ZonaArcRoot"
 zonaMarker.AnchorPoint = Vector2.new(0.5, 0.5); zonaMarker.Position = UDim2.fromScale(0.5, 0.5)
@@ -929,21 +1251,20 @@ zonaMarker.Size = UDim2.fromOffset(DIAL_SIZE, DIAL_SIZE); zonaMarker.BackgroundT
 
 local function bangunBusurMelengkung(mulaiDeg, akhirDeg, warna, zIdx)
 	local cx, cy = DIAL_SIZE * 0.5, DIAL_SIZE * 0.5
-	local step = 1.5
+	local step = 0.8
 	local deg = mulaiDeg
 	while deg <= akhirDeg do
 		local rad = math.rad(deg)
 		local seg = Instance.new("Frame", zonaMarker)
 		seg.AnchorPoint = Vector2.new(0.5, 0.5)
 		seg.Position = UDim2.fromOffset(cx + RING_RADIUS * math.sin(rad), cy - RING_RADIUS * math.cos(rad))
-		seg.Size = UDim2.fromOffset(5, RING_THICK)
+		seg.Size = UDim2.fromOffset(3.5, RING_THICK)
 		seg.Rotation = deg
 		seg.BackgroundColor3 = warna
 		seg.BorderSizePixel = 0
 		seg.ZIndex = zIdx
 		deg += step
 	end
-	-- Tutup ujung melingkar halus pada pangkal dan ujung busur
 	for _, endDeg in ipairs({ mulaiDeg, akhirDeg }) do
 		local rad = math.rad(endDeg)
 		local cap = Instance.new("Frame", zonaMarker)
@@ -957,24 +1278,65 @@ local function bangunBusurMelengkung(mulaiDeg, akhirDeg, warna, zIdx)
 	end
 end
 
--- Busur relasi lokal [0° .. 62°]: [0°..16°] = PUTIH (Sempurna +12%), [16°..62°] = KUNING (Tepat +5%)
-local GREAT_SPAN_DEG = 16
-local TOTAL_ZONE_DEG = 62
-bangunBusurMelengkung(GREAT_SPAN_DEG, TOTAL_ZONE_DEG, Color3.fromRGB(250, 212, 72), 80)
-bangunBusurMelengkung(0, GREAT_SPAN_DEG, Color3.fromRGB(255, 255, 255), 81)
+-- Busur relasi lokal [0° .. 54°]: [0°..14°] = PUTIH (Sempurna +12%), [14°..54°] = KUNING (Tepat +5%)
+local GREAT_SPAN_DEG = 14
+local TOTAL_ZONE_DEG = 54
+bangunBusurMelengkung(GREAT_SPAN_DEG, TOTAL_ZONE_DEG, Color3.fromRGB(252, 214, 62), 80)
+bangunBusurMelengkung(0, GREAT_SPAN_DEG, Color3.fromRGB(255, 255, 255), 85)
 
-local lblSC = Instance.new("TextLabel", skillFrame)
-lblSC.Size = UDim2.fromScale(0.76, 0.34); lblSC.Position = UDim2.fromScale(0.12, 0.33)
-lblSC.BackgroundTransparency = 1; lblSC.Font = Enum.Font.GothamBlack; lblSC.TextSize = 13
-lblSC.TextColor3 = Color3.fromRGB(252, 242, 200); lblSC.TextStrokeTransparency = 0.5
-lblSC.Text = "SPASI\n/ KLIK"; lblSC.ZIndex = 82
+-- Jarum merah beroutline putih tipis yang memancar dari tengah ikon spasi tepat menyentuh cincin
+local jarumPivot = Instance.new("Frame", skillFrame)
+jarumPivot.Name = "JarumPivot"
+jarumPivot.AnchorPoint = Vector2.new(0.5, 0.5); jarumPivot.Position = UDim2.fromScale(0.5, 0.5)
+jarumPivot.Size = UDim2.fromOffset(DIAL_SIZE, DIAL_SIZE); jarumPivot.BackgroundTransparency = 1; jarumPivot.ZIndex = 82
+local jarum = Instance.new("Frame", jarumPivot)
+jarum.Name = "Jarum"
+jarum.AnchorPoint = Vector2.new(0.5, 1); jarum.Position = UDim2.fromOffset(DIAL_SIZE * 0.5, DIAL_SIZE * 0.5)
+jarum.Size = UDim2.fromOffset(4, RING_RADIUS); jarum.BackgroundColor3 = Color3.fromRGB(240, 62, 62); jarum.BorderSizePixel = 0; jarum.ZIndex = 83
+Instance.new("UICorner", jarum).CornerRadius = UDim.new(1, 0)
+local stJarum = Instance.new("UIStroke", jarum); stJarum.Color = Color3.fromRGB(255, 255, 255); stJarum.Thickness = 1.4
+
+-- Ikon tengah: Tulisan "KLIK" di atas kotak tombol Spasi [ ⊔ ] menutupi pangkal jarum
+local wadahTengahSC = Instance.new("Frame", skillFrame)
+wadahTengahSC.Name = "WadahTengah"
+wadahTengahSC.AnchorPoint = Vector2.new(0.5, 0.5); wadahTengahSC.Position = UDim2.fromScale(0.5, 0.5)
+wadahTengahSC.Size = UDim2.fromOffset(96, 62); wadahTengahSC.BackgroundTransparency = 1; wadahTengahSC.ZIndex = 88
+
+local lblSC = Instance.new("TextLabel", wadahTengahSC)
+lblSC.Name = "LabelKlik"
+lblSC.AnchorPoint = Vector2.new(0.5, 0); lblSC.Position = UDim2.new(0.5, 0, 0, 0)
+lblSC.Size = UDim2.fromOffset(96, 24)
+lblSC.BackgroundTransparency = 1; lblSC.Font = Enum.Font.GothamBlack; lblSC.TextSize = 20
+lblSC.TextColor3 = Color3.fromRGB(255, 255, 255); lblSC.TextStrokeColor3 = Color3.fromRGB(8, 10, 14); lblSC.TextStrokeTransparency = 0.25
+lblSC.Text = "KLIK"; lblSC.ZIndex = 89
+
+local keycapSpasi = Instance.new("Frame", wadahTengahSC)
+keycapSpasi.Name = "KeycapSpasi"
+keycapSpasi.AnchorPoint = Vector2.new(0.5, 0); keycapSpasi.Position = UDim2.new(0.5, 0, 0, 29)
+keycapSpasi.Size = UDim2.fromOffset(66, 25); keycapSpasi.BackgroundColor3 = Color3.fromRGB(28, 30, 34)
+keycapSpasi.BackgroundTransparency = 0.04; keycapSpasi.BorderSizePixel = 0; keycapSpasi.ZIndex = 89
+Instance.new("UICorner", keycapSpasi).CornerRadius = UDim.new(0, 5)
+local stKeycap = Instance.new("UIStroke", keycapSpasi)
+stKeycap.Color = Color3.fromRGB(244, 245, 248); stKeycap.Thickness = 2
+
+-- Simbol bar spasi [ ⊔ ] di tengah keycap
+local ikonSpasiBawah = Instance.new("Frame", keycapSpasi)
+ikonSpasiBawah.AnchorPoint = Vector2.new(0.5, 1); ikonSpasiBawah.Position = UDim2.new(0.5, 0, 1, -6)
+ikonSpasiBawah.Size = UDim2.fromOffset(38, 2); ikonSpasiBawah.BackgroundColor3 = Color3.fromRGB(238, 240, 244)
+ikonSpasiBawah.BorderSizePixel = 0; ikonSpasiBawah.ZIndex = 90
+for _, side in ipairs({ -18, 18 }) do
+	local tick = Instance.new("Frame", keycapSpasi)
+	tick.AnchorPoint = Vector2.new(0.5, 1); tick.Position = UDim2.new(0.5, side, 1, -6)
+	tick.Size = UDim2.fromOffset(2, 6); tick.BackgroundColor3 = Color3.fromRGB(238, 240, 244)
+	tick.BorderSizePixel = 0; tick.ZIndex = 90
+end
 
 local lblHasilSC = Instance.new("TextLabel", gui)
 lblHasilSC.Name = "FeedbackSkillCheck"
-lblHasilSC.AnchorPoint = Vector2.new(0.5, 0.5); lblHasilSC.Position = UDim2.fromScale(0.5, 0.30)
+lblHasilSC.AnchorPoint = Vector2.new(0.5, 0.5); lblHasilSC.Position = UDim2.fromScale(0.5, 0.14)
 lblHasilSC.Size = UDim2.fromOffset(260, 34); lblHasilSC.BackgroundTransparency = 1
 lblHasilSC.Font = Enum.Font.GothamBlack; lblHasilSC.TextSize = 19; lblHasilSC.TextStrokeTransparency = 0.25
-lblHasilSC.Text = ""; lblHasilSC.Visible = false; lblHasilSC.ZIndex = 86
+lblHasilSC.Text = ""; lblHasilSC.Visible = false; lblHasilSC.ZIndex = 92
 local hasilSeq = 0
 local function tampilkanHasilSC(teks, col)
 	hasilSeq += 1
@@ -987,27 +1349,18 @@ local function tampilkanHasilSC(teks, col)
 	end)
 end
 
--- Jarum penunjuk merah yang tepat memotong lintasan cincin Putih & Kuning
-local jarumPivot = Instance.new("Frame", skillFrame)
-jarumPivot.AnchorPoint = Vector2.new(0.5, 0.5); jarumPivot.Position = UDim2.fromScale(0.5, 0.5)
-jarumPivot.Size = UDim2.fromOffset(DIAL_SIZE, DIAL_SIZE); jarumPivot.BackgroundTransparency = 1; jarumPivot.ZIndex = 83
-local jarum = Instance.new("Frame", jarumPivot)
-jarum.AnchorPoint = Vector2.new(0.5, 1); jarum.Position = UDim2.fromOffset(DIAL_SIZE * 0.5, DIAL_SIZE * 0.5 - 18)
-jarum.Size = UDim2.fromOffset(4, RING_RADIUS - 8); jarum.BackgroundColor3 = Color3.fromRGB(255, 68, 56); jarum.BorderSizePixel = 0; jarum.ZIndex = 84
-Instance.new("UICorner", jarum).CornerRadius = UDim.new(1, 0)
-local stJarum = Instance.new("UIStroke", jarum); stJarum.Color = Color3.fromRGB(255, 220, 210); stJarum.Thickness = 0.8
-
 local function selesaikanSkillCheck(hasil)
 	if not skillCheckAktif then return end
 	skillCheckAktif = false
 	skillFrame.Visible = false
+	btnTapLayarSC.Visible = false
 	if connSkill then connSkill:Disconnect(); connSkill = nil end
 	if hasil == "great" then
 		tampilkanHasilSC("SEMPURNA! +12%", Color3.fromRGB(255, 255, 255))
 	elseif hasil == "good" then
 		tampilkanHasilSC("TEPAT! +5%", Color3.fromRGB(252, 224, 94))
 	else
-		tampilkanHasilSC("MELESET! -12%", Color3.fromRGB(255, 88, 76))
+		tampilkanHasilSC("MELESET! KORSLET 0%", Color3.fromRGB(255, 88, 76))
 	end
 	if genAktif then
 		remoteCerita:FireServer("hasil_skillcheck_gen", { gen = genAktif, hasil = hasil })
@@ -1017,16 +1370,26 @@ end
 local function tekanSkillCheck()
 	if not skillCheckAktif then return end
 	local deg = jarumPivot.Rotation
-	-- Toleransi tipis ±2.5° agar klik di tepi busur terasa adil dan akurat
-	if deg >= (skillZoneStart - 2.5) and deg <= (skillGreatEnd + 1.5) then
+	-- Toleransi tipis ±1.5° agar klik di tepi busur terasa adil dan menantang
+	if deg >= (skillZoneStart - 1.5) and deg <= (skillGreatEnd + 1.0) then
 		selesaikanSkillCheck("great")
-	elseif deg > (skillGreatEnd + 1.5) and deg <= (skillZoneEnd + 2.5) then
+	elseif deg > (skillGreatEnd + 1.0) and deg <= (skillZoneEnd + 1.5) then
 		selesaikanSkillCheck("good")
 	else
 		selesaikanSkillCheck("miss")
 	end
 end
 
+local function tanganiInputTap(inp)
+	if not skillCheckAktif then return end
+	if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
+		tekanSkillCheck()
+	end
+end
+
+btnTapLayarSC.InputBegan:Connect(tanganiInputTap)
+btnTapLayarSC.Activated:Connect(tekanSkillCheck)
+skillFrame.InputBegan:Connect(tanganiInputTap)
 skillFrame.Activated:Connect(tekanSkillCheck)
 btnBerhentiGen.Activated:Connect(function()
 	if genAktif then remoteCerita:FireServer("berhenti_perbaiki_gen") end
@@ -1034,7 +1397,7 @@ end)
 
 UserInputService.InputBegan:Connect(function(inp, gp)
 	if gp then return end
-	if skillCheckAktif and inp.KeyCode == Enum.KeyCode.Space then
+	if skillCheckAktif and (inp.KeyCode == Enum.KeyCode.Space or inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1) then
 		tekanSkillCheck()
 	elseif genAktif and (inp.KeyCode == Enum.KeyCode.F or inp.KeyCode == Enum.KeyCode.Escape) then
 		remoteCerita:FireServer("berhenti_perbaiki_gen")
@@ -1044,11 +1407,11 @@ end)
 local function mulaiLoopSkillCheck()
 	task.spawn(function()
 		while genAktif do
-			task.wait(2.6 + math.random() * 1.0)
+			task.wait(2.1 + math.random() * 0.9)
 			if not genAktif or skillCheckAktif then break end
 			-- Bunyi peringatan sebelum jarum berputar
 			mainkanSfx("rbxassetid://9119713951", 0.52, 1.65, false)
-			task.wait(0.55)
+			task.wait(0.42)
 			if not genAktif then break end
 
 			local startDeg = math.random(95, 260)
@@ -1058,6 +1421,7 @@ local function mulaiLoopSkillCheck()
 			skillZoneEnd = startDeg + TOTAL_ZONE_DEG
 			skillCheckAktif = true
 			jarumPivot.Rotation = 0
+			btnTapLayarSC.Visible = true
 			skillFrame.Visible = true
 			skillCheckMulai = os.clock()
 
@@ -1066,6 +1430,7 @@ local function mulaiLoopSkillCheck()
 				if not skillCheckAktif or not genAktif then
 					if connSkill then connSkill:Disconnect(); connSkill = nil end
 					skillFrame.Visible = false
+					btnTapLayarSC.Visible = false
 					return
 				end
 				local deg = ((os.clock() - skillCheckMulai) / DURASI_PUTARAN_SC) * 360
@@ -1094,6 +1459,46 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			fillPerbaikan.Size = UDim2.fromScale(p / 100, 1)
 			lblPerbaikan.Text = string.format("PERBAIKAN GEN %d · %d%%", genAktif, math.floor(p))
 		end
+	elseif aksi == "tahap1_gen_ledakan" and type(arg) == "table" then
+		genAktif = nil
+		skillCheckAktif = false
+		if connSkill then connSkill:Disconnect(); connSkill = nil end
+		framePerbaikan.Visible = false
+		btnBerhentiGen.Visible = false
+		skillFrame.Visible = false
+		btnTapLayarSC.Visible = false
+		local kar = pemain.Character
+		local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+		local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+		if hrp and hum and hum.Health > 0 then
+			local pushDir = -hrp.CFrame.LookVector
+			if typeof(arg.origin) == "Vector3" then
+				local away = Vector3.new(hrp.Position.X - arg.origin.X, 0, hrp.Position.Z - arg.origin.Z)
+				if away.Magnitude > 0.08 then
+					pushDir = away.Unit
+				end
+			else
+				pushDir = Vector3.new(pushDir.X, 0, pushDir.Z)
+				if pushDir.Magnitude > 0.01 then pushDir = pushDir.Unit else pushDir = Vector3.new(0, 0, 1) end
+			end
+			hum.WalkSpeed = 16
+			hum.JumpPower = 50
+			hum.JumpHeight = 7.2
+			hum.PlatformStand = true
+			hrp.AssemblyLinearVelocity = pushDir * 18 + Vector3.new(0, 11.5, 0)
+			task.delay(0.28, function()
+				if hum and hum.Parent then
+					hum.PlatformStand = false
+				end
+				if hrp and hrp.Parent then
+					hrp.AssemblyLinearVelocity = Vector3.new(
+						hrp.AssemblyLinearVelocity.X * 0.28,
+						hrp.AssemblyLinearVelocity.Y,
+						hrp.AssemblyLinearVelocity.Z * 0.28
+					)
+				end
+			end)
+		end
 	elseif aksi == "tahap1_gen_berhenti" or aksi == "reset_state_bab_admin" or aksi == "bab9_kembali_lobi" then
 		genAktif = nil
 		skillCheckAktif = false
@@ -1101,6 +1506,7 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		framePerbaikan.Visible = false
 		btnBerhentiGen.Visible = false
 		skillFrame.Visible = false
+		btnTapLayarSC.Visible = false
 	elseif aksi == "tahap1_dapat_denah" then
 		tampilkanToast("Denah Labirin masuk ke tas! Klik Tool DenahLabirin atau tekan [M] kapan saja.")
 	end
@@ -1116,18 +1522,43 @@ local function hubungkanToolDenah(inst)
 	end
 end
 
+local function cekTutupModalDenahJikaHilang()
+	if not modalDenah.Visible then return end
+	local bpNow = pemain:FindFirstChildOfClass("Backpack")
+	local karNow = pemain.Character
+	local masihAda = (bpNow and bpNow:FindFirstChild("DenahLabirin")) or (karNow and karNow:FindFirstChild("DenahLabirin"))
+	if not masihAda then
+		modalDenah.Visible = false
+	end
+end
+
 local function pantauTasDenah(kar)
 	if kar then
 		for _, ch in ipairs(kar:GetChildren()) do hubungkanToolDenah(ch) end
 		kar.ChildAdded:Connect(hubungkanToolDenah)
+		kar.ChildRemoved:Connect(function(ch)
+			if ch and ch.Name == "DenahLabirin" then
+				task.defer(cekTutupModalDenahJikaHilang)
+			end
+		end)
 	end
 end
 
-local bp = pemain:WaitForChild("Backpack", 10)
-if bp then
-	for _, ch in ipairs(bp:GetChildren()) do hubungkanToolDenah(ch) end
-	bp.ChildAdded:Connect(hubungkanToolDenah)
+local function pantauBackpackDenah(bpObj)
+	if not (bpObj and bpObj:IsA("Backpack")) then return end
+	for _, ch in ipairs(bpObj:GetChildren()) do hubungkanToolDenah(ch) end
+	bpObj.ChildAdded:Connect(hubungkanToolDenah)
+	bpObj.ChildRemoved:Connect(function(ch)
+		if ch and ch.Name == "DenahLabirin" then
+			task.defer(cekTutupModalDenahJikaHilang)
+		end
+	end)
 end
+local bpAwal = pemain:FindFirstChildOfClass("Backpack") or pemain:WaitForChild("Backpack", 10)
+if bpAwal then pantauBackpackDenah(bpAwal) end
+pemain.ChildAdded:Connect(function(ch)
+	if ch:IsA("Backpack") then pantauBackpackDenah(ch) end
+end)
 if pemain.Character then pantauTasDenah(pemain.Character) end
 pemain.CharacterAdded:Connect(pantauTasDenah)
 
@@ -1142,7 +1573,8 @@ UserInputService.InputBegan:Connect(function(inp, gp)
 		return
 	end
 	if not gp and inp.KeyCode == Enum.KeyCode.M then
-		local punya = (bp and bp:FindFirstChild("DenahLabirin")) or (pemain.Character and pemain.Character:FindFirstChild("DenahLabirin"))
+		local bpNow = pemain:FindFirstChildOfClass("Backpack")
+		local punya = (bpNow and bpNow:FindFirstChild("DenahLabirin")) or (pemain.Character and pemain.Character:FindFirstChild("DenahLabirin"))
 		if punya then
 			modalDenah.Visible = not modalDenah.Visible
 		end
@@ -1160,42 +1592,6 @@ local nextScanArusAt = 0
 local lastCeburAt = 0
 local sedangTerpeleset = false
 local lastTerpelesetAt = 0
-
-local PESAN_TERPELESET = "Kepleset!"
-
--- Teks melayang bersih TANPA kartu/kotak/gelembung khusus saat terpeleset
-local lblKepleset = Instance.new("TextLabel", gui)
-lblKepleset.Name = "TeksKeplesetPolos"
-lblKepleset.AnchorPoint = Vector2.new(0.5, 1)
-lblKepleset.Position = UDim2.new(0.5, 0, 1, -112)
-lblKepleset.Size = UDim2.fromOffset(320, 38)
-lblKepleset.BackgroundTransparency = 1
-lblKepleset.Font = Enum.Font.GothamBold
-lblKepleset.TextSize = 22
-lblKepleset.TextColor3 = Color3.fromRGB(248, 246, 240)
-lblKepleset.TextStrokeColor3 = Color3.fromRGB(6, 8, 12)
-lblKepleset.TextStrokeTransparency = 1
-lblKepleset.TextTransparency = 1
-lblKepleset.Text = PESAN_TERPELESET
-lblKepleset.ZIndex = 88
-local stKepleset = Instance.new("UIStroke", lblKepleset)
-stKepleset.Color = Color3.fromRGB(6, 8, 12)
-stKepleset.Thickness = 1.6
-stKepleset.Transparency = 1
-local seqKepleset = 0
-
-local function tampilkanTeksKepleset()
-	seqKepleset += 1
-	local cur = seqKepleset
-	lblKepleset.Text = PESAN_TERPELESET
-	TweenService:Create(lblKepleset, TweenInfo.new(0.18), { TextTransparency = 0, TextStrokeTransparency = 0.25 }):Play()
-	TweenService:Create(stKepleset, TweenInfo.new(0.18), { Transparency = 0.15 }):Play()
-	task.delay(1.45, function()
-		if seqKepleset ~= cur then return end
-		TweenService:Create(lblKepleset, TweenInfo.new(0.32), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-		TweenService:Create(stKepleset, TweenInfo.new(0.32), { Transparency = 1 }):Play()
-	end)
-end
 
 local function picuTerpelesetGenangan(kar, hum, hrp)
 	if sedangTerpeleset then return end
@@ -1236,13 +1632,13 @@ local function picuTerpelesetGenangan(kar, hum, hrp)
 	Debris:AddItem(splashPart, 1.1)
 
 	-- Fisika terpeleset seru (kaki terangkat + tubuh tergelincir jatuh ke belakang)
+	pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true) end)
 	hum.PlatformStand = true
 	pcall(function() hum:ChangeState(Enum.HumanoidStateType.FallingDown) end)
 	hrp.AssemblyLinearVelocity = arahLuncur * 18.5 + Vector3.new(0, 10.5, 0)
 	local sumbuPutar = hrp.CFrame.RightVector
 	hrp.AssemblyAngularVelocity = sumbuPutar * 9.5 + Vector3.new(0, (math.random() < 0.5 and -2.6 or 2.6), 0)
 
-	tampilkanTeksKepleset()
 
 	-- Guncangan singkat kamera biar terasa keplesetnya
 	task.spawn(function()
@@ -1268,6 +1664,7 @@ local function picuTerpelesetGenangan(kar, hum, hrp)
 			end
 			hum.PlatformStand = false
 			pcall(function() hum:ChangeState(Enum.HumanoidStateType.GettingUp) end)
+			pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) end)
 		end
 		sedangTerpeleset = false
 	end)
@@ -1307,9 +1704,36 @@ local function aturDoronganArusKarakter(hrp, aktif, targetVZ)
 	end
 end
 
+local function kunciAntiJatuhHumanoid(kar)
+	if not kar then return end
+	local hum = kar:FindFirstChildOfClass("Humanoid") or kar:WaitForChild("Humanoid", 5)
+	if hum and not sedangTerpeleset then
+		pcall(function()
+			hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+			hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+		end)
+	end
+end
+if pemain.Character then
+	task.spawn(kunciAntiJatuhHumanoid, pemain.Character)
+end
+pemain.CharacterAdded:Connect(function(karBaru)
+	sedangTerpeleset = false
+	task.spawn(kunciAntiJatuhHumanoid, karBaru)
+end)
+
 RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
 	local kar = pemain.Character
+	local humLoop = kar and kar:FindFirstChildOfClass("Humanoid")
+	if humLoop and not sedangTerpeleset then
+		if humLoop:GetStateEnabled(Enum.HumanoidStateType.FallingDown) then
+			pcall(function() humLoop:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) end)
+		end
+		if humLoop:GetStateEnabled(Enum.HumanoidStateType.Ragdoll) then
+			pcall(function() humLoop:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false) end)
+		end
+	end
 	local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 	if not hrp or hrp.Position.Y > 2 then
 		aturDoronganArusKarakter(hrp, false)
@@ -1360,6 +1784,7 @@ RunService.Heartbeat:Connect(function(dt)
 		-- Khusus di ujung aliran air (muara utara: relP.Z <= -28.0), saat pemain LARI (WalkSpeed > 13.5) arus bisa dilawan agar tidak tersangkut di jeruji ujung.
 		local relP = hrp.Position - o
 		local dalamKanal = (not sedangSembunyi)
+			and (pemain:GetAttribute("SprintTakTerbatas") ~= true)
 			and (not hrp.Anchored)
 			and math.abs(relP.X) < 5.05
 			and relP.Z >= -50.0 and relP.Z <= 162.5
@@ -1676,6 +2101,142 @@ local function hentikanJumpscareBegu(pulihkanKamera)
 	end
 end
 
+-- BLOK ZONA ANTI-MUNDUR SAAT KEJARAN B-03 (per-pemain agar aman untuk Mabar & anti gocek-gocek!)
+local blokAntiMundurPart = nil
+local connBlokAntiMundur = nil
+
+local function hapusBlokAntiMundurKejar()
+	if connBlokAntiMundur then
+		connBlokAntiMundur:Disconnect()
+		connBlokAntiMundur = nil
+	end
+	if blokAntiMundurPart and blokAntiMundurPart.Parent then
+		blokAntiMundurPart:Destroy()
+	end
+	blokAntiMundurPart = nil
+end
+
+local function mulaiBlokAntiMundurKejar(wps, floorYRef, batasMulutZ, batasSafeZ, corridorCenterX)
+	hapusBlokAntiMundurKejar()
+	if type(wps) ~= "table" or #wps < 2 then return end
+
+	-- Hitung panjang kumulatif tiap segmen jalur 1 arah
+	local segLen = {}
+	local cumDist = { 0 }
+	local totalLen = 0
+	for i = 1, #wps - 1 do
+		local a = Vector3.new(wps[i].X, 0, wps[i].Z)
+		local b = Vector3.new(wps[i + 1].X, 0, wps[i + 1].Z)
+		local d = (b - a).Magnitude
+		segLen[i] = d
+		totalLen += d
+		cumDist[i + 1] = totalLen
+	end
+	if totalLen < 5 then return end
+
+	local function proyeksiJarakMaju(pos3)
+		local pXZ = Vector3.new(pos3.X, 0, pos3.Z)
+		local bestDistSq = 1e18
+		local bestProg = 0
+		for i = 1, #wps - 1 do
+			local a = Vector3.new(wps[i].X, 0, wps[i].Z)
+			local b = Vector3.new(wps[i + 1].X, 0, wps[i + 1].Z)
+			local ab = b - a
+			local lSq = ab:Dot(ab)
+			local t = (lSq > 1e-4) and math.clamp((pXZ - a):Dot(ab) / lSq, 0, 1) or 0
+			local proj = a + ab * t
+			local dSq = (pXZ - proj):Dot(pXZ - proj)
+			if dSq < bestDistSq then
+				bestDistSq = dSq
+				bestProg = cumDist[i] + segLen[i] * t
+			end
+		end
+		return bestProg
+	end
+
+	local function titikDanArahPadaJarak(distTarget)
+		local d = math.clamp(distTarget, 0, totalLen)
+		for i = 1, #wps - 1 do
+			if d <= cumDist[i + 1] or i == #wps - 1 then
+				local l = math.max(segLen[i], 0.001)
+				local t = math.clamp((d - cumDist[i]) / l, 0, 1)
+				local a = wps[i]
+				local b = wps[i + 1]
+				local pos = a:Lerp(b, t)
+				local dir = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+				if dir.Magnitude < 0.001 then dir = Vector3.new(0, 0, 1) else dir = dir.Unit end
+				return pos, dir
+			end
+		end
+		return wps[1], Vector3.new(0, 0, 1)
+	end
+
+	local part = Instance.new("Part")
+	part.Name = "BlokAntiMundurKejar"
+	part.Size = Vector3.new(44, 28, 3.0)
+	part.Anchored = true
+	part.CanCollide = true
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Transparency = 1
+	part.CastShadow = false
+	part.Parent = workspace
+	blokAntiMundurPart = part
+
+	local baseY = (tonumber(floorYRef) or -20.2) + 10.5
+	local maxJarakMaju = -1
+	local corridorX = tonumber(corridorCenterX) or wps[#wps].X
+	local sudahMasukLorong = false
+	local sudahSelamatSumur = false
+
+	connBlokAntiMundur = RunService.Heartbeat:Connect(function()
+		if pemain:GetAttribute("DalamRombongan") ~= true then
+			hapusBlokAntiMundurKejar()
+			return
+		end
+		local kar = pemain.Character
+		local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
+		local hum = kar and kar:FindFirstChildOfClass("Humanoid")
+		if not (hrp and hum and hum.Health > 0) then return end
+
+		-- Hapus blok jika pemain sudah memanjat sumur naik ke Menara Sinyal
+		if hrp.Position.Y > -5.5 then
+			hapusBlokAntiMundurKejar()
+			return
+		end
+
+		if batasMulutZ and hrp.Position.Z >= (batasMulutZ + 2.5) then
+			sudahMasukLorong = true
+		end
+		if batasSafeZ and hrp.Position.Z >= batasSafeZ then
+			sudahSelamatSumur = true
+		end
+
+		-- Jika pemain ini sudah selamat di ujung lorong sumur: boleh menunggu teman di area sumur, tapi TERKUNCI tidak bisa jalan mundur lagi ke lorong!
+		if sudahSelamatSumur and batasSafeZ then
+			part.CFrame = CFrame.new(corridorX, baseY, batasSafeZ - 1.5)
+			return
+		end
+
+		local prog = proyeksiJarakMaju(hrp.Position)
+		if maxJarakMaju < 0 or prog > maxJarakMaju then
+			maxJarakMaju = prog
+		end
+		-- Tempatkan dinding penghalang tak terlihat 5.2 stud di belakang titik terjauh pemain (tidak bisa mundur / gocek!)
+		local batasBelakang = math.max(0, maxJarakMaju - 5.2)
+		local pt, dir = titikDanArahPadaJarak(batasBelakang)
+		if sudahMasukLorong and batasMulutZ and pt.Z < (batasMulutZ - 1.5) then
+			-- Sekali masuk lorong, langsung kunci di mulut lorong agar tidak bisa balik lagi ke Aula
+			part.CFrame = CFrame.new(corridorX, baseY, batasMulutZ - 1.5)
+		elseif batasMulutZ and pt.Z >= (batasMulutZ - 3.0) then
+			-- Di dalam lorong batu bata, bentangkan rata selebar kedua sisi trotoar agar sisi kanan maupun kiri tertutup rapat
+			part.CFrame = CFrame.new(corridorX, baseY, pt.Z)
+		else
+			part.CFrame = CFrame.lookAt(Vector3.new(pt.X, baseY, pt.Z), Vector3.new(pt.X + dir.X * 5, baseY, pt.Z + dir.Z * 5))
+		end
+	end)
+end
+
 local function hentikanAnimBeguClient()
 	if stopAnimBegu then
 		pcall(stopAnimBegu)
@@ -1851,6 +2412,7 @@ local function onBeguFootstep(mode, kakiSide)
 	local kar = pemain.Character
 	local hrp = kar and kar:FindFirstChild("HumanoidRootPart")
 	if not hrp then return end
+	if pemain:GetAttribute("LolosKejarB03") == true or hrp.Position.Y > -5.5 then return end
 
 	local bPos = beguAulaAktif:GetPivot().Position
 	local dist = (hrp.Position - bPos).Magnitude
@@ -1941,7 +2503,8 @@ RunService:BindToRenderStep("GetarLangkahBeguAula", Enum.RenderPriority.Camera.V
 	local adaBegu = (beguAulaAktif ~= nil and beguAulaAktif.Parent ~= nil)
 	local mode = adaBegu and tostring(beguAulaAktif:GetAttribute("BeguMode") or "patrol") or "off"
 	lastBeguModeClient = mode
-	local isChase = (mode == "chase") and (not sedangSembunyi) and (not sedangSorotanBegu)
+	local sudahLolosKejar = (pemain:GetAttribute("LolosKejarB03") == true) or (hrp ~= nil and hrp.Position.Y > -5.5)
+	local isChase = (mode == "chase") and (not sedangSembunyi) and (not sedangSorotanBegu) and (not sudahLolosKejar)
 	local dist = (adaBegu and hrp) and (hrp.Position - beguAulaAktif:GetPivot().Position).Magnitude or 999
 	local prox = math.clamp(1 - (dist / 68), 0, 1)
 
@@ -2084,6 +2647,9 @@ RunService:BindToRenderStep("GetarLangkahBeguAula", Enum.RenderPriority.Camera.V
 
 	if not adaBegu or sedangSorotanBegu or not cam or not hrp then
 		stepShakeMag = math.max(0, stepShakeMag - dt * 2.8)
+		if sedangSembunyi and sembunyiBaseCF and not sembunyiTweenAktif and cam and cam.CameraType == Enum.CameraType.Scriptable and not sedangSorotanBegu then
+			cam.CFrame = sembunyiBaseCF
+		end
 		return
 	end
 
@@ -2102,7 +2668,18 @@ RunService:BindToRenderStep("GetarLangkahBeguAula", Enum.RenderPriority.Camera.V
 		totalAmp = math.min(0.08, totalAmp)
 	end
 
-	if totalAmp > 0.002 and (cam.CameraType == Enum.CameraType.Custom or sedangSembunyi) then
+	if sedangSembunyi and sembunyiBaseCF and not sembunyiTweenAktif and cam.CameraType == Enum.CameraType.Scriptable then
+		-- Kunci ke sembunyiBaseCF agar getaran tidak pernah menumpuk/menurunkan kamera ke bawah lantai saat bersembunyi lama!
+		if totalAmp > 0.002 then
+			local offX = math.sin(tNow * 33.0 + stepShakeSeed) * totalAmp * 0.34
+			local offY = -math.abs(math.cos(tNow * 26.0 + stepShakeSeed)) * totalAmp * 0.48
+			local pitch = math.sin(tNow * 28.0 + stepShakeSeed) * math.rad(totalAmp * 4.2)
+			local roll = math.cos(tNow * 23.0 + stepShakeSeed) * math.rad(totalAmp * 4.8)
+			cam.CFrame = sembunyiBaseCF * CFrame.new(offX, offY, 0) * CFrame.Angles(pitch, 0, roll)
+		else
+			cam.CFrame = sembunyiBaseCF
+		end
+	elseif totalAmp > 0.002 and (not sedangSembunyi) and cam.CameraType == Enum.CameraType.Custom then
 		local offX = math.sin(tNow * 33.0 + stepShakeSeed) * totalAmp * 0.34
 		local offY = -math.abs(math.cos(tNow * 26.0 + stepShakeSeed)) * totalAmp * 0.48
 		local pitch = math.sin(tNow * 28.0 + stepShakeSeed) * math.rad(totalAmp * 4.2)
@@ -2137,6 +2714,8 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 				end
 			end
 		end
+	elseif aksi == "tahap1_hapus_blok_mundur" then
+		-- Tetap pertahankan blok belakang per-pemain sampai naik tangga sumur ke Menara
 	elseif aksi == "tahap1_begu_status" and type(arg) == "table" then
 		if typeof(arg.arahDepan) == "Vector3" and arg.arahDepan.Magnitude > 0.001 then
 			local dirMaju = Vector3.new(arg.arahDepan.X, 0, arg.arahDepan.Z)
@@ -2164,7 +2743,14 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		end
 		if arg.mode == "off" then
 			hentikanAnimBeguClient()
-		elseif arg.mode == "chase" and lastBeguModeClient ~= "chase" then
+			if arg.hapusBlokMundur == true then
+				hapusBlokAntiMundurKejar()
+			end
+		elseif arg.mode == "chase" then
+			if type(arg.escapeWPs) == "table" and #arg.escapeWPs >= 2 then
+				mulaiBlokAntiMundurKejar(arg.escapeWPs, arg.floorY, arg.batasMulutLorongZ, arg.batasLorongNaikZ, arg.corridorCenterX)
+			end
+			if lastBeguModeClient ~= "chase" then
 			lastBeguModeClient = "chase"
 			-- Kejutan gesekan biola horor tajam & hentakan raksasa seketika saat Begu memergoki & mengejar!
 			-- Ledakan horor gelap begitu Begu pertama kali melihat & mengejar!
@@ -2173,10 +2759,13 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 			mainkanPotonganSfx(SFX_LANGKAH_BERAT_BEGU, 0.55, 0.66, 0, 0.70, true, "giant")
 			mainkanPotonganSfx(SFX_TUMBUKAN_LANTAI_BEGU, 0.46, 0.42, 0, 0.55, false, "thud")
 			stepShakeMag = math.max(stepShakeMag, 0.46)
+			end
 		elseif arg.mode == "patrol" then
 			lastBeguModeClient = "patrol"
+			hapusBlokAntiMundurKejar()
 		end
 	elseif aksi == "tahap1_begu_kena_serang" and type(arg) == "table" then
+		hapusBlokAntiMundurKejar()
 		local fatal = (arg.fatal == true)
 		local durasiJs = math.clamp(tonumber(arg.durasi) or 1.45, 1.0, 2.2)
 
@@ -3019,6 +3608,7 @@ remoteCerita.OnClientEvent:Connect(function(aksi, arg)
 		end
 		sedangMenonton = true
 		kunciKlikTontonHidup = false
+		btnTontonHidup.Visible = (arg.bolehBeliHidupLagi == true)
 		lblTontonHidup.Text = "HIDUP LAGI SEKARANG"
 		if tonumber(arg.hargaRobux) then
 			lblHargaTonton.Text = tostring(tonumber(arg.hargaRobux))

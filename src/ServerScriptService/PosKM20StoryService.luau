@@ -679,7 +679,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 		local uid = pemain.UserId
 		-- Jika fase bersama (jumpscare / setelahnya) sudah berjalan, sinkronkan ke objektif tim terkini
 		if sesi.sedangJumpscareJendela or sesi.jumpscareJendelaSelesai then
-			if sesi.punyaSenter[uid] and sesi.punyaKertasRombongan and type(sesi.objektifTimTerakhir) == "string" and sesi.objektifTimTerakhir ~= "" then
+			if sesi.punyaKertasRombongan and type(sesi.objektifTimTerakhir) == "string" and sesi.objektifTimTerakhir ~= "" then
 				kirimObjektifPemain(pemain, sesi.objektifTimTerakhir, true)
 			end
 			return
@@ -693,26 +693,17 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			return
 		end
 		if sesi.masukPosPemain[uid] then
-			kirimObjektifPemain(pemain, "Baca catatan di meja.", true)
+			kirimObjektifPemain(pemain, "Baca catatan di meja Pos KM 20.", true)
 			return
 		end
 		if sesi.sudahLewatLampuPemain[uid] then
 			kirimObjektifPemain(pemain, "Cek Pos KM 20.", true)
 			return
 		end
-		if sesi.punyaSenter[uid] and sesi.punyaKertasRombongan then
-			local tujuanLanjut = sesi.sudahTurunGerbong[uid]
-				and "Ikuti cahaya lampu di kejauhan."
-				or "Turun dari gerbong dan ikuti cahaya."
-			kirimObjektifPemain(pemain, tujuanLanjut, true)
-		elseif sesi.punyaKertasRombongan and not sesi.punyaSenter[uid] then
-			remoteStatus:FireClient(pemain, {
-				jenis = "fase",
-				nama = "perbarui_objektif",
-				tujuan = "Ambil senter di rak darurat.",
-				arahkanSenter = true,
-				gerbong = gerbong,
-			})
+		if sesi.punyaKertasRombongan and sesi.sudahTurunGerbong[uid] then
+			kirimObjektifPemain(pemain, "Ikuti cahaya lampu di kejauhan.", true)
+		elseif sesi.punyaKertasRombongan then
+			kirimObjektifPemain(pemain, "Turun dari gerbong dan ikuti cahaya.", true)
 		elseif sesi.punyaSenter[uid] and not sesi.punyaKertasRombongan then
 			kirimMonologPemain(pemain, "Masih ada secarik kertas di rak darurat.")
 			remoteStatus:FireClient(pemain, {
@@ -766,9 +757,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			cooldownGerbang[p.UserId] = now
 			remoteStatus:FireClient(p, {
 				jenis = "pengumuman",
-				teks = (not sesi.punyaKertasRombongan)
-					and "Di luar gelap sekali… ambil kertas kode di rak darurat dulu."
-					or "Di luar gelap sekali… ambil senter di rak darurat dulu.",
+				teks = "Di luar gelap sekali… ambil kertas kode di rak darurat dulu.",
 				gaya = "normal",
 			})
 		end
@@ -778,15 +767,8 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 		while klon and klon.Parent and penghalangGerbong.Parent and not sesi.sedangJumpscareJendela and not sesi.jumpscareJendelaSelesai do
 			local aktif = daftarAktif()
 			if #aktif > 0 then
-				local adaSiapTurun = false
-				if sesi.punyaKertasRombongan == true then
-					for _, p in ipairs(aktif) do
-						if sesi.punyaSenter[p.UserId] == true then
-							adaSiapTurun = true
-							break
-						end
-					end
-				end
+				-- Begitu kertas kode diambil, pintu keluar gerbong langsung terbuka tanpa penghalang senter (senter opsional)
+				local adaSiapTurun = (sesi.punyaKertasRombongan == true)
 				penghalangGerbong.CanCollide = not adaSiapTurun
 				aturPintuKacaDepanGerbong(adaSiapTurun)
 			end
@@ -807,13 +789,14 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			if #aktif == 0 then return end
 			for _, p in ipairs(aktif) do
 				local uid = p.UserId
-				if not sesi.sudahTurunGerbong[uid] and sesi.punyaKertasRombongan and sesi.punyaSenter[uid] then
+				if not sesi.sudahTurunGerbong[uid] and sesi.punyaKertasRombongan then
 					local hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
 					if hrp and hrp.Position.Z < (pintuZ - 3.6) and hrp.Position.Y < 1.2 then
 						sesi.sudahTurunGerbong[uid] = true
 						if not sesi.sudahLewatLampuPemain[uid] and not sesi.masukPosPemain[uid] and not sesi.catatanDibacaPemain[uid] and not sesi.teleponSelesaiPemain[uid] and not sesi.siapTidurAwal[uid] then
 							kirimObjektifPemain(p, "Ikuti cahaya lampu di kejauhan.", true)
 						end
+
 					end
 				end
 			end
@@ -865,7 +848,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			end
 			prKertas.Enabled = false
 			if prSenterRak and prSenterRak:IsA("ProximityPrompt") then
-				prSenterRak.Enabled = true
+				prSenterRak.Enabled = false
 			end
 
 			remoteCerita:FireClient(pemain, "buka_kertas")
@@ -873,22 +856,12 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			for _, anggota in ipairs(daftarAktif()) do
 				local uidA = anggota.UserId
 				if anggota ~= pemain and not sesi.sudahTurunGerbong[uidA] and not sesi.sudahLewatLampuPemain[uidA] and not sesi.masukPosPemain[uidA] and not sesi.catatanDibacaPemain[uidA] and not sesi.teleponSelesaiPemain[uidA] and not sesi.sedangJumpscareJendela and not sesi.jumpscareJendelaSelesai then
-					if sesi.punyaSenter[anggota.UserId] then
-						remoteStatus:FireClient(anggota, {
-							jenis = "fase",
-							nama = "buka_kertas_rombongan",
-							gerbong = gerbong,
-							tujuan = "Turun dari gerbong dan ikuti cahaya.",
-						})
-					else
-						remoteStatus:FireClient(anggota, {
-							jenis = "fase",
-							nama = "buka_kertas_rombongan",
-							gerbong = gerbong,
-							tujuan = "Ambil senter di rak darurat.",
-							arahkanSenter = true,
-						})
-					end
+					remoteStatus:FireClient(anggota, {
+						jenis = "fase",
+						nama = "buka_kertas_rombongan",
+						gerbong = gerbong,
+						tujuan = "Turun dari gerbong dan ikuti cahaya.",
+					})
 				end
 			end
 		end)
@@ -962,9 +935,13 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					if prCatatan and prCatatan:IsA("ProximityPrompt") then
 						prCatatan.Enabled = true
 					end
-					if not sesi.catatanDibacaPemain[uid] and not sesi.teleponSelesaiPemain[uid] and not sesi.siapTidurAwal[uid] then
+					if not sesi.teleponSelesaiPemain[uid] and not sesi.sedangPanggilPemain[uid] and not sesi.siapBasaBasiPemain[uid] and not sesi.siapTidurAwal[uid] then
 						kirimMonologPemain(p, "Kok nggak ada siapa-siapa… ke mana petugas jaganya?")
-						kirimObjektifPemain(p, "Baca catatan di meja.", true)
+						if sesi.catatanDibacaPemain[uid] then
+							kirimObjektifPemain(p, "Hubungi Stasiun Pematang Siantar lewat telepon.", true)
+						else
+							kirimObjektifPemain(p, "Baca catatan di meja Pos KM 20.", true)
+						end
 					end
 				end
 			end
@@ -990,20 +967,6 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			remoteCerita:FireClient(pemain, "buka_catatan", punyaK)
 			if not sesi.teleponSelesaiPemain[uid] and not sesi.sedangPanggilPemain[uid] and not sesi.siapBasaBasiPemain[uid] and not sesi.siapTidurAwal[uid] then
 				kirimObjektifPemain(pemain, "Hubungi Stasiun Pematang Siantar lewat telepon.", true)
-				if baruPertamaBacaPemain then
-					task.delay(1.1, function()
-						if klon and klon.Parent and pemain.Parent == Players and not sesi.teleponSelesaiPemain[uid] and not sesi.sedangPanggilPemain[uid] and not sesi.sedangJumpscareJendela and not sesi.jumpscareJendelaSelesai then
-							kirimMonologPemain(pemain, "Jam 05.30…? Berarti bakal ada petugas yang datang buat pengecekan kereta pagi nanti.")
-						end
-					end)
-				end
-				if not punyaK then
-					task.delay(baruPertamaBacaPemain and 5.4 or 0.35, function()
-						if pemain.Parent == Players then
-							kirimMonologPemain(pemain, "Nomor sambungannya ada di rak darurat gerbong. Kembali ke kereta untuk mengambil kertas kode.")
-						end
-					end)
-				end
 			end
 		end)
 	end
@@ -1775,18 +1738,8 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			local bacaPertama = not sesi.suratPertamaDibaca
 			if bacaPertama then
 				sesi.suratPertamaDibaca = true
-				remoteCerita:FireClient(pemain, "buka_surat_pos", { kunciTutupDetik = 9.2 })
-				task.spawn(function()
-					task.wait(0.45)
-					if not (klon and klon.Parent) then return end
-					kirimMonologSemua("“Ada menara sinyal di seberang pos… cari lampu merah lalu ikuti jalur servis ke bangunan bawah menara…”")
-					task.wait(5.8)
-					if not (klon and klon.Parent) then return end
-					kirimMonologSemua("“Pintu menara terkunci, dan kuncinya disembunyikan di belakang dinding menara sinyal…”")
-				end)
-			else
-				remoteCerita:FireClient(pemain, "buka_surat_pos", { kunciTutupDetik = 0 })
 			end
+			remoteCerita:FireClient(pemain, "buka_surat_pos", { kunciTutupDetik = 0 })
 		end)
 
 		mdl.Parent = pos
@@ -1914,12 +1867,12 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			-- 1.0s setelah kamera mulai zoom dari jauh, karakter menyadari ada orang melintas di kejauhan
 			task.delay(1.0, function()
 				if klon and klon.Parent then
-					kirimMonologSemua("Tunggu… itu siapa yang barusan lewat di dekat lampu sana?!")
+					kirimMonologSemua("siapa itu...")
 				end
 			end)
-			task.delay(3.8, function()
+			task.delay(3.2, function()
 				if klon and klon.Parent then
-					kirimMonologSemua("Petugas Pos KM 20 semalam… atau orang lain?")
+					kirimMonologSemua("apakah itu petugas pos semalam?")
 				end
 			end)
 
@@ -2082,7 +2035,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 
 		task.delay(1.6, function()
 			if sesi.bangunSelesai then return end
-			kirimMonologSemua("Setengah enam… sore? Kok nggak ada yang bangunin aku?")
+			kirimMonologSemua("Setengah enam sore?! Ya ampun, aku ketiduran seharian di sini…")
 		end)
 
 		-- Karakter di dalam pos bangun dari dipan dan mendekati jendela dengan jarak aman >= 2.7 studs
@@ -2164,7 +2117,8 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 
 	local function perbaruiTahapTidurSetelahSelimut()
 		if sesi.tidurMulai or not sesi.selimutDiambil then return end
-		if #daftarAktif() == 0 then return end
+		local aktif = daftarAktif()
+		if #aktif == 0 then return end
 		if prKunci and prKunci:IsA("ProximityPrompt") then
 			prKunci.ActionText = sesi.pintuTerkunci and "Buka Pintu" or "Tutup Pintu"
 			prKunci.Enabled = true
@@ -2173,7 +2127,16 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			prDipan.ActionText = "Istirahat"
 			prDipan.Enabled = true
 		end
-		kirimObjektifSemua(sesi.pintuTerkunci and "Istirahat di dipan." or "Tutup pintu pos dan istirahat di dipan.")
+		for _, p in ipairs(aktif) do
+			local uidT = p.UserId
+			if sesi.selimutDiambilPemain[uidT] then
+				if not sesi.siapTidurKedua[uidT] then
+					kirimObjektifPemain(p, sesi.pintuTerkunci and "Istirahat di dipan." or "Tutup pintu pos dan istirahat di dipan.", true)
+				end
+			elseif not sesi.sedangCekLemariPemain[uidT] then
+				kirimObjektifPemain(p, "Buka lemari bawah di dalam pos untuk mengambil selimut.", true)
+			end
+		end
 	end
 
 	local function mulaiCutsceneTidurBersama()
@@ -2183,6 +2146,12 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 
 		if true then
 			sesi.tidurMulai = true
+			for _, pSync in ipairs(aktif) do
+				remoteCerita:FireClient(pSync, "sinkron_tahap_selimut_pos", {
+					aktif = false,
+					posPos = pos,
+				})
+			end
 			if prDipan then prDipan.Enabled = false end
 			if prKunci then prKunci.Enabled = false end
 			local lemMdlT = pos:FindFirstChild("LemariSelimutPos")
@@ -2376,7 +2345,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 						if sesi.selimutDiambilPemain[uidK] and not sesi.siapTidurKedua[uidK] then
 							kirimObjektifPemain(pemain, "Istirahat di dipan.", true)
 						elseif not sesi.selimutDiambilPemain[uidK] and not sesi.sedangCekLemariPemain[uidK] then
-							kirimObjektifPemain(pemain, "Cek lemari bawah di dalam pos untuk mengambil selimut.", true)
+							kirimObjektifPemain(pemain, "Buka lemari bawah di dalam pos untuk mengambil selimut.", true)
 						end
 					elseif sesi.siapBasaBasiPemain[pemain.UserId] and not sesi.siapTidurAwal[pemain.UserId] then
 						kirimObjektifPemain(pemain, "Istirahat di dipan.", true)
@@ -2392,7 +2361,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					if sesi.selimutDiambilPemain[uidK] and not sesi.siapTidurKedua[uidK] then
 						kirimObjektifPemain(pemain, "Istirahat di dipan.", true)
 					elseif not sesi.selimutDiambilPemain[uidK] and not sesi.sedangCekLemariPemain[uidK] then
-						kirimObjektifPemain(pemain, "Cek lemari bawah di dalam pos untuk mengambil selimut.", true)
+						kirimObjektifPemain(pemain, "Buka lemari bawah di dalam pos untuk mengambil selimut.", true)
 					end
 				end
 				if sesi.bangunSelesai and not sesi.gerbongHilangDisadari then
@@ -3271,14 +3240,11 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					if not (klon and klon.Parent) then return end
 
 					-- Dialog penutup: izin numpang tidur di pos
-					kirimMonologSemua("Pak, saya boleh numpang tidur di pos? Saya capek banget. Kalau udah terang, baru saya pikirin gimana caranya pulang.")
+					kirimMonologSemua("Pak, saya boleh numpang tidur di pos? Saya capek banget. Nanti kalau udah pagi, baru saya coba telepon kembali.")
 					task.wait(6.6)
 					if not (klon and klon.Parent) then return end
 					kirimMonologSemua("Petugas : Boleh. Ada selimut di lemari bawah. Saya masih ada urusan di menara. Tutup pintunya kalau sudah masuk.")
 					task.wait(5.8)
-					if not (klon and klon.Parent) then return end
-					kirimMonologSemua("Petugas : Kalau nanti dengar kereta lewat, tunggu sampai suaranya hilang. Dari dipan itu kadang kedengarannya persis di depan pintu.")
-					task.wait(6.4)
 					if not (klon and klon.Parent) then return end
 
 					-- Petugas berbalik berjalan menjauh ke arah menara lalu menghilang
@@ -3309,7 +3275,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					sesi.sedangJumpscareJendela = false
 					sesi.jumpscareJendelaSelesai = true
 
-					-- Basa-basi kedinginan setelah petugas pergi -> arahkan pemain mengecek lemari bawah untuk mengambil selimut
+					-- Basa-basi kedinginan setelah petugas pergi -> arahkan pemain mengecek lemari bawah untuk mengambil selimut secara pribadi
 					local lemariMdl = pos:FindFirstChild("LemariSelimutPos")
 					local pintuLem = lemariMdl and lemariMdl:FindFirstChild("PintuLemari")
 					local prLem = pintuLem and pintuLem:FindFirstChild("PromptCekLemari")
@@ -3318,10 +3284,17 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					end
 					if prDipan then
 						prDipan.ActionText = "Istirahat"
-						prDipan.Enabled = false
+						prDipan.Enabled = true
+					end
+					for _, pSync in ipairs(daftarAktif()) do
+						remoteCerita:FireClient(pSync, "sinkron_tahap_selimut_pos", {
+							aktif = true,
+							sudahAmbil = (sesi.selimutDiambilPemain[pSync.UserId] == true),
+							posPos = pos,
+						})
 					end
 
-					kirimObjektifSemua("Cek lemari bawah di dalam pos untuk mengambil selimut.")
+					kirimObjektifSemua("Buka lemari bawah di dalam pos untuk mengambil selimut.")
 					kirimMonologSemua("Hhh… dingin banget di sini. Angin malamnya beneran menusuk sampai ke tulang…")
 					task.delay(5.2, function()
 						if klon and klon.Parent and not sesi.tidurMulai then
@@ -3394,14 +3367,33 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 		end
 		local teksStatus = string.format("Menunggu teman di dipan (%d/%d)", siap, total)
 		for _, p in ipairs(aktif) do
-			remoteCerita:FireClient(p, "status_menunggu_dipan", {
-				aktif = true,
-				siap = siap,
-				total = total,
-				teks = teksStatus,
-			})
-			if sesi.siapTidurKedua[p.UserId] then
+			local uidP = p.UserId
+			if sesi.siapTidurKedua[uidP] then
+				remoteCerita:FireClient(p, "status_menunggu_dipan", {
+					aktif = true,
+					siap = siap,
+					total = total,
+					teks = teksStatus,
+				})
 				kirimObjektifPemain(p, teksStatus .. ".", true)
+			elseif sesi.selimutDiambilPemain[uidP] then
+				remoteCerita:FireClient(p, "status_menunggu_dipan", {
+					aktif = true,
+					siap = siap,
+					total = total,
+					teks = teksStatus .. " — Istirahat di dipan!",
+				})
+				kirimObjektifPemain(p, "Istirahat di dipan.", true)
+			else
+				remoteCerita:FireClient(p, "status_menunggu_dipan", {
+					aktif = true,
+					siap = siap,
+					total = total,
+					teks = string.format("Buka lemari selimut dulu sebelum tidur (%d/%d siap)", siap, total),
+				})
+				if not sesi.sedangCekLemariPemain[uidP] then
+					kirimObjektifPemain(p, "Buka lemari bawah di dalam pos untuk mengambil selimut.", true)
+				end
 			end
 		end
 	end
@@ -3418,10 +3410,6 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			if not sesi.jumpscareJendelaSelesai then
 				if sesi.sedangJumpscareJendela then return end
 				local uid = pemain.UserId
-				if not sesi.catatanDibacaPemain[uid] then
-					kirimMonologPemain(pemain, "Baca catatan di meja dulu sebelum istirahat.")
-					return
-				end
 				if not sesi.teleponSelesaiPemain[uid] or sesi.sedangPanggilPemain[uid] or not sesi.siapBasaBasiPemain[uid] then
 					kirimMonologPemain(pemain, "Selesaikan panggilan 0417 di telepon darurat dulu sebelum istirahat.")
 					return
@@ -3446,7 +3434,8 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			local uid2 = pemain.UserId
 			if sesi.sedangCekLemariPemain[uid2] then return end
 			if not sesi.selimutDiambilPemain[uid2] then
-				kirimMonologPemain(pemain, "Dingin banget… cek lemari bawah dan ambil selimut dulu sebelum tidur.")
+				kirimMonologPemain(pemain, "Dingin banget… buka lemari bawah dan ambil selimut dulu sebelum ikut tidur.")
+				kirimObjektifPemain(pemain, "Buka lemari bawah di dalam pos untuk mengambil selimut.", true)
 				return
 			end
 			-- Klik ganda tidak boleh menambah hitungan!
@@ -3599,6 +3588,38 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 		end
 	end
 
+	local function sinkronkanToolPosPemain(p)
+		if not p or p.Parent ~= Players or sesiPerPemain[p] ~= sesi then return end
+		local bp = p:FindFirstChildOfClass("Backpack") or p:WaitForChild("Backpack", 4)
+		local kar = p.Character
+		if not bp or bp.Parent ~= p then return end
+		if sesi.punyaKertasRombongan or p:GetAttribute("PunyaKertasKodeRombongan") == true or p:GetAttribute("PunyaKertasKode") == true then
+			if not bp:FindFirstChild("KertasKode") and not (kar and kar:FindFirstChild("KertasKode")) then
+				buatToolKertasKode().Parent = bp
+			end
+		end
+		if sesi.kunciMenaraDiambil and not sesi.pintuMenaraTerbuka then
+			berikanKunciMenaraKePemain(p)
+		end
+	end
+
+	sesi._connRespawnPos = sesi._connRespawnPos or {}
+	local function pantauRespawnPosPemain(p)
+		if not p or sesi._connRespawnPos[p] then return end
+		sesi._connRespawnPos[p] = p.CharacterAdded:Connect(function()
+			task.delay(0.45, function()
+				if klon and klon.Parent and sesiPerPemain[p] == sesi then
+					sinkronkanToolPosPemain(p)
+				end
+			end)
+		end)
+	end
+	for _, p in ipairs(daftarAktif()) do
+		pantauRespawnPosPemain(p)
+	end
+	sesi.pantauRespawnPosPemain = pantauRespawnPosPemain
+	sesi.sinkronkanToolPosPemain = sinkronkanToolPosPemain
+
 	if prAmbilKunciM and prAmbilKunciM:IsA("ProximityPrompt") then
 		prAmbilKunciM.Triggered:Connect(function(pemain)
 			if sesiPerPemain[pemain] ~= sesi then return end
@@ -3691,51 +3712,11 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 
 				if not sesi._monologKunciMenaraSudah then
 					sesi._monologKunciMenaraSudah = true
-					sesi._sedangMonologKunci = true
-					if prPintuMenara and prPintuMenara:IsA("ProximityPrompt") then
-						prPintuMenara.Enabled = false
+					sesi._sedangMonologKunci = false
+					if prPintuMenara and prPintuMenara:IsA("ProximityPrompt") and not sesi.pintuMenaraTerbuka then
+						prPintuMenara.Enabled = true
 					end
-					-- Kunci gerak hanya bagi penerima yang sudah berhasil menerima agar pemain yang gagal tetap bisa mencoba lagi
-					for _, p in ipairs(daftarPenerima) do
-						if pemainSudahPunyaKunciMenara(p) then
-							local karP = p.Character
-							local humP = karP and karP:FindFirstChildOfClass("Humanoid")
-							if humP then
-								humP.WalkSpeed = 0
-								humP.JumpPower = 0
-								humP.JumpHeight = 0
-							end
-						end
-					end
-
-					kirimMonologSemua("Ketemu! Ini kunci pintu menara sinyalnya… pegang kuncinya lalu buka pintu depan menara.")
-					task.delay(5.0, function()
-						if klon and klon.Parent then
-							kirimMonologSemua("Rasanya seperti ada yang mengawasi aku…")
-						end
-					end)
-					task.delay(9.4, function()
-						if klon and klon.Parent then
-							kirimMonologSemua("Untuk sekarang paling terpenting aku masuk dan cek dulu di dalam menara.")
-						end
-					end)
-					task.delay(14.0, function()
-						sesi._sedangMonologKunci = false
-						if not (klon and klon.Parent) then return end
-						for _, p in ipairs(daftarAktif()) do
-							local karP = p.Character
-							local humP = karP and karP:FindFirstChildOfClass("Humanoid")
-							if humP then
-								humP.WalkSpeed = 12
-								humP.JumpPower = 50
-								humP.JumpHeight = 7.2
-							end
-						end
-						if prPintuMenara and prPintuMenara:IsA("ProximityPrompt") and not sesi.pintuMenaraTerbuka then
-							prPintuMenara.Enabled = true
-						end
-						kirimObjektifSemua("Pegang KunciMenara lalu buka pintu menara sinyal.")
-					end)
+					kirimObjektifSemua("Pegang KunciMenara lalu buka pintu menara sinyal.")
 				end
 			end)
 
@@ -3755,8 +3736,10 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 			if not jarakValid(pemain, pintuMenara, 18) then return end
 
 			local karP = pemain.Character
-			local sedangPegangKunci = karP and (karP:FindFirstChild("KunciMenara") ~= nil)
-			if not sesi.kunciMenaraDiambil and not sedangPegangKunci then
+			local bpP = pemain:FindFirstChildOfClass("Backpack")
+			local punyaKunciMenara = (karP and karP:FindFirstChild("KunciMenara") ~= nil)
+				or (bpP and bpP:FindFirstChild("KunciMenara") ~= nil)
+			if not sesi.kunciMenaraDiambil and not punyaKunciMenara then
 				local sndT = Instance.new("Sound")
 				sndT.SoundId = "rbxasset://sounds/switch.wav"
 				sndT.Volume = 0.75
@@ -3772,21 +3755,9 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 				return
 			end
 
-			-- Wajib sedang MEMEGANG (equip) item KunciMenara di tangan untuk membuka pintu menara!
-			if not sedangPegangKunci then
-				local sndT = Instance.new("Sound")
-				sndT.SoundId = "rbxasset://sounds/switch.wav"
-				sndT.Volume = 0.75
-				sndT.PlaybackSpeed = 0.72
-				sndT.Parent = pintuMenara
-				sndT:Play()
-				game:GetService("Debris"):AddItem(sndT, 1.0)
-				remoteStatus:FireClient(pemain, {
-					jenis = "pengumuman",
-					teks = "Pegang KunciMenara di tanganmu dulu untuk membuka pintu menara!",
-					gaya = "peringatan",
-				})
-				return
+			if not punyaKunciMenara then
+				berikanKunciMenaraKePemain(pemain)
+				punyaKunciMenara = true
 			end
 
 			-- Buka pintu ruangan menara sinyal berputar pada engsel kiri (-X)
@@ -3840,7 +3811,7 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 				jarakMinimal = 2.8,
 			})
 
-			kirimMonologSemua("Pintunya kebuka… ayo masuk dan periksa bagian dalam ruangan menara ini.")
+			kirimMonologSemua("Pintunya kebuka… coba kuperiksa bagian dalam ruangan menara ini.")
 			kirimObjektifSemua("Periksa ruang bawah menara.")
 			task.delay(0.9, function()
 				if klon and klon.Parent and sesi.mulaiBab9 then
@@ -3918,32 +3889,15 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					hrpL.AssemblyAngularVelocity = Vector3.zero
 				end
 
-				-- Buka pintu lemari fisik satu kali saat anggota pertama membukanya (tetap terbuka & prompt aktif agar teman lain bisa menyusul)
-				if not sesi.pintuLemariTerbuka and pintuLemInit then
-					sesi.pintuLemariTerbuka = true
-					local engsel = pintuLemInit.CFrame * CFrame.new(0, 0, pintuLemInit.Size.Z / 2)
-					local pintuTerbuka = engsel * CFrame.Angles(0, math.rad(-102), 0) * CFrame.new(0, 0, -pintuLemInit.Size.Z / 2)
-					TweenService:Create(pintuLemInit, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-						CFrame = pintuTerbuka,
-					}):Play()
-					if gagangLemInit then
-						local offG = pintuLemInit.CFrame:ToObjectSpace(gagangLemInit.CFrame)
-						TweenService:Create(gagangLemInit, TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-							CFrame = pintuTerbuka * offG,
-						}):Play()
-					end
-				end
-				if cahLemInit and cahLemInit:IsA("PointLight") then
-					cahLemInit.Brightness = 1.6
-				end
-
+				-- Biarkan pintu lemari di server tetap tertutup agar pemain lain tidak melihatnya terbuka; pembukaan lemari 100% lokal di klien pemain yang membuka!
 				local posSel = (selLemInit and selLemInit.Parent and selLemInit.PrimaryPart) and selLemInit.PrimaryPart.Position or (pintuLemInit.Position + Vector3.new(1.0, 0.2, 0))
 				local posKamLem = posSel + Vector3.new(-3.8, 1.0, -0.35)
-				-- Pemeriksaan selimut & monolog HANYA untuk pemain yang berinteraksi
+				-- Pemeriksaan selimut, animasi buka lemari, & monolog HANYA untuk pemain yang berinteraksi
 				remoteCerita:FireClient(pemain, "cutscene_cek_lemari_darah", {
 					posKam = posKamLem,
 					posTarget = posSel + Vector3.new(0, 0.25, 0),
 					durasi = 15.2,
+					lemari = lemariMdlInit,
 				})
 
 				task.delay(0.55, function()
@@ -3970,9 +3924,6 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 				task.delay(15.3, function()
 					sesi.sedangCekLemariPemain[uid] = nil
 					if not (klon and klon.Parent) or pemain.Parent ~= Players or sesi.tidurMulai then return end
-					if next(sesi.sedangCekLemariPemain) == nil and cahLemInit and cahLemInit:IsA("PointLight") then
-						cahLemInit.Brightness = 0
-					end
 					-- Ambil selimut HANYA membuka akses dipan bagi pemain ini (TIDAK menambah hitungan siap tidur!)
 					sesi.selimutDiambilPemain[uid] = true
 					sesi.selimutDiambil = true
@@ -3987,10 +3938,15 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 						prKunci.ActionText = sesi.pintuTerkunci and "Buka Pintu" or "Tutup Pintu"
 						prKunci.Enabled = true
 					end
-					if prDipan and prDipan:IsA("ProximityPrompt") and not sesi.tidurMulai then
+					if prDipan and prDipan:IsA("ProximityPrompt") and not sesi.tidurMulai and not prDipan.Enabled then
 						prDipan.ActionText = "Istirahat"
 						prDipan.Enabled = true
 					end
+					remoteCerita:FireClient(pemain, "sinkron_tahap_selimut_pos", {
+						aktif = true,
+						sudahAmbil = true,
+						posPos = pos,
+					})
 					if not sesi.siapTidurKedua[uid] then
 						kirimObjektifPemain(pemain, "Istirahat di dipan.", true)
 					end
@@ -4068,8 +4024,13 @@ function PosKM20StoryService.siapkanBabPos(klon, gerbong, hutanAwal, daftarPemai
 					})
 				end
 
-				kirimMonologSemua("Orang tadi yang ninggalin ini? Kok dia tahu soal gerbongku?")
-				task.delay(7.2, function()
+				task.delay(0.8, function()
+					if klon and klon.Parent then
+						kirimMonologSemua("Apakah ini surat dari petugas pos semalam?")
+					end
+				end)
+
+				task.delay(5.1, function()
 					if not (klon and klon.Parent) then return end
 					kunciKontrolRombongan(false, 16, false)
 					bukaCelahPagarServis()
@@ -4285,3 +4246,4 @@ Players.PlayerRemoving:Connect(function(pemain)
 end)
 
 return PosKM20StoryService
+

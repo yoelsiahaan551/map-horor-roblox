@@ -31,6 +31,26 @@ end
 
 PartyService.setDoorLockListener(segarkanPromptMode)
 
+local touchCooldown = {}
+
+local function prosesMasukPintu(player, mode, sumberPart)
+	if not player or player.Parent ~= Players then return end
+	if player:GetAttribute("DalamRombongan") or player:GetAttribute("DiZonaTungguLobi") then return end
+	local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if hrp and sumberPart and sumberPart:IsA("BasePart") then
+		if (hrp.Position - sumberPart.Position).Magnitude > 22 then return end
+	end
+	local ok, err = PartyService.enterDoor(player, mode)
+	pushEvent:FireClient(player, {
+		open = false,
+		state = PartyService.getStateFor(player),
+		error = (not ok) and err or nil,
+		modeFokus = mode,
+	})
+	print(string.format("[Naik] %s masuk pintu %s -> ok=%s %s",
+		player.Name, mode, tostring(ok), tostring(err or "")))
+end
+
 for _, pr in ipairs(kereta:GetDescendants()) do
 	if pr:IsA("ProximityPrompt") and pr.Name == "PromptMulai" then
 		jumlah += 1
@@ -44,23 +64,28 @@ for _, pr in ipairs(kereta:GetDescendants()) do
 		segarkanPromptMode(mode, PartyService.isDoorLocked(mode))
 
 		pr.Triggered:Connect(function(player)
-			if not player or player.Parent ~= Players or player:GetAttribute("DalamRombongan") then return end
-			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-			local parentPart = pr.Parent
-			if hrp and parentPart and parentPart:IsA("BasePart") then
-				if (hrp.Position - parentPart.Position).Magnitude > 22 then return end
-			end
-			local ok, err = PartyService.enterDoor(player, mode)
-			pushEvent:FireClient(player, {
-				open = false,
-				state = PartyService.getStateFor(player),
-				error = (not ok) and err or nil,
-				modeFokus = mode,
-			})
-			print(string.format("[Naik] %s tekan Main di pintu %s -> ok=%s %s",
-				player.Name, mode, tostring(ok), tostring(err or "")))
+			prosesMasukPintu(player, mode, pr.Parent)
 		end)
+	elseif pr:IsA("BasePart") and pr.Name:find("^PenghalangPintu") then
+		local mode = string.upper(pr.Name:gsub("^PenghalangPintu", ""))
+		if LABEL_MODE[mode] then
+			pr.Touched:Connect(function(hit)
+				if not hit or not hit.Parent then return end
+				local player = Players:GetPlayerFromCharacter(hit.Parent)
+				if not player or player:GetAttribute("DalamRombongan") or player:GetAttribute("DiZonaTungguLobi") then return end
+				local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if not hrp or hrp.Position.X >= pr.Position.X + 0.25 then return end
+				local now = os.clock()
+				if (touchCooldown[player.UserId] or 0) > now then return end
+				touchCooldown[player.UserId] = now + 1.5
+				prosesMasukPintu(player, mode, pr)
+			end)
+		end
 	end
 end
+
+Players.PlayerRemoving:Connect(function(plr)
+	touchCooldown[plr.UserId] = nil
+end)
 
 print("[Naik] siap: " .. jumlah .. " pintu boarding (SOLO/DUO/TRIO/SQUAD)")
