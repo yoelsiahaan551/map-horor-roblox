@@ -19,6 +19,9 @@
 secrets/
 backups/
 
+# Backend server scripts (jangan dipush ke GitHub)
+src/ServerScriptService/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
